@@ -17,7 +17,11 @@
     server: { label: 'サーバー・NAS', ids: ['server', 'storage'], words: /サ[ー]?バ|ファイル共有|nas|poweredge|proliant/ },
     meeting: { label: '会議室機器', ids: ['meeting'], words: /webカメラ|webcam|ウェブカメラ|会議用|スピ[ー]?カ[ー]?フォン/ },
     projector: { label: 'プロジェクター', ids: ['projector'], words: /プロジェクタ|projector/ },
-    accessories: { label: '周辺機器', ids: ['input', 'parts', 'consume', 'mobile-acc'], form: 'peripheral', words: /周辺機器|キ[ー]?ボ[ー]?ド|マウス|ドッキング|ワイヤ[ー]?セット|usbハブ/ }
+    accessories: { label: '周辺機器', ids: ['input', 'parts', 'consume', 'mobile-acc'], form: 'peripheral', words: /周辺機器|キ[ー]?ボ[ー]?ド|マウス|ドッキング|ワイヤ[ー]?セット|usbハブ/ },
+    tablet: { label: 'タブレット', ids: ['tablet'], aliases: 'tablet', words: /タブレット|tablet|ipad|galaxytab|lenovotab|mediapad/ },
+    smartphone: { label: 'スマートフォン', ids: ['phone'], aliases: 'スマホ 社用携帯 smartphone', words: /スマトフォン|スマホ|smartphone|iphone|galaxy(?:s\d|zfold|zflip)|xperia|pixel(?:\d|fold)|aquos(?:sense|wish)/ },
+    printer: { label: 'プリンター・複合機', ids: ['printer'], aliases: 'プリンタ 印刷 スキャナー', words: /プリンタ|複合機|printer|laserjet|bizhub/ },
+    ups: { label: 'UPS（無停電電源装置）', ids: ['ups'], aliases: 'バックアップ電源', words: /無停電電源|^ups|smartups|backups(?:pro|\d)|uninterruptiblepower/ }
   };
   const category = Object.hasOwn(groups, params.get('category')) ? params.get('category') : '';
   const tokens = query.split(/[\s　]+/).map(normalize).filter(Boolean);
@@ -103,11 +107,14 @@
   // Prefer the published category and form. Older parent-only records may identify the device in its public model name.
   function inGroup(m, key) {
     const g = groups[key];
+    const publicName = normalize([m.model, m.title].filter(Boolean).join(' '));
+    // マスターではプリンターとプロジェクターが同じ親カテゴリを使っている。
+    if (key === 'printer' && (C.tree('projector').includes(m.category_id) || groups.projector.words.test(publicName))) return false;
     if (g.ids.some(id => C.tree(id).includes(m.category_id))) return true;
+    if ((key === 'tablet' || key === 'smartphone') && C.tree('mobile-acc').includes(m.category_id)) return false;
     const form = m.rep.rental_form;
     if (form && g.form === form) return true;
     if (form && form !== 'other' && form !== 'peripheral') return false;
-    const publicName = normalize([m.model, m.title].filter(Boolean).join(' '));
     return g.words.test(publicName);
   }
   function labelOf(m) {
