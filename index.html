@@ -16,1850 +16,262 @@
 <meta property="og:url" content="https://8ec.jp/">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://www.8ec.jp/assets/8rent-hero.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&display=block">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/catalog.js"></script>
-<style>
-/* ===================================================================
-   トップ（/）＝ 8EC。法人ITの調達・レンタル・購入・設定の入口。
-   見た目はデザインZIPの「8RENT 法人PCレンタル」を正とし、その描画結果の
-   デザイントークン（色・角丸・余白・字送り）とコンポーネントCSSをそのまま使う。
-   レイアウトは各要素のインラインスタイルで、デザイン側と1対1に対応させている。
-   商品・写真・在庫・料金は /zaiko の実データ（inv_public_catalog）から描く。
-   =================================================================== */
-.sc-host.sc-has-error { position: relative; }
-@media print {
-  @page { margin: 0.5cm; }
-  figure, table { break-inside: avoid; }
-  #dc-root, #dc-root > .sc-host { height: auto; }
-  *, ::before, ::after { print-color-adjust: exact; backdrop-filter: none !important; animation-delay: -99s !important; animation-duration: 0.001s !important; animation-iteration-count: 1 !important; animation-fill-mode: both !important; animation-play-state: running !important; transition-duration: 0s !important; }
-}
-
-x-dc { display: none !important; }
-
-.scp0:hover { background: rgb(239, 239, 233) !important; }
-.scp1:hover { background: rgb(178, 217, 44) !important; }
-.scp2:hover { background: rgb(246, 252, 226) !important; }
-.scp3:hover { border-color: rgb(199, 237, 62) !important; background: rgb(246, 252, 226) !important; }
-.scp4:hover { border-color: rgb(199, 237, 62) !important; }
-
-html, body { height: 100%; margin: 0px; }
-#dc-root, #dc-root > .sc-host { height: 100%; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-:root { --color-bg: #f3f2f2; --color-surface: #eae9e9; --color-text: #201e1d; --color-accent: #0088b0; --color-accent-2: #d6006c; --color-divider: color-mix(in srgb, #201e1d 16%, transparent); --color-neutral-100: #f8f4f4; --color-neutral-200: #eae7e7; --color-neutral-300: #d7d3d3; --color-neutral-400: #bab6b6; --color-neutral-500: #9b9797; --color-neutral-600: #7d7979; --color-neutral-700: #605d5d; --color-neutral-800: #444141; --color-neutral-900: #2d2b2b; --color-accent-100: #e9f8ff; --color-accent-200: #cbeeff; --color-accent-300: #99e0ff; --color-accent-400: #62c5ee; --color-accent-500: #38a6cf; --color-accent-600: #1186ac; --color-accent-700: #006786; --color-accent-800: #004961; --color-accent-900: #0a303e; --color-accent-2-100: #fff1f4; --color-accent-2-200: #ffdee6; --color-accent-2-300: #ffc0d0; --color-accent-2-400: #ff90b1; --color-accent-2-500: #ff458e; --color-accent-2-600: #d82071; --color-accent-2-700: #aa0b56; --color-accent-2-800: #790e3d; --color-accent-2-900: #4b1528; --color-process-yellow: #edbb00; --font-heading: "Source Serif 4", system-ui, sans-serif; --font-heading-weight: 600; --font-body: "Source Serif 4", system-ui, sans-serif; --space-1: 5.0px; --space-2: 10.0px; --space-3: 15.0px; --space-4: 20.0px; --space-6: 30.0px; --space-8: 40.0px; --radius-sm: 1px; --radius-md: 2px; --radius-lg: 4px; --shadow-sm: 0 1px 2px color-mix(in srgb, #2d2b2b 14%, transparent); --shadow-md: 0 3px 10px color-mix(in srgb, #2d2b2b 16%, transparent); --shadow-lg: 0 12px 32px color-mix(in srgb, #2d2b2b 22%, transparent); }
-body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); }
-h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: var(--font-heading-weight); }
-.halftone { position: relative; filter: grayscale(0.35) contrast(1.15); overflow: hidden; }
-.halftone::after { content: ""; position: absolute; inset: 0px; pointer-events: none; background-image: radial-gradient(circle, rgba(0, 0, 0, 0.22) 30%, transparent 32%); background-size: 3px 3px; mix-blend-mode: multiply; }
-.cmyk { position: relative; overflow: hidden; background: var(--color-bg); }
-.cmyk img:first-child { opacity: 0; }
-.cmyk img + img { position: absolute; inset: 0px; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
-.cmyk .sep-c { filter: url("#sep-c"); }
-.cmyk .sep-m { filter: url("#sep-m"); }
-.cmyk .sep-y { filter: url("#sep-y"); }
-.cmyk .sep-k { filter: url("#sep-k"); }
-.cmyk::after { content: ""; position: absolute; inset: 0px; pointer-events: none; background-image: radial-gradient(circle, rgba(0, 0, 0, 0.22) 30%, transparent 32%); background-size: 3px 3px; mix-blend-mode: multiply; }
-.cmyk .print { position: relative; width: 100%; filter: url("#sep-all"); }
-@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
-  .cmyk .print:hover { filter: none; }
-}
-.cmyk .print image-slot { width: 100%; height: 100%; display: block; }
-.cmyk-num { --cmyk-num-ground: var(--color-bg); position: relative; width: fit-content; line-height: 0.9; font-feature-settings: "pnum"; background: var(--cmyk-num-ground); padding: 0.12em; margin: -0.12em; }
-.cmyk-num .paper { color: var(--color-bg); text-shadow: 0.036em 0.025em 0 var(--color-bg),-0.031em -0.023em 0 var(--color-bg); }
-.cmyk-num .plate { position: absolute; inset: 0.12em; mix-blend-mode: multiply; text-box: cap alphabetic; }
-.cmyk-num .plate-c { color: var(--color-accent); }
-.cmyk-head { position: relative; }
-.cmyk-head .paper { color: var(--color-bg); text-shadow: 0.027em 0.0185em 0 var(--color-bg),-0.0245em -0.0175em 0 var(--color-bg); }
-.cmyk-head .plate { position: absolute; inset: 0px; mix-blend-mode: multiply; pointer-events: none; user-select: none; text-box: cap alphabetic; }
-.cmyk-head .plate-c { color: var(--color-accent); }
-.cmyk-head .plate-m { color: var(--color-accent-2); translate: calc(0.018em + 0.009em*var(--press-nx, 0)) calc(0.0125em + 0.006em*var(--press-ny, 0)); }
-.cmyk-head .plate-y { color: var(--color-process-yellow); translate: calc(-0.0155em + 0.009em*var(--press-nx, 0)) calc(-0.0115em + 0.006em*var(--press-ny, 0)); }
-.cmyk-num .plate-m { color: var(--color-accent-2); translate: calc(0.036em + 0.018em*var(--press-nx, 0)) calc(0.025em + 0.0125em*var(--press-ny, 0)); }
-.cmyk-num .plate-y { color: var(--color-process-yellow); translate: calc(-0.031em + 0.018em*var(--press-nx, 0)) calc(-0.023em + 0.0125em*var(--press-ny, 0)); }
-*, ::before, ::after { box-sizing: border-box; }
-body { margin: 0px; font-size: 15px; line-height: 1.55; font-weight: 400; }
-h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); font-weight: var(--font-heading-weight); line-height: 1.12; letter-spacing: -0.015em; margin: 0 0 var(--space-2); }
-h1 { font-size: 42px; }
-h2 { font-size: 32px; }
-h3 { font-size: 25px; }
-h4 { font-size: 20px; }
-h5 { font-size: 16px; }
-h6 { font-size: 13px; }
-h6 { letter-spacing: 0.08em; text-transform: uppercase; }
-p { margin: 0 0 var(--space-3); }
-a { color: var(--color-accent); text-underline-offset: 3px; }
-img { display: block; max-width: 100%; }
-figure { margin: 0px; }
-figcaption { font-size: 11px; margin-top: var(--space-1); color: color-mix(in srgb, var(--color-text) 55%, transparent); }
-.text-muted { color: color-mix(in srgb, var(--color-text) 55%, transparent); }
-:focus { outline: none; }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
-.hr { height: 1px; border: 0px; margin: var(--space-4) 0; background: var(--color-divider); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; text-decoration: none; font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 14px; line-height: 1.2; color: var(--color-text); background: transparent; border: 1px solid transparent; padding: var(--space-2) calc(var(--space-3) * 1.2); border-radius: var(--radius-md); }
-.btn svg { display: block; }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-primary { background: var(--color-accent); color: var(--color-bg); }
-.btn-primary:hover { background: var(--color-accent-600); }
-.btn-primary:active { background: var(--color-accent-700); }
-.btn-secondary { border-color: var(--color-divider); }
-.btn-secondary:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
-.btn-secondary:active { background: color-mix(in srgb, var(--color-text) 14%, transparent); }
-.btn-ghost { color: var(--color-accent); padding-inline: var(--space-1); }
-.btn-ghost:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
-.btn-ghost:active { background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
-.btn-icon { width: 36px; height: 36px; padding: 0px; }
-.btn-block { width: 100%; margin-top: var(--space-2); }
-.field > label { display: block; font-size: 12px; margin-bottom: 5px; color: color-mix(in srgb, var(--color-text) 70%, transparent); }
-.input { width: 100%; min-height: 36px; padding: 6px 10px; font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-size: 14px; color: var(--color-text); caret-color: var(--color-accent); background: var(--color-surface); border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
-.input::placeholder { color: color-mix(in srgb, var(--color-text) 65%, transparent); opacity: 1; }
-.input:hover { border-color: color-mix(in srgb, var(--color-text) 45%, transparent); }
-.input:focus-visible { border-color: var(--color-accent); outline-offset: 0px; }
-textarea.input { min-height: 90px; resize: vertical; }
-.radio { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
-.radio input, .seg-opt input { position: absolute; opacity: 0; width: 0px; height: 0px; pointer-events: none; }
-.radio .dot { width: 16px; height: 16px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid var(--color-divider); }
-.radio:hover .dot { border-color: var(--color-accent); }
-.radio input:checked + .dot { border-color: var(--color-accent); background: var(--color-accent); box-shadow: inset 0 0 0 4px var(--color-bg); }
-.radio input:focus-visible + .dot { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.seg { display: inline-flex; overflow: hidden; border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
-.seg-opt { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
-.seg-opt + .seg-opt { border-left: 1px solid var(--color-divider); }
-.seg-opt:has(input:checked) { background: var(--color-accent); color: var(--color-bg); }
-.seg-opt:not(:has(input:checked)):hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
-.seg-opt:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: -2px; }
-.card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface); }
-.card-kicker { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); }
-.card-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 17px; line-height: 1.2; }
-.card-body { margin: 0px; font-size: 13px; opacity: 0.8; flex: 1 1 0%; }
-.card-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: color-mix(in srgb, var(--color-text) 50%, transparent); }
-.elev-sm { box-shadow: var(--shadow-sm); }
-.elev-md { box-shadow: var(--shadow-md); }
-.elev-lg { box-shadow: var(--shadow-lg); }
-.tag { display: inline-flex; align-items: center; font-size: 11px; letter-spacing: 0.02em; padding: 3px 10px; border-radius: calc(var(--radius-md) * 0.75); }
-.tag-accent { background: var(--color-accent-100); color: var(--color-accent-800); }
-.tag-accent-2 { background: var(--color-accent-2-100); color: var(--color-accent-2-800); }
-.tag-neutral { background: var(--color-neutral-100); color: var(--color-neutral-800); }
-.tag-outline { border: 1px solid var(--color-accent); color: var(--color-accent); }
-.nav { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: none; }
-.nav-brand { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 18px; margin-right: auto; }
-.nav a { color: inherit; text-decoration: none; font-size: 14px; }
-.nav a:hover, .nav a[aria-current="page"] { color: var(--color-accent); }
-.table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.table th { text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--color-text) 60%, transparent); padding: var(--space-2); border-bottom: 1px solid var(--color-divider); }
-.table td { padding: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent); }
-.table tbody tr:hover { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
-.dialog-backdrop { position: fixed; inset: 0px; display: grid; place-items: center; padding: var(--space-4); background: color-mix(in srgb, var(--color-neutral-900) 50%, transparent); }
-.dialog { width: min(440px, 100%); display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-lg); }
-.dialog-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 20px; }
-.dialog-body { font-size: 14px; opacity: 0.85; }
-.dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-.material-symbols-outlined { font-family: "Material Symbols Outlined"; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; overflow-wrap: normal; direction: ltr; font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }
-
-:root { --font-heading: 'Zen Kaku Gothic New', sans-serif; --font-body: 'Zen Kaku Gothic New', sans-serif; --color-bg: #FFFFFF; --color-surface: #F7F7F2; --color-text: #1B1D1A; --color-divider: color-mix(in srgb, #1B1D1A 13%, transparent); --lime: #C7ED3E; --lime-press: #B2D92C; --charcoal: #1B1D1A; --color-accent: #C7ED3E; --color-accent-100: #F6FCE2; --color-accent-200: #EDF9C4; --color-accent-300: #DCF48C; --color-accent-400: #C7ED3E; --color-accent-500: #A6C92A; --color-accent-600: #7E9B1C; --color-accent-700: #5E7414; --color-accent-800: #43530E; --color-accent-900: #2C3709; --color-accent-2: #1B1D1A; --color-accent-2-100: #F1F1EE; --color-accent-2-200: #E3E3DE; --color-accent-2-300: #C6C7C0; --color-accent-2-400: #8C8E86; --color-accent-2-500: #55574F; --color-accent-2-600: #3A3C35; --color-accent-2-700: #2A2C26; --color-accent-2-800: #1B1D1A; --color-accent-2-900: #111210; --color-neutral-100: #F7F7F2; --color-neutral-200: #EFEFE9; --color-neutral-300: #E0E0D8; --color-neutral-400: #C4C5BB; --color-neutral-500: #9A9B90; --color-neutral-600: #6C6E64; --color-neutral-700: #4A4C43; --color-neutral-800: #2A2C26; --color-neutral-900: #1B1D1A; }
-body { margin: 0px; background: rgb(255, 255, 255); color: rgb(27, 29, 26); font-family: "Zen Kaku Gothic New", sans-serif; text-size-adjust: 100%; }
-h1, h2, h3, h4 { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 700; letter-spacing: -0.025em; line-height: 1.22; margin: 0px; }
-a { color: rgb(94, 116, 20); text-decoration: none; }
-a:hover { color: rgb(67, 83, 14); text-decoration: underline; }
-.num { font-family: Inter, sans-serif; font-feature-settings: "tnum"; letter-spacing: -0.035em; }
-.ms { font-family: "Material Symbols Outlined"; font-weight: 300; line-height: 1; font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24; }
-table.table th { font-size: 11px; letter-spacing: 0.04em; color: rgb(108, 110, 100); font-weight: 700; white-space: nowrap; }
-image-slot { --is-bg: #EFEFE9; }
-
-/* ==== 実データ表示のために足したぶん ==== */
-
-/* ---- アイコン -------------------------------------------------------- */
-/* アイコンフォントが読めなかったときに合字の文字列がそのまま出て横幅を
-   押し広げないよう、字面の幅を1文字ぶんに固定しておく */
-.ms { display: inline-block; width: 1em; overflow: hidden; }
-
-/* ---- 写真枠 ---------------------------------------------------------- */
-/* ヒーロー・事例は枠いっぱい（cover）、商品写真は機器全体を見せる（contain） */
-.ph-fill { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ph-none { width: 100%; height: 100%; display: grid; place-items: center; gap: 6px;
-  background: var(--color-surface); color: #9A9B90; font-size: 11.5px; font-weight: 700; }
-.ph-none .ms { font-size: 26px; }
-/* 商品写真の枠。白地・中央寄せ・機器の全体が入る大きさ（contain）。
-   元画像より大きくは出さない（max-width/height だけを指定し、幅は auto のまま） */
-.pbox { width: 100%; aspect-ratio: 4 / 3; box-sizing: border-box; padding: 10px;
-  background: #fff; display: grid; place-items: center; overflow: hidden; }
-.pimg { max-width: 100%; max-height: 100%; width: auto; height: auto;
-  object-fit: contain; display: block; }
-
-/* ---- 状態表示 -------------------------------------------------------- */
-.state { padding: 40px 0; text-align: center; color: #6C6E64; font-size: 13.5px; }
-.state.err { color: #B3261E; font-weight: 700; }
-
-/* ---- 商品詳細モーダル ------------------------------------------------ */
-#dlgOv { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px;
-  background: rgba(27,29,26,.55); opacity: 0; visibility: hidden; transition: opacity .18s, visibility .18s; }
-#dlgOv.open { opacity: 1; visibility: visible; }
-.dlg { width: min(680px, 100%); max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 4px;
-  box-shadow: 0 30px 80px rgba(27,29,26,.4); }
-.dlg-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; gap: 12px;
-  padding: 20px 22px 14px; background: #fff; border-bottom: 1px solid var(--color-divider); }
-.dlg-head h3 { font-size: 19px; line-height: 1.35; margin: 0; }
-.dlg-head .x { margin-left: auto; width: 34px; height: 34px; flex: none; border: 1px solid var(--color-divider);
-  background: #fff; border-radius: 2px; cursor: pointer; font-size: 17px; line-height: 1; }
-.dlg-body { padding: 18px 22px 26px; }
-/* 代表画像1枚。元画像より大きく引き伸ばさない（上限はJSが自然サイズで付ける） */
-.dlg-media { display: grid; place-items: center; min-height: 200px; padding: 10px 0; margin-bottom: 16px;
-  background: #fff; border: 1px solid var(--color-divider); border-radius: 3px; }
-.dlg-media img { max-width: 100%; max-height: 420px; width: auto; height: auto; object-fit: contain; }
-.dt-specs { display: grid; grid-template-columns: 104px 1fr; gap: 8px 14px; font-size: 13px; margin: 0 0 16px;
-  padding: 14px 16px; background: var(--color-surface); border-radius: 3px; }
-.dt-specs dt { color: #6C6E64; }
-.dt-specs dd { margin: 0; }
-.dt-buy { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px;
-  border-top: 1px solid var(--color-divider); font-size: 12.5px; color: #4A4C43; }
-
-/* ---- 申込・相談フォーム ---------------------------------------------- */
-.f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.f-row { margin-bottom: 12px; }
-.f-row > span { display: block; font-size: 11px; font-weight: 700; color: #6C6E64; margin-bottom: 6px; }
-.f-row .req { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 2px;
-  background: var(--charcoal); color: #fff; font-size: 9.5px; }
-textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
-.hp { position: absolute; left: -9999px; }
-.alert { margin-bottom: 12px; padding: 11px 13px; border-radius: 3px; background: #FDECEA; color: #B3261E;
-  font-size: 12.5px; font-weight: 700; }
-.input.bad { border-color: #B3261E; }
-.done { text-align: center; padding: 26px 10px; }
-.done .ic { width: 50px; height: 50px; margin: 0 auto 12px; display: grid; place-items: center;
-  border-radius: 50%; background: var(--lime); font-size: 23px; font-weight: 800; }
-.privacy { margin-top: 10px; font-size: 11px; color: #9A9B90; text-align: center; }
-#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(10px); z-index: 120;
-  padding: 11px 18px; border-radius: 3px; background: var(--charcoal); color: #fff; font-size: 13px;
-  opacity: 0; visibility: hidden; transition: .2s; }
-#toast.on { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
-
-/* ---- スマートフォン -------------------------------------------------- */
-@media (max-width: 720px) {
-  .f-grid { grid-template-columns: 1fr; }
-  .dt-specs { grid-template-columns: 88px 1fr; }
-}
-
-/* ---- 申込フォームの「仕様を選ぶ」 -------------------------------------- */
-.spec-list { display: grid; gap: 6px; margin-top: 6px; }
-.spec-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer;
-  border: 1px solid var(--color-divider); border-radius: 3px; background: #fff; font-size: 13px; }
-.spec-opt:hover { border-color: var(--lime); background: #F6FCE2; }
-.spec-opt input { accent-color: #7E9B1C; flex: none; }
-.spec-opt > span { display: flex; flex: 1 1 auto; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.spec-opt .n { margin-left: auto; font-size: 11.5px; font-weight: 700; color: #6C6E64; white-space: nowrap; }
-
-/* いま何台出せるか。条件を変えるたびに出し直す */
-.avail-note { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 14px; padding: 11px 13px;
-  border-radius: 3px; font-size: 12.5px; line-height: 1.7; }
-.avail-note .ms { font-size: 17px; flex: none; }
-.avail-note.now { background: #F6FCE2; color: #43530E; }
-.avail-note.order { background: #FFF4E5; color: #7A4E00; }
-.avail-note.none { background: #FDECEC; color: #8C1D18; }
-
-/* ---- 企業向けパッケージ：現地作業は基本料金に含まない ------------------
-   「対応できる」と「表示価格に含まれる」を混同させないための注記と、
-   含むものから外したぶんを出す有料オプション枠 */
-.pack-note { font-size: 11.5px; line-height: 1.7; color: #6C6E64; }
-.pack-opt { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--color-divider);
-  border-radius: 3px; background: #FAFAF7; font-size: 12px; line-height: 1.65; color: #4A4C43; }
-.pack-opt .h { font-size: 10.5px; letter-spacing: .1em; font-weight: 700; color: #7A4E00; margin-bottom: 4px; }
-
-/* ---- カテゴリーから探す ----------------------------------------------
-   カテゴリーマスターの全件を、省略せず最初から出す。横スクロール・
-   「もっと見る」で隠さない。PCは3列、スマートフォンは2列（狭い端末は1列）。 */
-#catTiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.cat-tile { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
-  border: 1px solid var(--color-divider); background: #fff; border-radius: 3px;
-  padding: 15px 16px; cursor: pointer; font: inherit; }
-.cat-tile:hover { border-color: var(--lime); background: #FBFDF3; }
-.cat-tile .ms { font-size: 26px; color: var(--charcoal); flex: none; }
-.cat-tile .t { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
-.cat-tile .n { font-size: 11px; color: #6C6E64; margin-top: 2px; }
-.cat-tile.on { border-color: var(--charcoal); background: #F6FCE2; }
-.cat-tile.on .n { color: #43530E; }
-.cat-tile.zero .t, .cat-tile.zero .ms { color: #6C6E64; }
-@media (max-width: 860px) { #catTiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 430px) { #catTiles { grid-template-columns: 1fr; } }
-
-/* パソコンを選んだときに出る、ノートパソコン／デスクトップパソコンの絞り込み */
-#catKids:empty { display: none; }
-#catKids { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px;
-  padding: 12px 14px; border: 1px solid var(--color-divider); border-radius: 3px; background: #FBFDF3; }
-#catKids .lbl { font-size: 12px; color: #6C6E64; font-weight: 700; margin-right: 2px; }
-.cat-kid { border: 1px solid var(--color-divider); background: #fff; border-radius: 2px;
-  padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.cat-kid:hover { border-color: var(--lime); }
-.cat-kid .num { color: #6C6E64; font-weight: 500; font-size: 11.5px; }
-.cat-kid.on { border-color: var(--charcoal); background: var(--charcoal); color: #fff; }
-.cat-kid.on .num { color: #C6C7C0; }
-
-</style>
-<link rel="stylesheet" href="/assets/shell.css">
-<link rel="stylesheet" href="/assets/shop.css">
+<link rel="stylesheet" href="/assets/home.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap">
+<script src="/assets/catalog.js" defer></script>
+<script src="/assets/quote-list.js" defer></script>
+<script src="/assets/home.js" defer></script>
+<script src="/assets/lead.js" defer></script>
 </head>
 <body>
-<div style="min-height: 100vh; background: rgb(255, 255, 255); padding-bottom: 0px;">
-
-  <!-- SHELL:HEADER -->
-<header class="c-head">
-      <div class="in">
-        <a class="logo" href="/" aria-label="COMMERCE（エイトコマース）トップへ">
-          <img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56" decoding="async">
-        </a>
-        <nav class="c-nav" aria-label="メインナビゲーション">
-        <a href="/rent">レンタル</a>
-        <a href="/buy">購入</a>
-        <a href="/pc">法人PC</a>
-        <a href="/support">導入支援</a>
-        <a href="/faq">よくある質問</a>
-        </nav>
-        <a class="cta" href="/quote" data-lead="header">3分で無料診断</a>
-      </div>
-    </header>
-    <!-- /SHELL:HEADER -->
-  <div>
-
-    <div style="background: rgb(247, 247, 242); border-bottom: 1px solid var(--color-divider);">
-      <div class="c-wrap">
-        <div style="display: flex; gap: 30px; flex-wrap: wrap; align-items: center; padding: 58px 0px 52px;">
-          <div style="flex: 1 1 54%; min-width: 280px;">
-            <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; font-weight: 700; margin-bottom: 20px;">
-              <span style="background: rgb(27, 29, 26); color: rgb(255, 255, 255); padding: 6px 11px; border-radius: 2px; letter-spacing: 0.04em;">法人向け</span>
-              <span style="background: rgb(110, 58, 167); color: rgb(255, 255, 255); padding: 6px 11px; border-radius: 2px; letter-spacing: 0.04em;">購入・レンタル・設定</span>
-              <span style="background: rgb(199, 237, 62); color: rgb(27, 29, 26); padding: 6px 11px; border-radius: 2px; letter-spacing: 0.04em;">見積無料</span>
-            </div>
-            <h1 style="font-size: clamp(32px, 5vw, 60px); line-height: 1.16; letter-spacing: -0.04em; font-weight: 900;">法人のIT調達、<br>もっとかんたんに。</h1>
-            <p style="font-size: 19px; font-weight: 700; color: rgb(27, 29, 26); margin: 16px 0px 0px; letter-spacing: -0.02em;">購入も、レンタルも、設定までまとめて。</p>
-            <p style="font-size: 15.5px; line-height: 1.9; color: rgb(74, 76, 67); margin: 14px 0px 0px; max-width: 32em; text-wrap: pretty;">PC1台から、複数台の調達まで。人数・用途・期間を入力するだけで、最適な方法をご提案します。何を選べばいいか分からなくても大丈夫です。</p>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px;">
-              <a class="c-cta" href="/quote" data-lead="hero">3分で無料診断</a>
-              <a class="c-cta ghost" href="#catalog">商品を見る</a>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(164px, 1fr)); gap: 10px 18px; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--color-divider);">
-              <div style="font-size: 13px; font-weight: 700; display: flex; gap: 7px; align-items: center;"><span style="color: rgb(94, 116, 20);">✓</span>見積無料</div>
-              <div style="font-size: 13px; font-weight: 700; display: flex; gap: 7px; align-items: center;"><span style="color: rgb(94, 116, 20);">✓</span>1台から相談OK</div>
-              <div style="font-size: 13px; font-weight: 700; display: flex; gap: 7px; align-items: center;"><span style="color: rgb(94, 116, 20);">✓</span>在庫がなくても調達可能</div>
-              <div style="font-size: 13px; font-weight: 700; display: flex; gap: 7px; align-items: center;"><span style="color: rgb(94, 116, 20);">✓</span>購入・レンタルは後から決められる</div>
-            </div>
-          </div>
-          <div style="flex: 1 1 36%; min-width: 260px;">
-            <div style="position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 4px; overflow: hidden;">
-              <img src="/assets/8rent-hero.webp" alt="オフィスでノートPCを使って打ち合わせをしている様子" class="ph-fill" width="996" height="672" fetchpriority="high" decoding="async">
-            </div>
-          </div>
-        </div>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <aside class="ticker"><span><b>年度末のPC入れ替え相談</b>　台数や納品時期に合わせてご提案します</span><span>お見積り無料 ・ 1台から ・ 請求書払い対応</span></aside>
+  <header class="mast">
+    <div class="wrap mast-row">
+      <a class="brand" href="/" aria-label="エイトコマース トップ"><img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56"></a>
+      <form class="search-box" action="/#recommend" method="get" role="search">
+        <input id="catalog-query" type="search" name="q" aria-label="機種名・型番・用途で探す" placeholder="機種名・型番・用途で探す（例：ThinkPad、新入社員、Wi-Fi）">
+        <button type="submit" aria-label="検索"><span class="ms" aria-hidden="true">search</span></button>
+      </form>
+      <div class="mast-actions">
+        <a class="mast-tool" href="/shop/"><span class="ms" aria-hidden="true">storefront</span>ショップ</a>
+        <button type="button" class="mast-tool" id="open-list" aria-haspopup="dialog"><span class="ms" aria-hidden="true">request_quote</span>見積リスト<span class="count" id="cart-count">0</span></button>
+        <a class="button primary" href="/quote" data-lead="header"><span class="ms" aria-hidden="true">bolt</span>3分で無料診断</a>
       </div>
     </div>
-    <!-- ===== キャンペーン（お試し） =====
-         ここに出してよいのは、実際に提供できる条件・対象商品だけ。
-         金額はまだ確定していないので書いていない（決まったら price の行を出す）。 -->
-    <div class="c-sec">
-      <div class="c-camp">
-        <div class="t">
-          <div class="kd">TRIAL</div>
-          <h2>まず1台、お試し。</h2>
-          <p>複数台を契約する前に、1台だけ試したい会社向けです。<strong>1台・1カ月から</strong>、
-            御社仕様にセットアップした状態でお届けします。<strong>セットアップ費用と往復送料は料金に含みます。</strong>
-            問題なければ、そのまま通常のレンタルへ移行できます。</p>
-          <p class="c-note">対象機種・料金はご相談ください。台数や期間によって変わるため、診断か見積でご案内します。</p>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 9px; flex: 0 1 250px;">
-          <a class="c-cta" href="/quote?purpose=PC入替" data-lead="trial">お試しプランを見る</a>
-          <a class="c-cta ghost sm" href="/rent#trial">8RENTのお試しについて</a>
-        </div>
-      </div>
-    </div>
-    <!-- ===== よくある悩み =====
-         サービスの説明より先に、お客様の言葉で困りごとを出す。 -->
-    <div class="c-sec">
-      <div class="c-eyebrow">PROBLEM</div>
-      <h2 class="c-h2">こんなことで困っていませんか。</h2>
-      <ul class="c-worry" style="margin: 22px 0px 0px; padding: 0px;">
-        <li>新入社員のPCをまとめて用意したい</li>
-        <li>短期間だけPCが必要</li>
-        <li>買うか借りるか分からない</li>
-        <li>Officeや初期設定もお願いしたい</li>
-        <li>在庫が足りない</li>
-        <li>ネットワークやセキュリティもまとめたい</li>
-      </ul>
-      <div class="c-answer"><span class="ar">↓</span>COMMERCEならまとめて対応できます。</div>
-      <p class="c-lede" style="text-align: center; margin: 12px auto 0px;">機器の調達から、設定・ネットワーク・セキュリティ・研修まで、窓口は1つです。
-        購入がよいかレンタルがよいかも含めてご提案します。</p>
-      <div style="display: flex; justify-content: center; margin-top: 20px;">
-        <a class="c-cta" href="/quote" data-lead="worry">3分で無料診断</a>
-      </div>
-    </div>
-    <!-- ===== 2. 商品を探す =====
-         説明より先に実物を見せる。カードはレンタルと購入の両方を出し、
-         片方だけ対応の商品はその片方だけを出す（assets/catalog.js の cardHtml）。
-         商品が0件のカテゴリーはタブに出さない（トップは「いま見られるもの」を出す場所）。
-         扱いのあるカテゴリーの全件は /rent の「カテゴリーから探す」で見せている。 -->
-    <div id="catalog" class="shop" style="max-width: 1240px; margin: 0px auto; padding: 56px 24px 0px;">
-      <div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 8px;">
-        <div>
-          <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">PRODUCTS</div>
-          <h2 style="font-size: 34px; letter-spacing: -0.035em;">商品を探す</h2>
-        </div>
-        <p style="font-size: 13px; color: rgb(108, 110, 100); line-height: 1.8; margin: 0px 0px 6px; flex: 1 1 320px;">
-          レンタルできる商品と、購入できる商品を並べています。<strong>同じ機種でどちらも選べる</strong>こともあります。
-          料金が未設定のものはお見積りでご案内します。</p>
-      </div>
-      <div class="c-tabs" id="catTabs"></div>
-      <div class="p-grid" id="productGrid">
-        <div class="p-state">商品を読み込んでいます…</div>
-      </div>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px;">
-        <a href="/rent" class="btn btn-secondary" style="min-height: 48px; font-size: 14px; padding-inline: 22px; border-color: rgb(27, 29, 26); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">レンタル商品をすべて見る</a>
-        <a href="/buy" class="btn btn-secondary" style="min-height: 48px; font-size: 14px; padding-inline: 22px; border-color: var(--color-divider); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">購入できる商品を見る</a>
-        <a href="/quote" data-lead="catalog" class="btn btn-secondary" style="min-height: 48px; font-size: 14px; padding-inline: 22px; border-color: var(--color-divider); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">3分で無料診断</a>
-      </div>
-    </div>
-
-    <!-- ===== 1. レンタル / 購入 / まとめて相談 =====
-         最初の5秒で「借りられる」「買える」「相談できる」が分かるように、
-         HEROのすぐ下に3つだけ置く。ここから先はそれぞれのページに任せる。 -->
-    <div class="shop" style="max-width: 1240px; margin: 0px auto; padding: 44px 24px 0px;">
-      <div class="ways">
-        <div class="way">
-          <div class="kd">RENT</div>
-          <h3>レンタルする</h3>
-          <p>必要な期間・台数だけ使えます。返却まで含めてお任せいただけます。</p>
-          <ul>
-            <li>1か月の短期から対応</li>
-            <li>設定して届きます</li>
-            <li>返却・データ消去まで</li>
-          </ul>
-          <a class="go dark" href="/rent" data-lead="ways-rent">レンタル商品を見る</a>
-        </div>
-        <div class="way">
-          <div class="kd">BUY</div>
-          <h3>購入する</h3>
-          <p>新品・整備済みのIT機器を法人向けに販売します。在庫に無いものもお取り寄せします。</p>
-          <ul>
-            <li>新品・整備済みから選べます</li>
-            <li>請求書でのお支払い</li>
-            <li>キッティングも一緒に</li>
-          </ul>
-          <a class="go ghost" href="/buy" data-lead="ways-buy">購入できる商品を見る</a>
-        </div>
-        <div class="way pick">
-          <div class="kd">ESTIMATE</div>
-          <h3>3分で無料診断</h3>
-          <p>買う・借りる・設定まで、必要なものをまとめてご提案します。機種が決まっていなくて大丈夫です。</p>
-          <ul>
-            <li>用途と人数だけで送れます</li>
-            <li>購入・レンタルはこちらで提案</li>
-            <li>入力は3分・契約は発生しません</li>
-          </ul>
-          <a class="go lime" href="/quote" data-lead="ways">3分で無料診断</a>
-        </div>
-      </div>
-    </div>
-    <!-- ===== 4. 用途パック =====
-         商品一覧から入るのではなく、「どんな場面か」から入れる導線。
-         各パックから /quote へ、用途と必要な作業を選んだ状態で行ける。 -->
-    <div id="packs" style="max-width: 1240px; margin: 0px auto; padding: 56px 24px 0px;">
-      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">PACK</div>
-      <h2 style="font-size: 34px; letter-spacing: -0.035em;">場面から選んで、まとめて相談する。</h2>
-      <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 24px; max-width: 42em; text-wrap: pretty;">よくある場面ごとに、必要になるものをまとめています。<strong style="color: rgb(27, 29, 26);">中身は自由に足し引きできます。</strong>近いものを選んでご相談ください。</p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 16px;">
-
-        <div style="border-width: 4px 1px 1px; border-style: solid; border-color: rgb(199, 237, 62); border-radius: 3px; padding: 24px 22px 22px; background: rgb(251, 253, 243); display: flex; flex-direction: column; gap: 14px;">
-          <div>
-            <span class="ms" style="font-size: 26px; color: rgb(27, 29, 26);">badge</span>
-            <div class="num" style="font-size: 16px; font-weight: 900; letter-spacing: 0px; margin-top: 10px;">新入社員パック</div>
-            <div style="font-size: 13.5px; font-weight: 700; color: rgb(94, 116, 20); margin-top: 4px;">入社日に間に合わせたい</div>
-          </div>
-          <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 0px;">アカウントもOfficeも設定済みのPCを、入社日に合わせてお届けします。研修までまとめてご依頼いただけます。</p>
-          <div>
-            <div style="font-size: 10.5px; letter-spacing: 0.1em; color: rgb(108, 110, 100); font-weight: 700; margin-bottom: 8px;">よく入るもの</div>
-            <div style="display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.6;">
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>ノートPC</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>Office / Microsoft 365</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>アカウント設定</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>セキュリティ設定</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>AI基礎研修</div>
+    <nav class="main-nav" aria-label="メインナビゲーション"><div class="wrap"><a class="nav-link" href="/rent">レンタル（8RENT）</a><a class="nav-link" href="/buy">購入</a><a class="nav-link" href="/pc">法人PC</a><a class="nav-link" href="/?category=network#recommend">ネットワーク</a><a class="nav-link" href="/?category=server#recommend">サーバー・IT機器</a><a class="nav-link" href="#packs">場面パック</a><a class="nav-link" href="/support">導入支援</a><a class="nav-link" href="/cases">活用例</a><a class="nav-link" href="#faq">よくある質問</a></div></nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-label="サービスのご案内">
+      <div class="carousel" aria-roledescription="カルーセル" aria-label="おすすめサービス">
+        <div class="slides">
+          <article class="slide slide-trial" aria-roledescription="スライド" aria-label="1枚目">
+            <div class="slide-copy"><span class="kicker">TRIAL ／ 8RENT</span>
+              <h1>まず1台、<br>1カ月からお試し。</h1><p>御社仕様にセットアップした状態でお届けします。お試し料金には、セットアップ費用と往復送料が含まれます。</p>
+              <div class="actions"><a class="button primary" href="/rent#trial">お試しプランを見る</a> <a class="button outline-light" href="/rent">8RENTについて</a></div>
             </div>
-          </div>
-          <div style="margin-top: auto;">
-            <a href="/packs/new-employee-pc" class="btn btn-primary" style="width: 100%; min-height: 48px; font-size: 14.5px; font-weight: 700; background: rgb(199, 237, 62); border-color: rgb(199, 237, 62); color: rgb(27, 29, 26);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">くわしく見る</a>
-          </div>
-        </div>
-
-        <div style="border-top: 4px solid var(--color-divider); border-radius: 3px; padding: 24px 22px 22px; background: rgb(255, 255, 255); display: flex; flex-direction: column; gap: 14px;">
-          <div>
-            <span class="ms" style="font-size: 26px; color: rgb(27, 29, 26);">schedule</span>
-            <div class="num" style="font-size: 16px; font-weight: 900; letter-spacing: 0px; margin-top: 10px;">短期プロジェクトパック</div>
-            <div style="font-size: 13.5px; font-weight: 700; color: rgb(94, 116, 20); margin-top: 4px;">1〜6か月だけ使いたい</div>
-          </div>
-          <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 0px;">増員が決まってからの手配でも間に合います。プロジェクトが終わったら、まとめてご返却いただけます。</p>
-          <div>
-            <div style="font-size: 10.5px; letter-spacing: 0.1em; color: rgb(108, 110, 100); font-weight: 700; margin-bottom: 8px;">よく入るもの</div>
-            <div style="display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.6;">
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>ノートPC 複数台</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>モニター・ドック</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>VPN・セキュリティ</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>キッティング</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>一括返却・データ消去</div>
+            <img class="slide-photo" src="/assets/8rent-hero.webp" alt="オフィスに並ぶ法人向けのパソコンとIT機器" width="1200" height="800" fetchpriority="high">
+          </article>
+          <article class="slide slide-pack" aria-roledescription="スライド" aria-label="2枚目" inert aria-hidden="true">
+            <div class="slide-copy"><span class="kicker">PACK ／ 新入社員向け</span>
+              <h2>新入社員パック、<br>入社日に設定済みで届く。</h2><p>ノートPCの手配からOffice、アカウント、セキュリティの設定まで。AIの基礎研修も一緒にご相談いただけます。</p>
+              <div class="actions"><a class="button dark" href="/packs/new-employee-pc">パックの中身を見る</a></div>
             </div>
-          </div>
-          <div style="margin-top: auto;">
-            <a href="/packs/short-term-rental" class="btn btn-primary" style="width: 100%; min-height: 48px; font-size: 14.5px; font-weight: 700; background: rgb(27, 29, 26); border-color: rgb(27, 29, 26); color: rgb(255, 255, 255);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">くわしく見る</a>
-          </div>
-        </div>
-
-        <div style="border-top: 4px solid var(--color-divider); border-radius: 3px; padding: 24px 22px 22px; background: rgb(255, 255, 255); display: flex; flex-direction: column; gap: 14px;">
-          <div>
-            <span class="ms" style="font-size: 26px; color: rgb(27, 29, 26);">meeting_room</span>
-            <div class="num" style="font-size: 16px; font-weight: 900; letter-spacing: 0px; margin-top: 10px;">オフィス開設パック</div>
-            <div style="font-size: 13.5px; font-weight: 700; color: rgb(94, 116, 20); margin-top: 4px;">新しい拠点を立ち上げる</div>
-          </div>
-          <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 0px;">ネットワークの設計から机の上の配線まで、必要なものを一式でご相談いただけます。現地作業も手配できます。</p>
-          <div>
-            <div style="font-size: 10.5px; letter-spacing: 0.1em; color: rgb(108, 110, 100); font-weight: 700; margin-bottom: 8px;">よく入るもの</div>
-            <div style="display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.6;">
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>PC・モニター</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>ルーター・スイッチ・無線AP</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>LAN・Wi-Fi設計</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>セキュリティ設定</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>現地設置（別途見積）</div>
+            <img class="slide-photo" src="/assets/home/new-employee.webp" alt="設定済みのノートPCを使って研修を受ける新入社員" width="1200" height="800" decoding="async">
+          </article>
+          <article class="slide slide-source" aria-roledescription="スライド" aria-label="3枚目" inert aria-hidden="true">
+            <div class="slide-copy"><span class="kicker">SOURCING</span>
+              <h2>在庫にないものも、<br>お探しします。</h2><p>自社の整備済み在庫に加え、国内のIT機器の仕入先からも調達します。ご指定の機種や必要な台数をお知らせください。</p>
+              <div class="actions"><a class="button light" href="#contact">調達について相談する</a></div>
             </div>
-          </div>
-          <div style="margin-top: auto;">
-            <a href="/packs/office-opening" class="btn btn-primary" style="width: 100%; min-height: 48px; font-size: 14.5px; font-weight: 700; background: rgb(27, 29, 26); border-color: rgb(27, 29, 26); color: rgb(255, 255, 255);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">くわしく見る</a>
-          </div>
+            <img class="slide-photo" src="/assets/home/procurement.webp" alt="タブレットやパソコンを使って調達情報を共有する様子" width="1200" height="800" decoding="async">
+          </article>
         </div>
-
-        <div style="border-top: 4px solid var(--color-divider); border-radius: 3px; padding: 24px 22px 22px; background: rgb(255, 255, 255); display: flex; flex-direction: column; gap: 14px;">
-          <div>
-            <span class="ms" style="font-size: 26px; color: rgb(27, 29, 26);">co_present</span>
-            <div class="num" style="font-size: 16px; font-weight: 900; letter-spacing: 0px; margin-top: 10px;">研修・イベントパック</div>
-            <div style="font-size: 13.5px; font-weight: 700; color: rgb(94, 116, 20); margin-top: 4px;">会場で使う機材が要る</div>
-          </div>
-          <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 0px;">会場へ直送します。回線が不安な会場にはWi-Fiごと持ち込みます。研修そのものもご依頼いただけます。</p>
-          <div>
-            <div style="font-size: 10.5px; letter-spacing: 0.1em; color: rgb(108, 110, 100); font-weight: 700; margin-bottom: 8px;">よく入るもの</div>
-            <div style="display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.6;">
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>ノートPC・タブレット</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>プロジェクター・スクリーン</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>無線AP・回線手配</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>AI研修・Office研修</div>
-              <div style="display: flex; gap: 7px;"><span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>当日設置・撤収（別途見積）</div>
-            </div>
-          </div>
-          <div style="margin-top: auto;">
-            <a href="/packs/training-pc" class="btn btn-primary" style="width: 100%; min-height: 48px; font-size: 14.5px; font-weight: 700; background: rgb(27, 29, 26); border-color: rgb(27, 29, 26); color: rgb(255, 255, 255);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">くわしく見る</a>
-          </div>
-        </div>
-
-      </div>
-    </div>
-    <div id="usecase" style="max-width: 1240px; margin: 0px auto; padding: 34px 24px 0px;">
-      <h3 style="font-size: 19px; letter-spacing: -0.02em; margin: 0px 0px 6px;">ほかの用途から探す
-        <a href="/packs/" style="font-size: 13px; font-weight: 700; margin-left: 10px; color: rgb(94, 116, 20);">用途の一覧を見る →</a></h3>
-      <p style="font-size: 13px; color: rgb(108, 110, 100); margin: 0px 0px 16px; max-width: 40em; line-height: 1.8;">
-        スペックが分からなくても構いません。用途を選ぶと、合いそうな商品に絞り込みます。</p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 10px;">
-        
-          <button data-uc="0" type="button" style="text-align: left; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 16px 15px 15px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <span class="ms" style="font-size: 24px; color: rgb(94, 116, 20);">badge</span>
-            <span style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">新入社員・中途入社</span>
-            <span style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.6;">ノートPC＋Office＋キッティング</span>
-          </button>
-        
-          <button data-uc="1" type="button" style="text-align: left; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 16px 15px 15px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <span class="ms" style="font-size: 24px; color: rgb(94, 116, 20);">schedule</span>
-            <span style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">短期プロジェクト</span>
-            <span style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.6;">ノートPC＋モニター（1ヶ月から）</span>
-          </button>
-        
-          <button data-uc="2" type="button" style="text-align: left; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 16px 15px 15px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <span class="ms" style="font-size: 24px; color: rgb(94, 116, 20);">school</span>
-            <span style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">研修・eラーニング</span>
-            <span style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.6;">ノートPC＋eラーニング＋プロジェクター</span>
-          </button>
-        
-          <button data-uc="3" type="button" style="text-align: left; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 16px 15px 15px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <span class="ms" style="font-size: 24px; color: rgb(94, 116, 20);">home_work</span>
-            <span style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">テレワーク</span>
-            <span style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.6;">ノートPC＋モニター＋Web会議セット</span>
-          </button>
-        
-          <button data-uc="4" type="button" style="text-align: left; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 16px 15px 15px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <span class="ms" style="font-size: 24px; color: rgb(94, 116, 20);">sync_alt</span>
-            <span style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">PC入替前の試用</span>
-            <span style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.6;">ノートPC 1台〜（お試し）</span>
-          </button>
-        
-          <button data-uc="5" type="button" style="text-align: left; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 16px 15px 15px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <span class="ms" style="font-size: 24px; color: rgb(94, 116, 20);">menu_book</span>
-            <span style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">学校・教育</span>
-            <span style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.6;">ノートPC／タブレット＋プロジェクター</span>
-          </button>
-        
-          <button data-uc="6" type="button" style="text-align: left; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 16px 15px 15px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <span class="ms" style="font-size: 24px; color: rgb(94, 116, 20);">account_balance</span>
-            <span style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">自治体・リスキリング</span>
-            <span style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.6;">ノートPC＋生成AI講座</span>
-          </button>
-        
-          <button data-uc="7" type="button" style="text-align: left; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 16px 15px 15px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <span class="ms" style="font-size: 24px; color: rgb(94, 116, 20);">event</span>
-            <span style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">イベント・セミナー</span>
-            <span style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.6;">プロジェクター＋ノートPC＋無線AP</span>
-          </button>
-        
-          <button data-uc="8" type="button" style="text-align: left; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 16px 15px 15px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <span class="ms" style="font-size: 24px; color: rgb(94, 116, 20);">business</span>
-            <span style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">オフィス開設・増員</span>
-            <span style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.6;">デスクトップPC＋モニター＋ネットワーク</span>
-          </button>
-        
-          <button data-uc="9" type="button" style="text-align: left; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 16px 15px 15px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <span class="ms" style="font-size: 24px; color: rgb(94, 116, 20);">terminal</span>
-            <span style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">システム開発・検証</span>
-            <span style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.6;">サーバー／NAS＋高性能PC</span>
-          </button>
-        
-          <button data-uc="10" type="button" style="text-align: left; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 16px 15px 15px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <span class="ms" style="font-size: 24px; color: rgb(94, 116, 20);">emergency</span>
-            <span style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">故障・BCP・緊急代替</span>
-            <span style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.6;">代替機の手配をご相談ください</span>
-          </button>
-        
-      </div>
-    </div>
-
-    <!-- ===== 2. 何ができるか =====
-         「PCを貸す会社」ではなく「仕事が始められる状態まで用意する会社」だと
-         ひと目で分かる並びにする。機器・設定・環境・その先、の4つ。 -->
-    <div id="can" style="max-width: 1240px; margin: 0px auto; padding: 56px 24px 0px;">
-      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">WHAT WE DO</div>
-      <h2 style="font-size: 34px; letter-spacing: -0.035em;">機器を貸すだけでは、仕事は始められません。</h2>
-      <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 24px; max-width: 42em; text-wrap: pretty;">8ECは、社員の方が<strong style="color: rgb(27, 29, 26);">その日から仕事を始められる状態</strong>までをまとめてお引き受けします。何が必要かを整理するところからご相談ください。</p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
-        <div style="border-top: 4px solid rgb(199, 237, 62); border-radius: 3px; padding: 22px 20px 20px; background: rgb(251, 253, 243);">
-          <span class="ms" style="font-size: 28px; color: rgb(27, 29, 26);">inventory_2</span>
-          <div style="font-size: 17px; font-weight: 700; margin-top: 11px;">機器を用意する</div>
-          <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">PC・モニター・ネットワーク機器・会議室機器・サーバー・UPS・周辺機器まで。<strong style="color: rgb(27, 29, 26);">購入とレンタルのどちらも</strong>お選びいただけます。</p>
-        </div>
-        <div style="border-top: 4px solid rgb(199, 237, 62); border-radius: 3px; padding: 22px 20px 20px; background: rgb(251, 253, 243);">
-          <span class="ms" style="font-size: 28px; color: rgb(27, 29, 26);">handyman</span>
-          <div style="font-size: 17px; font-weight: 700; margin-top: 11px;">使える状態にする</div>
-          <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">キッティング・Office・Microsoft 365・アカウント設定・セキュリティ設定。届いた箱を開けたら、そのまま業務に入れます。</p>
-        </div>
-        <div style="border-top: 4px solid rgb(199, 237, 62); border-radius: 3px; padding: 22px 20px 20px; background: rgb(251, 253, 243);">
-          <span class="ms" style="font-size: 28px; color: rgb(27, 29, 26);">router</span>
-          <div style="font-size: 17px; font-weight: 700; margin-top: 11px;">つながる環境をつくる</div>
-          <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">LAN配線・Wi-Fi設計・VPN・回線手配。現地での搬入・配線・接続確認も承ります（現地作業は別途お見積り）。</p>
-        </div>
-        <div style="border-top: 4px solid rgb(199, 237, 62); border-radius: 3px; padding: 22px 20px 20px; background: rgb(251, 253, 243);">
-          <span class="ms" style="font-size: 28px; color: rgb(27, 29, 26);">school</span>
-          <div style="font-size: 17px; font-weight: 700; margin-top: 11px;">その先まで支える</div>
-          <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">故障時の交換対応、データ消去と証明書の発行、AI研修・Office研修。導入して終わりにしません。</p>
+        <div class="slide-controls" aria-label="スライドの操作">
+          <button class="dot" type="button" data-slide="0" aria-label="お試しレンタルを表示" aria-pressed="true"></button><button class="dot" type="button" data-slide="1" aria-label="新入社員パックを表示" aria-pressed="false"></button><button class="dot" type="button" data-slide="2" aria-label="IT機器の調達を表示" aria-pressed="false"></button>
+          <button type="button" id="rotation" aria-label="自動切り替えを停止"><span class="ms" aria-hidden="true">pause</span></button>
         </div>
       </div>
-    </div>
-
-    <div style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 0px;">
-      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">NEXT</div>
-      <h2 style="font-size: 34px; letter-spacing: -0.035em;">8ECなら、その先もまとめて対応。</h2>
-      <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 26px; max-width: 42em; text-wrap: pretty;">最初は1台。必要になったら、複数台、ネットワーク、社内IT環境の整備から、自社の課題を解決するAIシステムの構築まで、同じ窓口で相談できます。</p>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-        
-          <div style="flex: 1 1 168px; min-width: 150px; border: 1px solid rgb(199, 237, 62); background: rgb(199, 237, 62); border-radius: 2px; padding: 16px 15px 15px;">
-            <span class="ms" style="font-size: 24px; color: rgb(27, 29, 26);">laptop_mac</span>
-            <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; line-height: 1.35;">お試し 1台</div>
-            <div style="font-size: 11.5px; color: rgb(74, 76, 67); line-height: 1.65; margin-top: 4px;">まず現場で確かめる</div>
-            
-              <div style="font-size: 10.5px; font-weight: 900; letter-spacing: 0.08em; margin-top: 8px;">いまここ</div>
-            
-          </div>
-        
-          <div style="flex: 1 1 168px; min-width: 150px; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 2px; padding: 16px 15px 15px;">
-            <span class="ms" style="font-size: 24px; color: rgb(27, 29, 26);">devices</span>
-            <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; line-height: 1.35;">複数台レンタル</div>
-            <div style="font-size: 11.5px; color: rgb(74, 76, 67); line-height: 1.65; margin-top: 4px;">人数分をまとめて手配</div>
-            
-          </div>
-        
-          <div style="flex: 1 1 168px; min-width: 150px; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 2px; padding: 16px 15px 15px;">
-            <span class="ms" style="font-size: 24px; color: rgb(27, 29, 26);">sync_alt</span>
-            <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; line-height: 1.35;">PC入替</div>
-            <div style="font-size: 11.5px; color: rgb(74, 76, 67); line-height: 1.65; margin-top: 4px;">古い機体から順に入替</div>
-            
-          </div>
-        
-          <div style="flex: 1 1 168px; min-width: 150px; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 2px; padding: 16px 15px 15px;">
-            <span class="ms" style="font-size: 24px; color: rgb(27, 29, 26);">router</span>
-            <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; line-height: 1.35;">Wi-Fi・ネットワーク</div>
-            <div style="font-size: 11.5px; color: rgb(74, 76, 67); line-height: 1.65; margin-top: 4px;">LAN配線・Wi-Fi設計</div>
-            
-          </div>
-        
-          <div style="flex: 1 1 168px; min-width: 150px; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 2px; padding: 16px 15px 15px;">
-            <span class="ms" style="font-size: 24px; color: rgb(27, 29, 26);">dns</span>
-            <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; line-height: 1.35;">サーバー・IT機器</div>
-            <div style="font-size: 11.5px; color: rgb(74, 76, 67); line-height: 1.65; margin-top: 4px;">サーバー・プロジェクターも</div>
-            
-          </div>
-        
-          <div style="flex: 1 1 168px; min-width: 150px; border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 2px; padding: 16px 15px 15px;">
-            <span class="ms" style="font-size: 24px; color: rgb(27, 29, 26);">apartment</span>
-            <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; line-height: 1.35;">社内IT環境全体</div>
-            <div style="font-size: 11.5px; color: rgb(74, 76, 67); line-height: 1.65; margin-top: 4px;">設計から設置・運用まで</div>
-            
-          </div>
-        
-          <div style="flex: 1 1 168px; min-width: 150px; border: 1px solid rgb(27, 29, 26); background: rgb(255, 255, 255); border-radius: 2px; padding: 16px 15px 15px;">
-            <span class="ms" style="font-size: 24px; color: rgb(27, 29, 26);">smart_toy</span>
-            <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; line-height: 1.35;">AIシステム構築</div>
-            <div style="font-size: 11.5px; color: rgb(74, 76, 67); line-height: 1.65; margin-top: 4px;">自社課題の整理から、生成AI・業務自動化システムの設計・開発・運用まで</div>
-          </div>
-        
+      <ul class="trust"><li><span class="ms" aria-hidden="true">request_quote</span>見積無料</li><li><span class="ms" aria-hidden="true">looks_one</span>1台から相談OK</li><li><span class="ms" aria-hidden="true">inventory_2</span>在庫がなくても調達可能</li><li><span class="ms" aria-hidden="true">swap_horiz</span>購入・レンタルは後から選べる</li><li><span class="ms" aria-hidden="true">local_shipping</span>設定済みでお届け</li></ul>
+    </section>
+    <section id="catalog" class="wrap section">
+      <span class="anchor" id="search"></span><span class="anchor" id="usecase"></span><span class="anchor" id="packs"></span>
+      <h2 class="section-title"><span lang="en">SHOP</span><span>商品を探す</span></h2>
+      <div class="browse-tabs" role="tablist" aria-label="商品の探し方">
+        <button type="button" id="tab-category" aria-controls="browse-category" role="tab" aria-selected="true" tabindex="0">カテゴリ</button><button type="button" id="tab-use" aria-controls="browse-use" role="tab" aria-selected="false" tabindex="-1">用途から</button><button type="button" id="tab-pack" aria-controls="browse-pack" role="tab" aria-selected="false" tabindex="-1">場面パック</button>
       </div>
-
-      <!-- AIシステム構築の中身と相談先。単なる「AI相談」「AI研修」ではないことが分かるようにする -->
-      <div style="margin-top: 18px; border: 1px solid var(--color-divider); border-radius: 3px; padding: 22px 22px 20px; background: rgb(251, 253, 243);">
-        <div style="font-size: 15.5px; font-weight: 700; line-height: 1.4;">AIシステム構築でお受けしている範囲</div>
-        <ul style="margin: 12px 0px 0px; padding-left: 1.15em; font-size: 13px; line-height: 1.95; color: rgb(74, 76, 67);">
-          <li>業務課題の整理（どこを自動化すると効くかの切り分け）</li>
-          <li>要件定義</li>
-          <li>生成AI・社内検索・問い合わせ対応・業務自動化などの設計</li>
-          <li>システム開発・既存業務との連携</li>
-          <li>導入後の運用改善</li>
+        <div class="browse-grid" id="browse-category" role="tabpanel" aria-labelledby="tab-category">
+          <a class="browse-card" href="/?category=notebook#recommend">
+            <div class="browse-picture"><img src="/assets/home/category-notebook.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">laptop_mac</span></span></div>
+            <div class="browse-copy"><strong>ノートPC</strong><small>新品・整備済み</small></div>
+          </a>
+          <a class="browse-card" href="/?category=desktop#recommend">
+            <div class="browse-picture"><img src="/assets/home/category-desktop.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">desktop_windows</span></span></div>
+            <div class="browse-copy"><strong>デスクトップPC</strong><small>事務・開発向け</small></div>
+          </a>
+          <a class="browse-card" href="/?category=monitor#recommend">
+            <div class="browse-picture"><img src="/assets/home/category-monitor.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">monitor</span></span></div>
+            <div class="browse-copy"><strong>モニター</strong><small>仕事に合う画面サイズ</small></div>
+          </a>
+          <a class="browse-card" href="/?category=network#recommend">
+            <div class="browse-picture"><img src="/assets/home/category-network.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">router</span></span></div>
+            <div class="browse-copy"><strong>ネットワーク</strong><small>ルーター・無線LAN</small></div>
+          </a>
+          <a class="browse-card" href="/?category=server#recommend">
+            <div class="browse-picture"><img src="/assets/home/category-server.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">dns</span></span></div>
+            <div class="browse-copy"><strong>サーバー・NAS</strong><small>検証・ファイル共有</small></div>
+          </a>
+          <a class="browse-card" href="/?category=meeting#recommend">
+            <div class="browse-picture"><img src="/assets/home/category-meeting.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">videocam</span></span></div>
+            <div class="browse-copy"><strong>会議室機器</strong><small>Web会議・カメラ</small></div>
+          </a>
+          <a class="browse-card" href="/?category=projector#recommend">
+            <div class="browse-picture"><img src="/assets/home/category-projector.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">co_present</span></span></div>
+            <div class="browse-copy"><strong>プロジェクター</strong><small>研修・イベント</small></div>
+          </a>
+          <a class="browse-card" href="/?category=accessories#recommend">
+            <div class="browse-picture"><img src="/assets/home/category-accessories.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">mouse</span></span></div>
+            <div class="browse-copy"><strong>周辺機器</strong><small>ドック・キーボード</small></div>
+          </a>
+        </div>
+        <div class="browse-grid" id="browse-use" role="tabpanel" aria-labelledby="tab-use" hidden>
+          <a class="browse-card" href="/packs/new-employee-pc">
+            <div class="browse-picture"><img src="/assets/home/employee-pack.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">badge</span></span></div>
+            <div class="browse-copy"><strong>新入社員・中途入社</strong><small>PC・Office・初期設定</small></div>
+          </a>
+          <a class="browse-card" href="/packs/short-term-rental">
+            <div class="browse-picture"><img src="/assets/home/trial.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">schedule</span></span></div>
+            <div class="browse-copy"><strong>短期プロジェクト</strong><small>1カ月からの機器手配</small></div>
+          </a>
+          <a class="browse-card" href="/pc#pc-uses">
+            <div class="browse-picture"><img src="/assets/home/pc-replacement.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">home_work</span></span></div>
+            <div class="browse-copy"><strong>テレワーク</strong><small>PC・モニター・Web会議</small></div>
+          </a>
+          <a class="browse-card" href="/packs/training-pc">
+            <div class="browse-picture"><img src="/assets/training-jp.jpg" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">school</span></span></div>
+            <div class="browse-copy"><strong>研修・eラーニング</strong><small>PC・プロジェクター</small></div>
+          </a>
+          <a class="browse-card" href="/packs/training-pc">
+            <div class="browse-picture"><img src="/assets/8rent-hero.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">event</span></span></div>
+            <div class="browse-copy"><strong>イベント・セミナー</strong><small>会場への機材手配</small></div>
+          </a>
+          <a class="browse-card" href="/packs/office-opening">
+            <div class="browse-picture"><img src="/assets/8ec-hero.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">business</span></span></div>
+            <div class="browse-copy"><strong>オフィス開設・増員</strong><small>PC・ネットワーク一式</small></div>
+          </a>
+          <a class="browse-card" href="/quote?purpose=%E3%81%9D%E3%81%AE%E4%BB%96&amp;grade=standard">
+            <div class="browse-picture"><img src="/assets/network-mcp.jpg" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">terminal</span></span></div>
+            <div class="browse-copy"><strong>開発・検証</strong><small>サーバー・高性能PC</small></div>
+          </a>
+          <a class="browse-card" href="/care">
+            <div class="browse-picture"><img src="/assets/home/care.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">build</span></span></div>
+            <div class="browse-copy"><strong>故障・緊急対応</strong><small>代替機や交換のご相談</small></div>
+          </a>
+        </div>
+        <div class="browse-grid" id="browse-pack" role="tabpanel" aria-labelledby="tab-pack" hidden>
+          <a class="browse-card" href="/packs/new-employee-pc">
+            <div class="browse-picture"><img src="/assets/home/employee-pack.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">badge</span></span></div>
+            <div class="browse-copy"><strong>新入社員パック</strong><small>入社日に合わせて準備</small></div>
+          </a>
+          <a class="browse-card" href="/packs/short-term-rental">
+            <div class="browse-picture"><img src="/assets/home/trial.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">schedule</span></span></div>
+            <div class="browse-copy"><strong>短期プロジェクトパック</strong><small>必要な期間だけ借りたい</small></div>
+          </a>
+          <a class="browse-card" href="/packs/office-opening">
+            <div class="browse-picture"><img src="/assets/8ec-hero.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">meeting_room</span></span></div>
+            <div class="browse-copy"><strong>オフィス開設パック</strong><small>拠点のIT環境をまとめて準備</small></div>
+          </a>
+          <a class="browse-card" href="/packs/training-pc">
+            <div class="browse-picture"><img src="/assets/8rent-hero.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">co_present</span></span></div>
+            <div class="browse-copy"><strong>研修・イベントパック</strong><small>会場で使う機器をまとめて手配</small></div>
+          </a>
+        </div>
+    </section>
+    <section id="recommend" class="wrap section">
+      <div class="section-bar"><h2 class="section-title" id="products-heading"><span lang="en">RECOMMEND</span><span>おすすめ商品</span></h2>
+        <div class="mode-tabs" role="group" aria-label="価格の種類"><button type="button" data-mode="rent" aria-pressed="true">レンタル価格</button><button type="button" data-mode="buy" aria-pressed="false">購入価格</button></div>
+      </div>
+      <div id="filter-summary" class="filter-summary" hidden></div>
+      <div id="product-grid" class="product-grid" aria-busy="true"><p class="state">公開中の商品を読み込んでいます…</p></div>
+      <noscript><p><a href="/rent">レンタル</a>・<a href="/buy">購入のご案内</a>をご覧ください。商品を検索するにはJavaScriptを有効にしてください。</p></noscript>
+      <div class="list-actions"><button class="button outline" id="more-products" hidden type="button">さらに表示</button><a class="text-link" href="/products">すべての商品を見る <span class="ms" aria-hidden="true">arrow_forward</span></a></div>
+    </section>
+    <section class="wrap section">
+      <h2 class="section-title"><span lang="en">WHAT’S NEW</span><span>新着・特集</span></h2>
+      <div class="news-grid">
+          <a class="news-card burnt" href="/quote?purpose=PC%E5%85%A5%E6%9B%BF">
+            <img src="/assets/home/pc-replacement.webp" alt="" width="472" height="295" loading="lazy">
+            <div><span class="news-kicker"><span class="ms" aria-hidden="true">campaign</span>PICK UP</span><h3>年度末のPC入れ替え相談</h3><span class="news-link">入れ替えを相談する <span class="ms" aria-hidden="true">arrow_forward</span></span></div>
+          </a>
+          <a class="news-card ink" href="/rent#trial">
+            <img src="/assets/home/trial.webp" alt="" width="472" height="295" loading="lazy">
+            <div><span class="news-kicker"><span class="ms" aria-hidden="true">science</span>TRIAL</span><h3>1台・1カ月からのお試しレンタル</h3><span class="news-link">お試しプラン <span class="ms" aria-hidden="true">arrow_forward</span></span></div>
+          </a>
+          <a class="news-card sand" href="/packs/new-employee-pc">
+            <img src="/assets/home/employee-pack.webp" alt="" width="472" height="295" loading="lazy">
+            <div><span class="news-kicker"><span class="ms" aria-hidden="true">badge</span>PACK</span><h3>新入社員のPCと初期設定をまとめて手配</h3><span class="news-link">パックを見る <span class="ms" aria-hidden="true">arrow_forward</span></span></div>
+          </a>
+          <a class="news-card paper" href="/ai-dev.html">
+            <img src="/assets/home/ai.webp" alt="" width="472" height="295" loading="lazy">
+            <div><span class="news-kicker"><span class="ms" aria-hidden="true">smart_toy</span>AI</span><h3>生成AI・業務自動化の相談窓口</h3><span class="news-link">AIシステム構築 <span class="ms" aria-hidden="true">arrow_forward</span></span></div>
+          </a>
+          <a class="news-card stone" href="/care">
+            <img src="/assets/home/care.webp" alt="" width="472" height="295" loading="lazy">
+            <div><span class="news-kicker"><span class="ms" aria-hidden="true">verified_user</span>CARE</span><h3>故障時の交換とデータ消去をサポート</h3><span class="news-link">8RENT Care <span class="ms" aria-hidden="true">arrow_forward</span></span></div>
+          </a>
+          <a class="news-card charcoal" href="/cases">
+            <img src="/assets/8rent-hero.webp" alt="" width="472" height="295" loading="lazy">
+            <div><span class="news-kicker"><span class="ms" aria-hidden="true">groups</span>CASE</span><h3>新入社員へのPC一括導入イメージ</h3><span class="news-link">活用例を見る <span class="ms" aria-hidden="true">arrow_forward</span></span></div>
+          </a>
+      </div>
+    </section>
+    <section id="category-guide" class="wrap section">
+      <h2 class="section-title" id="category-heading"><span lang="en">CATEGORY</span><span>カテゴリ別ガイド</span></h2>
+      <p class="section-note" id="ranking-note"></p>
+      <div class="category-grid" id="category-groups"></div>
+    </section>
+    <section id="flow" class="wrap section">
+      <h2 class="section-title"><span lang="en">FLOW</span><span>ご利用の流れ</span></h2>
+      <ol class="flow-grid">
+          <li><div class="step-top"><span class="step-icon"><span class="ms" aria-hidden="true">quiz</span></span><span class="step-num" aria-hidden="true">01</span></div>
+            <h3>無料診断・ご相談</h3><p>人数・用途・期間をお知らせください。フォーム・電話・メールでご相談いただけます。</p></li>
+          <li><div class="step-top"><span class="step-icon"><span class="ms" aria-hidden="true">description</span></span><span class="step-num" aria-hidden="true">02</span></div>
+            <h3>お見積り</h3><p>購入・レンタルを組み合わせてご提案します。通常1〜2営業日でご回答します。</p></li>
+          <li><div class="step-top"><span class="step-icon"><span class="ms" aria-hidden="true">settings</span></span><span class="step-num" aria-hidden="true">03</span></div>
+            <h3>セットアップ</h3><p>Office・アカウント・セキュリティを、御社の業務に合わせて設定します。</p></li>
+          <li><div class="step-top"><span class="step-icon"><span class="ms" aria-hidden="true">local_shipping</span></span><span class="step-num" aria-hidden="true">04</span></div>
+            <h3>お届け・サポート</h3><p>在庫のある機種は最短3営業日で出荷します。故障時の交換にも対応します。</p></li>
+      </ol>
+    </section>
+    <section class="merits" id="business">
+      <div class="wrap"><span class="anchor" id="can"></span><span id="setup" class="anchor"></span>
+        <span class="kicker">WHY 8RENT</span><h2>買うか、借りるか。<br>迷ったら、まずはお試しください。</h2>
+        <ul class="merit-grid">
+          <li><div class="step-top"><span class="step-icon"><span class="ms" aria-hidden="true">savings</span></span><span class="step-num" aria-hidden="true">01</span></div>
+            <h3>初期費用を抑えられる</h3><p>月額で利用できるので、導入時のまとまった支出を抑えられます。</p></li>
+          <li><div class="step-top"><span class="step-icon"><span class="ms" aria-hidden="true">power_settings_new</span></span><span class="step-num" aria-hidden="true">02</span></div>
+            <h3>届いた日から使える</h3><p>御社の仕様に合わせて設定し、業務を始められる状態でお届けします。</p></li>
+          <li><div class="step-top"><span class="step-icon"><span class="ms" aria-hidden="true">build</span></span><span class="step-num" aria-hidden="true">03</span></div>
+            <h3>故障時の交換に対応</h3><p>故障時は代替機を手配します。交換の条件は8RENT Careでご確認いただけます。</p></li>
+          <li><div class="step-top"><span class="step-icon"><span class="ms" aria-hidden="true">tune</span></span><span class="step-num" aria-hidden="true">04</span></div>
+            <h3>台数を変えやすい</h3><p>増員・減員に合わせてご相談いただけます。返却後のデータ消去も承ります。</p></li>
         </ul>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px;">
-          <button type="button" onclick="askAiSystem()" class="btn btn-primary" style="min-height: 52px; font-size: 15px; font-weight: 700; padding-inline: 24px; background: rgb(27, 29, 26); border-color: rgb(27, 29, 26); color: rgb(255, 255, 255); border-radius: 3px;">AIシステム構築を相談する</button>
-          <a href="/ai-dev.html" class="btn btn-secondary" style="min-height: 52px; font-size: 14px; padding-inline: 20px; border-color: rgb(27, 29, 26); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">AI・業務システム開発の詳細を見る</a>
+        <div class="actions"><a class="button primary" href="/quote" data-lead="merits">3分で無料診断</a>
+          <button type="button" data-dialog="compare-dialog" aria-haspopup="dialog" class="button outline-light">レンタル・リース・購入を比較する</button>
         </div>
       </div>
+    </section>
+    <div class="wrap section info-grid">
+      <section id="faq"><h2 class="section-title"><span lang="en">FAQ</span><span>よくある質問</span></h2>
+        <div class="faq-list"><details name="home-faq" open><summary><span>Q</span>最短でいつ届きますか？</summary><p>在庫のある機種は、ご注文確定から最短3営業日で出荷します。台数や設定内容、お届け先によって変わるため、お急ぎの場合はご希望日をお知らせください。</p></details><details name="home-faq"><summary><span>Q</span>PC以外の機器も一緒に借りられますか？</summary><p>モニター、サーバー、プロジェクター、ネットワーク機器などもまとめてご相談いただけます。</p></details><details name="home-faq"><summary><span>Q</span>Officeは追加費用なしで使えますか？</summary><p>対象機種ではOfficeの料金が月額に含まれます。ご希望のソフトとライセンス条件を確認してお見積りします。</p></details><details name="home-faq"><summary><span>Q</span>途中で台数を増やせますか？</summary><p>はい。追加分の在庫と納期を確認します。返却日をそろえたい場合もご相談ください。</p></details></div>
+        <a class="text-link" href="/faq">よくある質問をすべて見る <span class="ms" aria-hidden="true">arrow_forward</span></a>
+      </section>
+      <section><h2 class="section-title"><span lang="en">INFORMATION</span><span>新着コラム</span></h2>
+        <ul class="article-list" id="articles"></ul><a class="text-link" href="/column/">コラム一覧へ <span class="ms" aria-hidden="true">arrow_forward</span></a>
+      </section>
     </div>
-
-    <div id="business" style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 0px;">
-      <div style="display: flex; gap: 44px; flex-wrap: wrap;">
-        <div style="flex: 1 1 400px; min-width: 0px;">
-          <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">FOR BUSINESS</div>
-          <h2 style="font-size: 32px; letter-spacing: -0.035em;">法人向けサービス</h2>
-          <p style="font-size: 14.5px; line-height: 1.85; color: rgb(74, 76, 67); margin: 16px 0px 22px; max-width: 34em; text-wrap: pretty;">LAN配線・Wi-Fi設計・回線手配から、キッティング・現地設置・接続確認まで。10台から500台まで、法人請求・データ消去証明・故障時交換も含めて一括でご依頼いただけます。総務・情報システム担当者の作業を、発注1本にまとめます。<b>なお現地設置・現地配線・接続確認・撤収は有料オプションで、レンタル料金には含まれません。</b>ご希望の場合は別途お見積もりします。</p>
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <a href="#contact" class="btn btn-primary" style="min-height: 54px; font-size: 16px; font-weight: 700; padding-inline: 26px; background: rgb(27, 29, 26); border-color: rgb(27, 29, 26);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">法人導入を相談する</a>
-            <a href="#contact" class="btn btn-secondary" style="min-height: 54px; font-size: 14px; border-color: rgb(27, 29, 26); color: rgb(27, 29, 26);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">見積を依頼する</a>
-          </div>
+    <section class="wrap section contact-section" id="contact">
+      <div class="contact-card">
+        <div><span class="kicker">CONTACT</span><h2>何を選べばいいか<br>分からなくても大丈夫です。</h2>
+          <p>人数・用途・期間をお知らせください。購入・レンタルの組み合わせも含めて、1〜2営業日以内にご提案します。</p></div>
+        <div class="contact-actions"><a class="button primary" href="/quote" data-lead="contact">3分で無料診断</a>
+          <div><a class="button outline" href="tel:0364335025"><span class="ms" aria-hidden="true">call</span>03-6433-5025</a><a class="button outline" href="mailto:nw@8grp.co.jp"><span class="ms" aria-hidden="true">mail</span>メールで相談</a></div>
+          <small>平日10:00〜18:00 ／ お見積り無料</small>
         </div>
-        <div style="flex: 1 1 330px; min-width: 280px;">
-          <div style="border: 1px solid var(--color-divider); border-radius: 3px; overflow: hidden;">
-            
-              <div style="display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--color-divider);">
-                <span class="ms" style="font-size: 19px; color: rgb(94, 116, 20);">check</span>
-                <span style="font-size: 13.5px; flex: 1 1 auto; color: rgb(108, 110, 100); text-decoration: line-through;">機器を買う</span>
-                <span style="font-size: 11.5px; font-weight: 700; color: rgb(27, 29, 26);">廃止</span>
-              </div>
-            
-              <div style="display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--color-divider);">
-                <span class="ms" style="font-size: 19px; color: rgb(94, 116, 20);">check</span>
-                <span style="font-size: 13.5px; flex: 1 1 auto; color: rgb(108, 110, 100); text-decoration: line-through;">初期設定・キッティングをする</span>
-                <span style="font-size: 11.5px; font-weight: 700; color: rgb(27, 29, 26);">8EC</span>
-              </div>
-            
-              <div style="display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--color-divider);">
-                <span class="ms" style="font-size: 19px; color: rgb(94, 116, 20);">check</span>
-                <span style="font-size: 13.5px; flex: 1 1 auto; color: rgb(108, 110, 100); text-decoration: line-through;">Officeライセンスを用意する</span>
-                <span style="font-size: 11.5px; font-weight: 700; color: rgb(27, 29, 26);">8EC</span>
-              </div>
-            
-              <div style="display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--color-divider);">
-                <span class="ms" style="font-size: 19px; color: rgb(94, 116, 20);">check</span>
-                <span style="font-size: 13.5px; flex: 1 1 auto; color: rgb(108, 110, 100); text-decoration: line-through;">研修を用意する</span>
-                <span style="font-size: 11.5px; font-weight: 700; color: rgb(27, 29, 26);">8EC</span>
-              </div>
-            
-              <div style="display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--color-divider);">
-                <span class="ms" style="font-size: 19px; color: rgb(94, 116, 20);">check</span>
-                <span style="font-size: 13.5px; flex: 1 1 auto; color: rgb(108, 110, 100); text-decoration: line-through;">故障対応・廃棄をする</span>
-                <span style="font-size: 11.5px; font-weight: 700; color: rgb(27, 29, 26);">8EC</span>
-              </div>
-            
-            <div style="padding: 14px 16px; background: rgb(246, 252, 226); font-size: 13px; font-weight: 700; color: rgb(67, 83, 14);">担当者に残るのは「台数と開始日を決める」だけ。</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===== 新品調達 =====
-         「在庫に無ければ終わり」ではないことを、商品数ではなく
-         「探して揃えられる」という形で伝える。
-         取引先の社名・ロゴは、表記の許可が確認できるまで出さない。 -->
-    <div style="max-width: 1240px; margin: 0px auto; padding: 56px 24px 0px;">
-      <div style="background: rgb(27, 29, 26); border-radius: 4px; padding: 36px 32px 32px; color: rgb(255, 255, 255);">
-        <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(199, 237, 62); font-weight: 700; margin-bottom: 8px;">SOURCING</div>
-        <h2 style="font-size: 30px; letter-spacing: -0.035em; color: rgb(255, 255, 255);">在庫に無いものも、お探しします。</h2>
-        <p style="font-size: 14.5px; line-height: 1.9; color: rgb(198, 199, 192); margin: 14px 0px 0px; max-width: 44em; text-wrap: pretty;">自社の整備済み在庫に加えて、<strong style="color: rgb(255, 255, 255);">国内大手ITディストリビューターの商品を幅広く調達できます。</strong>「在庫が無いので出せません」で終わらせず、必要な台数を組み立ててご用意します。</p>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 26px;">
-          <div style="border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 3px; padding: 18px 16px; background: rgba(255, 255, 255, 0.05);">
-            <div class="num" style="font-size: 11px; font-weight: 900; color: rgb(199, 237, 62); letter-spacing: 0.08em;">01</div>
-            <div style="font-size: 15px; font-weight: 700; margin-top: 8px; color: rgb(255, 255, 255);">自社在庫</div>
-            <div style="font-size: 12px; color: rgb(198, 199, 192); line-height: 1.7; margin-top: 4px;">すぐ出せる整備済みの機器。急ぎのときはここから。</div>
-          </div>
-          <div style="border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 3px; padding: 18px 16px; background: rgba(255, 255, 255, 0.05);">
-            <div class="num" style="font-size: 11px; font-weight: 900; color: rgb(199, 237, 62); letter-spacing: 0.08em;">02</div>
-            <div style="font-size: 15px; font-weight: 700; margin-top: 8px; color: rgb(255, 255, 255);">整備済み機器の手配</div>
-            <div style="font-size: 12px; color: rgb(198, 199, 192); line-height: 1.7; margin-top: 4px;">費用を抑えたいとき。動作確認とクリーニングを済ませてお渡しします。</div>
-          </div>
-          <div style="border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 3px; padding: 18px 16px; background: rgba(255, 255, 255, 0.05);">
-            <div class="num" style="font-size: 11px; font-weight: 900; color: rgb(199, 237, 62); letter-spacing: 0.08em;">03</div>
-            <div style="font-size: 15px; font-weight: 700; margin-top: 8px; color: rgb(255, 255, 255);">新品の調達</div>
-            <div style="font-size: 12px; color: rgb(198, 199, 192); line-height: 1.7; margin-top: 4px;">最新モデルや、まとまった台数が要るとき。複数メーカーから比べてご提案します。</div>
-          </div>
-        </div>
-        <p style="font-size: 13px; color: rgb(198, 199, 192); margin: 22px 0px 0px;">どれを使うかはこちらで組み立てます。お客様に選んでいただく必要はありません。</p>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
-          <a href="/quote" class="btn btn-primary" style="min-height: 54px; font-size: 15.5px; font-weight: 700; padding-inline: 26px; background: rgb(199, 237, 62); border-color: rgb(199, 237, 62); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">3分で無料診断</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===== 5. 購入 / レンタル / 組み合わせ =====
-         最初に二択を迫らない。用途・期間・台数を伺って、こちらで決める。 -->
-    <div style="max-width: 1240px; margin: 0px auto; padding: 56px 24px 0px;">
-      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">BUY OR RENT</div>
-      <h2 style="font-size: 34px; letter-spacing: -0.035em;">買うか借りるかは、決めてこなくて大丈夫です。</h2>
-      <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 24px; max-width: 42em; text-wrap: pretty;">同じ案件の中で、買ったほうがよいものと借りたほうがよいものは混ざります。用途・期間・台数を伺って、<strong style="color: rgb(27, 29, 26);">いちばん無理のない形をこちらでご提案します。</strong></p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
-        <div style="border: 1px solid var(--color-divider); border-radius: 3px; padding: 22px 20px;">
-          <div style="font-size: 12px; font-weight: 700; color: rgb(94, 116, 20); letter-spacing: 0.06em;">3ヶ月のプロジェクト</div>
-          <div style="font-size: 17px; font-weight: 700; margin-top: 8px;">PCはレンタル</div>
-          <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">終わったら返せばよいので、資産にせずに済みます。台数の増減にも合わせられます。</p>
-        </div>
-        <div style="border: 1px solid var(--color-divider); border-radius: 3px; padding: 22px 20px;">
-          <div style="font-size: 12px; font-weight: 700; color: rgb(94, 116, 20); letter-spacing: 0.06em;">ずっと置いて使うモニター</div>
-          <div style="font-size: 17px; font-weight: 700; margin-top: 8px;">購入</div>
-          <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">長く使うものは、借り続けるより買ったほうが安くなります。無理にレンタルにしません。</p>
-        </div>
-        <div style="border: 1px solid rgb(199, 237, 62); border-radius: 3px; padding: 22px 20px; background: rgb(251, 253, 243);">
-          <div style="font-size: 12px; font-weight: 700; color: rgb(94, 116, 20); letter-spacing: 0.06em;">新しいオフィス</div>
-          <div style="font-size: 17px; font-weight: 700; margin-top: 8px;">組み合わせ</div>
-          <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">PCはレンタル、モニター・マウス・ルーターは購入、ネットワークの設定は作業費。1件のお見積りにまとめます。</p>
-        </div>
-      </div>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px;">
-        <a href="/quote" class="btn btn-primary" style="min-height: 54px; font-size: 15.5px; font-weight: 700; padding-inline: 26px; background: rgb(27, 29, 26); border-color: rgb(27, 29, 26); color: rgb(255, 255, 255); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">3分で無料診断</a>
-        <a href="/pc" class="btn btn-secondary" style="min-height: 54px; font-size: 14px; padding-inline: 22px; border-color: rgb(27, 29, 26); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">法人PCレンタルの詳細を見る</a>
-      </div>
-    </div>
-
-    <div style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 0px;">
-      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">COMPARE</div>
-      <h2 style="font-size: 34px; letter-spacing: -0.035em;">買う？リースする？必要なときだけ借りるという選択。</h2>
-      <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 24px; max-width: 44em; text-wrap: pretty;">どの方法が適しているかは、使う期間と台数の変わりやすさで決まります。それぞれの向き不向きを並べました。</p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-bottom: 22px;">
-        
-          <div style="border: 1px solid rgb(199, 237, 62); background: rgb(251, 253, 243); border-radius: 3px; padding: 18px 18px 16px;">
-            <div style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">レンタル（8RENT）が向く</div>
-            <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">人数や期間が変わる。まず試したい。短期・繁忙期だけ必要。</p>
-          </div>
-        
-          <div style="border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 18px 18px 16px;">
-            <div style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">リースが向く</div>
-            <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">機種と台数が固まっていて、3〜5年の中長期で使い続ける。</p>
-          </div>
-        
-          <div style="border: 1px solid var(--color-divider); background: rgb(255, 255, 255); border-radius: 3px; padding: 18px 18px 16px;">
-            <div style="font-size: 14.5px; font-weight: 700; line-height: 1.35;">購入が向く</div>
-            <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">長期間、同じ構成で固定的に使う。社内で保守できる体制がある。</p>
-          </div>
-        
-      </div>
-      <div style="overflow-x: auto;">
-        <table class="table" style="min-width: 820px;">
-          <thead><tr>
-            <th style="width: 16%;"></th>
-            <th style="background: rgb(246, 252, 226); color: rgb(67, 83, 14); font-size: 12.5px;">8RENT（レンタル）</th>
-            <th style="font-size: 12.5px;">リース</th>
-            <th style="font-size: 12.5px;">購入</th>
-          </tr></thead>
-          <tbody>
-            
-              <tr>
-                <th style="text-align: left; font-size: 12.5px; text-transform: none; letter-spacing: normal; white-space: nowrap;">初期費用</th>
-                <td style="font-size: 12.5px; line-height: 1.7; background: rgb(251, 253, 243);">月額のみ。初期のまとまった支出は発生しません</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">まとまった支出は不要。契約時に期間分の総額が確定します</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">購入時に機器代金が必要です</td>
-              </tr>
-            
-              <tr>
-                <th style="text-align: left; font-size: 12.5px; text-transform: none; letter-spacing: normal; white-space: nowrap;">利用期間</th>
-                <td style="font-size: 12.5px; line-height: 1.7; background: rgb(251, 253, 243);">1カ月から。期間を決めきれない段階でも始められます</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">一般に3〜5年。期間はあらかじめ固定されます</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">期間の制約はありません。使い続けられます</td>
-              </tr>
-            
-              <tr>
-                <th style="text-align: left; font-size: 12.5px; text-transform: none; letter-spacing: normal; white-space: nowrap;">機器の入替</th>
-                <td style="font-size: 12.5px; line-height: 1.7; background: rgb(251, 253, 243);">契約期間の満了時に新しい機種へ切り替えられます</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">契約満了まで同じ機器を使い続けます</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">入替の時期は自社で判断します。旧機の扱いも自社で決めます</td>
-              </tr>
-            
-              <tr>
-                <th style="text-align: left; font-size: 12.5px; text-transform: none; letter-spacing: normal; white-space: nowrap;">故障対応</th>
-                <td style="font-size: 12.5px; line-height: 1.7; background: rgb(251, 253, 243);">代替機の交換費用は無料（交換時の送料はお客様負担）</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">契約内容により異なります。保守は別途契約となる場合があります</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">メーカー保証の範囲内。保証後は修理費が発生します</td>
-              </tr>
-            
-              <tr>
-                <th style="text-align: left; font-size: 12.5px; text-transform: none; letter-spacing: normal; white-space: nowrap;">セットアップ</th>
-                <td style="font-size: 12.5px; line-height: 1.7; background: rgb(251, 253, 243);">御社仕様に設定して発送します</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">販売店やベンダーの対応範囲によります</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">自社で行うか、別途委託します</td>
-              </tr>
-            
-              <tr>
-                <th style="text-align: left; font-size: 12.5px; text-transform: none; letter-spacing: normal; white-space: nowrap;">台数増減</th>
-                <td style="font-size: 12.5px; line-height: 1.7; background: rgb(251, 253, 243);">増減のご相談ができます。短期の増員にも対応します</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">契約単位での変更となり、中途解約には清算が伴います</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">増設は追加購入。減らす場合は遊休機となります</td>
-              </tr>
-            
-              <tr>
-                <th style="text-align: left; font-size: 12.5px; text-transform: none; letter-spacing: normal; white-space: nowrap;">返却</th>
-                <td style="font-size: 12.5px; line-height: 1.7; background: rgb(251, 253, 243);">回収キットで返却。データ消去まで当社で行います</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">契約満了時に返却または再契約を選びます</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">返却先はありません。処分・売却を自社で手配します</td>
-              </tr>
-            
-              <tr>
-                <th style="text-align: left; font-size: 12.5px; text-transform: none; letter-spacing: normal; white-space: nowrap;">管理負担</th>
-                <td style="font-size: 12.5px; line-height: 1.7; background: rgb(251, 253, 243);">資産管理・保守・処分の手配を当社が受け持ちます</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">契約管理が必要です。保守は契約内容により異なります</td>
-                <td style="font-size: 12.5px; line-height: 1.7;">資産管理・保守・処分まで自社で行います</td>
-              </tr>
-            
-          </tbody>
-        </table>
-      </div>
-      <p style="font-size: 12px; color: rgb(108, 110, 100); margin: 14px 0px 0px; line-height: 1.8;">リース・購入の条件は契約先や機種によって異なります。会計上の取り扱いについては、御社の会計方針・税理士のご判断に従ってください。</p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 26px;">
-        
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
-            <span class="ms" style="font-size: 27px; color: rgb(27, 29, 26);">savings</span>
-            <div style="font-size: 15.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">初期投資を抑える</div>
-            <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">月額でのご利用のため、導入時のまとまった支出を抑えられます。</p>
-          </div>
-        
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
-            <span class="ms" style="font-size: 27px; color: rgb(27, 29, 26);">power_settings_new</span>
-            <div style="font-size: 15.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">すぐ使える</div>
-            <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">御社仕様にセットアップして発送します。届いた日から業務に使えます。</p>
-          </div>
-        
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
-            <span class="ms" style="font-size: 27px; color: rgb(27, 29, 26);">build</span>
-            <div style="font-size: 15.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">故障時交換</div>
-            <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">代替機の交換費用は無料です。交換時の送料のみご負担ください。</p>
-          </div>
-        
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
-            <span class="ms" style="font-size: 27px; color: rgb(27, 29, 26);">tune</span>
-            <div style="font-size: 15.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">台数を変えやすい</div>
-            <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">増員・減員に合わせて台数のご相談ができます。</p>
-          </div>
-        
-      </div>
-    </div>
-
-    <div style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 0px;">
-      <h2 style="font-size: 34px; letter-spacing: -0.035em;">活用例・導入イメージ</h2>
-      <p class="c-lede"><strong>特定企業の導入実績ではありません。</strong>
-        ご相談の多い場面について、当社で対応できる進め方・台数・期間の目安を整理したものです。
-        数字は一例で、実際の内容はご相談により変わります。</p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(268px, 1fr)); gap: 16px; margin-top: 26px;">
-        
-          <div style="border: 1px solid var(--color-divider); border-radius: 3px; overflow: hidden; background: rgb(255, 255, 255);">
-            <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: rgb(247, 247, 242);">
-              <div class="ph-none" aria-hidden="true"><span class="ms">photo_camera</span><span>写真準備中</span></div>
-            </div>
-            <div style="padding: 18px;">
-              <span class="tag" style="background: rgb(241, 241, 238); color: rgb(74, 76, 67); font-size: 10.5px; font-weight: 700;">中小企業</span>
-              <div style="font-size: 16.5px; font-weight: 700; margin: 10px 0px 14px; line-height: 1.45;">新入社員30名へのPC一括導入</div>
-              <div style="display: flex; gap: 18px; flex-wrap: wrap;">
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">30</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">台導入</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">3</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">日で納品</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">0</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">初期設定の工数</div>
-                  </div>
-                
-              </div>
-            </div>
-          </div>
-        
-          <div style="border: 1px solid var(--color-divider); border-radius: 3px; overflow: hidden; background: rgb(255, 255, 255);">
-            <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: rgb(247, 247, 242);">
-              <div class="ph-none" aria-hidden="true"><span class="ms">photo_camera</span><span>写真準備中</span></div>
-            </div>
-            <div style="padding: 18px;">
-              <span class="tag" style="background: rgb(241, 241, 238); color: rgb(74, 76, 67); font-size: 10.5px; font-weight: 700;">自治体</span>
-              <div style="font-size: 16.5px; font-weight: 700; margin: 10px 0px 14px; line-height: 1.45;">自治体DX研修でのAI活用講座</div>
-              <div style="display: flex; gap: 18px; flex-wrap: wrap;">
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">50</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">名が受講</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">3</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">ヶ月の研修期間</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">6</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">講座を実施</div>
-                  </div>
-                
-              </div>
-            </div>
-          </div>
-        
-          <div style="border: 1px solid var(--color-divider); border-radius: 3px; overflow: hidden; background: rgb(255, 255, 255);">
-            <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: rgb(247, 247, 242);">
-              <div class="ph-none" aria-hidden="true"><span class="ms">photo_camera</span><span>写真準備中</span></div>
-            </div>
-            <div style="padding: 18px;">
-              <span class="tag" style="background: rgb(241, 241, 238); color: rgb(74, 76, 67); font-size: 10.5px; font-weight: 700;">学校</span>
-              <div style="font-size: 16.5px; font-weight: 700; margin: 10px 0px 14px; line-height: 1.45;">高等学校でのAI・情報教育</div>
-              <div style="display: flex; gap: 18px; flex-wrap: wrap;">
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">40</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">台導入</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">2</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">クラスで利用</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">12</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">ヶ月の契約</div>
-                  </div>
-                
-              </div>
-            </div>
-          </div>
-        
-          <div style="border: 1px solid var(--color-divider); border-radius: 3px; overflow: hidden; background: rgb(255, 255, 255);">
-            <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: rgb(247, 247, 242);">
-              <div class="ph-none" aria-hidden="true"><span class="ms">photo_camera</span><span>写真準備中</span></div>
-            </div>
-            <div style="padding: 18px;">
-              <span class="tag" style="background: rgb(241, 241, 238); color: rgb(74, 76, 67); font-size: 10.5px; font-weight: 700;">イベント</span>
-              <div style="font-size: 16.5px; font-weight: 700; margin: 10px 0px 14px; line-height: 1.45;">3日間のセミナー会場への直送</div>
-              <div style="display: flex; gap: 18px; flex-wrap: wrap;">
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">25</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">台を会場直送</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">3</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">日間の利用</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">1</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">日で設置完了</div>
-                  </div>
-                
-              </div>
-            </div>
-          </div>
-        
-          <div style="border: 1px solid var(--color-divider); border-radius: 3px; overflow: hidden; background: rgb(255, 255, 255);">
-            <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: rgb(247, 247, 242);">
-              <div class="ph-none" aria-hidden="true"><span class="ms">photo_camera</span><span>写真準備中</span></div>
-            </div>
-            <div style="padding: 18px;">
-              <span class="tag" style="background: rgb(241, 241, 238); color: rgb(74, 76, 67); font-size: 10.5px; font-weight: 700;">就労支援</span>
-              <div style="font-size: 16.5px; font-weight: 700; margin: 10px 0px 14px; line-height: 1.45;">就労支援施設のPC基礎訓練</div>
-              <div style="display: flex; gap: 18px; flex-wrap: wrap;">
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">15</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">台導入</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">38</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">名が受講</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">9</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">名が就職</div>
-                  </div>
-                
-              </div>
-            </div>
-          </div>
-        
-          <div style="border: 1px solid var(--color-divider); border-radius: 3px; overflow: hidden; background: rgb(255, 255, 255);">
-            <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: rgb(247, 247, 242);">
-              <div class="ph-none" aria-hidden="true"><span class="ms">photo_camera</span><span>写真準備中</span></div>
-            </div>
-            <div style="padding: 18px;">
-              <span class="tag" style="background: rgb(241, 241, 238); color: rgb(74, 76, 67); font-size: 10.5px; font-weight: 700;">システム開発</span>
-              <div style="font-size: 16.5px; font-weight: 700; margin: 10px 0px 14px; line-height: 1.45;">開発検証用サーバーの短期利用</div>
-              <div style="display: flex; gap: 18px; flex-wrap: wrap;">
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">4</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">台のサーバー</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">2</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">ヶ月の検証</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">0</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">資産計上</div>
-                  </div>
-                
-              </div>
-            </div>
-          </div>
-        
-          <div style="border: 1px solid var(--color-divider); border-radius: 3px; overflow: hidden; background: rgb(255, 255, 255);">
-            <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: rgb(247, 247, 242);">
-              <div class="ph-none" aria-hidden="true"><span class="ms">photo_camera</span><span>写真準備中</span></div>
-            </div>
-            <div style="padding: 18px;">
-              <span class="tag" style="background: rgb(241, 241, 238); color: rgb(74, 76, 67); font-size: 10.5px; font-weight: 700;">オフィス開設</span>
-              <div style="font-size: 16.5px; font-weight: 700; margin: 10px 0px 14px; line-height: 1.45;">拠点移転に伴うPC・ネットワーク一括手配</div>
-              <div style="display: flex; gap: 18px; flex-wrap: wrap;">
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">60</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">台を同日納品</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">5</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">種類の機器</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">1</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">本の発注</div>
-                  </div>
-                
-              </div>
-            </div>
-          </div>
-        
-          <div style="border: 1px solid var(--color-divider); border-radius: 3px; overflow: hidden; background: rgb(255, 255, 255);">
-            <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: rgb(247, 247, 242);">
-              <div class="ph-none" aria-hidden="true"><span class="ms">photo_camera</span><span>写真準備中</span></div>
-            </div>
-            <div style="padding: 18px;">
-              <span class="tag" style="background: rgb(241, 241, 238); color: rgb(74, 76, 67); font-size: 10.5px; font-weight: 700;">地方創生・Supported</span>
-              <div style="font-size: 16.5px; font-weight: 700; margin: 10px 0px 14px; line-height: 1.45;">地方創生プロジェクトのリスキリング支援</div>
-              <div style="display: flex; gap: 18px; flex-wrap: wrap;">
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">40</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">台を支援枠で</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">128</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">名が受講</div>
-                  </div>
-                
-                  <div>
-                    <div class="num" style="font-size: 25px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1.1;">5</div>
-                    <div style="font-size: 10.5px; color: rgb(108, 110, 100); margin-top: 2px;">地域に展開</div>
-                  </div>
-                
-              </div>
-            </div>
-          </div>
-        
-      </div>
-    </div>
-    <div class="c-wrap" style="margin-top: 18px;">
-      <a class="c-cta ghost sm" href="/cases" data-lead="cases">活用例をすべて見る</a>
-    </div>
-    <div id="faq" style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 0px;">
-      <h2 style="font-size: 30px; letter-spacing: -0.035em; margin-bottom: 20px;">よくある質問</h2>
-      <div style="max-width: 860px;">
-        
-          <div style="padding: 18px 0px; border-bottom: 1px solid var(--color-divider);">
-            <div style="display: flex; gap: 10px; align-items: flex-start;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(94, 116, 20); flex: 0 0 auto;">Q</span>
-              <div style="font-size: 15.5px; font-weight: 700; line-height: 1.55;">最短でいつ届きますか。</div>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: flex-start; margin-top: 9px;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(154, 155, 144); flex: 0 0 auto;">A</span>
-              <p style="font-size: 14px; line-height: 1.85; color: rgb(74, 76, 67); margin: 0px; text-wrap: pretty;">在庫がある機種は、ご注文確定から最短3営業日で出荷します。キッティング内容や台数によって前後しますので、お急ぎの場合はご相談ください。故障時の代替機は最短翌営業日の出荷にも対応します。</p>
-            </div>
-          </div>
-        
-          <div style="padding: 18px 0px; border-bottom: 1px solid var(--color-divider);">
-            <div style="display: flex; gap: 10px; align-items: flex-start;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(94, 116, 20); flex: 0 0 auto;">Q</span>
-              <div style="font-size: 15.5px; font-weight: 700; line-height: 1.55;">PC以外の機器も一緒に借りられますか。</div>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: flex-start; margin-top: 9px;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(154, 155, 144); flex: 0 0 auto;">A</span>
-              <p style="font-size: 14px; line-height: 1.85; color: rgb(74, 76, 67); margin: 0px; text-wrap: pretty;">サーバー・モニター・プロジェクター・タブレット・ネットワーク機器・周辺機器を同じ契約でまとめてお借りいただけます。返却日も揃えられますので、プロジェクト単位での管理がしやすくなります。</p>
-            </div>
-          </div>
-        
-          <div style="padding: 18px 0px; border-bottom: 1px solid var(--color-divider);">
-            <div style="display: flex; gap: 10px; align-items: flex-start;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(94, 116, 20); flex: 0 0 auto;">Q</span>
-              <div style="font-size: 15.5px; font-weight: 700; line-height: 1.55;">Officeは追加費用なしで使えますか。</div>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: flex-start; margin-top: 9px;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(154, 155, 144); flex: 0 0 auto;">A</span>
-              <p style="font-size: 14px; line-height: 1.85; color: rgb(74, 76, 67); margin: 0px; text-wrap: pretty;">対象PCでは月額に含まれます。Word・Excel・PowerPointを含むOffice環境をインストール済みでお届けしますので、別途ライセンスをご用意いただく必要はありません。</p>
-            </div>
-          </div>
-        
-          <div style="padding: 18px 0px; border-bottom: 1px solid var(--color-divider);">
-            <div style="display: flex; gap: 10px; align-items: flex-start;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(94, 116, 20); flex: 0 0 auto;">Q</span>
-              <div style="font-size: 15.5px; font-weight: 700; line-height: 1.55;">eラーニングは誰が使えますか。</div>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: flex-start; margin-top: 9px;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(154, 155, 144); flex: 0 0 auto;">A</span>
-              <p style="font-size: 14px; line-height: 1.85; color: rgb(74, 76, 67); margin: 0px; text-wrap: pretty;">PCレンタルをご利用の方が対象です。台数分のアカウントを発行しますので、受講者の入れ替えもご連絡いただければ対応します。追加費用はかかりません。</p>
-            </div>
-          </div>
-        
-          <div style="padding: 18px 0px; border-bottom: 1px solid var(--color-divider);">
-            <div style="display: flex; gap: 10px; align-items: flex-start;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(94, 116, 20); flex: 0 0 auto;">Q</span>
-              <div style="font-size: 15.5px; font-weight: 700; line-height: 1.55;">Supported Plan は誰でも使えますか。</div>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: flex-start; margin-top: 9px;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(154, 155, 144); flex: 0 0 auto;">A</span>
-              <p style="font-size: 14px; line-height: 1.85; color: rgb(74, 76, 67); margin: 0px; text-wrap: pretty;">自治体・学校・就労支援団体などを通じたお申し込みが基本です。スポンサー企業の支援枠に空きがある場合にご利用いただけます。プランの内容は通常と同じで、機器にスポンサーシールが貼られます。</p>
-            </div>
-          </div>
-        
-          <div style="padding: 18px 0px; border-bottom: 1px solid var(--color-divider);">
-            <div style="display: flex; gap: 10px; align-items: flex-start;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(94, 116, 20); flex: 0 0 auto;">Q</span>
-              <div style="font-size: 15.5px; font-weight: 700; line-height: 1.55;">途中で台数を増やせますか。</div>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: flex-start; margin-top: 9px;">
-              <span class="num" style="font-size: 14px; font-weight: 900; color: rgb(154, 155, 144); flex: 0 0 auto;">A</span>
-              <p style="font-size: 14px; line-height: 1.85; color: rgb(74, 76, 67); margin: 0px; text-wrap: pretty;">可能です。同一機種の在庫がある場合は追加分のみ後から出荷します。契約期間は追加分から個別に起算しますので、返却日を揃えたい場合はご指定ください。</p>
-            </div>
-          </div>
-        
-      </div>
-    </div>
-    <div class="c-wrap" style="margin-top: 18px;">
-      <a class="c-cta ghost sm" href="/faq" data-lead="faq">よくある質問をすべて見る</a>
-    </div>
-    <div id="contact" style="background: rgb(247, 247, 242); border-top: 1px solid var(--color-divider);">
-    <div style="max-width: 1240px; margin: 0px auto; padding: 64px 24px;">
-      <div style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; color: rgb(126, 155, 28); margin-bottom: 10px;">CONTACT</div>
-      <h2 style="font-size: 34px; letter-spacing: -0.035em;">レンタル・購入・導入のご相談は無料です。</h2>
-      <p style="font-size: 14.5px; color: rgb(74, 76, 67); line-height: 1.85; margin: 12px 0px 28px; max-width: 42em;">機種が決まっていなくても大丈夫です。用途・台数・ご利用期間を伺い、お試しレンタル・通常レンタル・キッティング・ネットワークまでまとめてご提案します。1〜2営業日以内にご回答します。</p>
-      <div style="display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start;">
-        <div style="flex: 1 1 280px; min-width: 260px; background: rgb(27, 29, 26); color: rgb(255, 255, 255); border-radius: 4px; padding: 28px 24px;">
-          <div style="font-size: 15px; font-weight: 700; margin-bottom: 14px;">こんなご相談に</div>
-          <ul style="list-style: none; margin: 0px 0px 18px; padding: 0px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; color: rgb(198, 199, 192);">
-            <li>1台からのお試しレンタル・台数の相談</li>
-            <li>長期レンタル・大量導入のお見積もり</li>
-            <li>キッティング・ネットワーク構築・移転</li>
-            <li>在庫にない機種・型番の調達</li>
-            <li>Supported Plan・スポンサー参加</li>
-            <li>レンタルではなく購入をご希望の場合</li>
-          </ul>
-          <p style="font-size: 12.5px; color: rgb(198, 199, 192); line-height: 1.9; margin: 0px;">お急ぎの場合は <a href="tel:0364335025" style="color: rgb(255, 255, 255); font-weight: 700;">03-6433-5025</a>（平日10:00〜18:00）<br>メール <a href="mailto:nw@8grp.co.jp" style="color: rgb(255, 255, 255); font-weight: 700;">nw@8grp.co.jp</a></p>
-        </div>
-        <div style="flex: 2 1 460px; min-width: 300px; background: rgb(255, 255, 255); border: 1px solid var(--color-divider); border-radius: 4px; padding: 26px;">
-          <div id="formHost">
-            <form id="quoteForm" novalidate aria-label="レンタル・お問い合わせ">
+        <details class="contact-form" id="direct-contact"><summary>フォームで問い合わせる</summary>
+          <div id="formHost"><form id="quoteForm" novalidate aria-label="レンタル・お問い合わせ">
               <div class="f-grid">
                 <label class="f-row"><span>会社名<span class="req">必須</span></span>
-                  <input class="input" id="fCompany" name="company" autocomplete="organization" placeholder="株式会社エイト"></label>
+                  <input class="input" required id="fCompany" name="company" autocomplete="organization" placeholder="株式会社エイト"></label>
                 <label class="f-row"><span>お名前<span class="req">必須</span></span>
-                  <input class="input" id="fName" name="name" autocomplete="name" placeholder="山田 太郎"></label>
+                  <input class="input" required id="fName" name="name" autocomplete="name" placeholder="山田 太郎"></label>
               </div>
               <div class="f-grid">
                 <label class="f-row"><span>メールアドレス<span class="req">必須</span></span>
-                  <input class="input" id="fEmail" name="email" type="email" autocomplete="email" placeholder="taro@example.co.jp"></label>
+                  <input class="input" required id="fEmail" name="email" type="email" autocomplete="email" placeholder="taro@example.co.jp"></label>
                 <label class="f-row"><span>電話番号</span>
                   <input class="input" id="fTel" name="phone" autocomplete="tel" inputmode="tel" placeholder="03-0000-0000"></label>
               </div>
@@ -1877,279 +289,28 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
               <label class="f-row"><span>ご相談内容</span>
                 <textarea class="input" id="fBody" name="message" placeholder="用途・台数・ご希望の機種・ご利用期間など、わかる範囲でご記入ください。"></textarea></label>
               <div class="hp" aria-hidden="true"><label>Webサイト<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
-              <div id="alertHost"></div>
-              <button class="btn btn-primary" type="submit" style="width: 100%; min-height: 54px; font-size: 15.5px; font-weight: 700; background: rgb(199, 237, 62); border-color: rgb(199, 237, 62); color: rgb(27, 29, 26); border-radius: 3px;">相談・見積もりを依頼する</button>
+              <div id="alertHost" role="alert"></div>
+              <button class="button primary" type="submit">相談・見積もりを依頼する</button>
               <p class="privacy">送信により<a href="/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したものとみなします。</p>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div><div style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 80px;">
-      <div style="background: rgb(27, 29, 26); border-radius: 4px; padding: 48px 36px; text-align: center;">
-        <h2 style="font-size: 34px; letter-spacing: -0.035em; color: rgb(255, 255, 255);">必要なITを、まとめてご相談ください。</h2>
-        <p style="font-size: 14.5px; color: rgb(198, 199, 192); margin: 14px auto 28px; max-width: 34em; line-height: 1.85; text-wrap: pretty;">購入・レンタル・設定のどれがよいかを含めてご提案します。機種が決まっていなくても、必要な台数と使う場面をお知らせいただければ大丈夫です。お見積りは無料で、この時点で費用は発生しません。</p>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
-          <a href="/quote" class="btn btn-primary" style="min-height: 58px; font-size: 17px; font-weight: 700; padding-inline: 30px; background: rgb(199, 237, 62); border-color: rgb(199, 237, 62); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">3分で無料診断</a>
-          <a href="/rent" class="btn btn-secondary" style="min-height: 58px; font-size: 15px; padding-inline: 24px; background: transparent; border-color: rgba(255, 255, 255, 0.5); color: rgb(255, 255, 255); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">レンタル商品を見る</a>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  <!-- SHELL:LEAD -->
-<section class="c-lead">
-      <div class="in">
-        <h2>何を選べばいいか分からなくても大丈夫です。</h2>
-        <p>人数・用途・期間を選ぶだけで、購入・レンタル・その組み合わせのどれが合うかをご提案します。
-          入力は3分ほど。お見積りは無料で、この時点で費用は発生しません。</p>
-        <div class="row">
-          <a class="c-cta" href="/quote" data-lead="index">3分で無料診断</a>
-          <a class="c-cta ghost" href="/rent">レンタル商品を見る</a>
-          <a class="c-cta ghost" href="/buy">購入できる商品を見る</a>
-        </div>
-        <div class="marks"><span>見積無料</span><span>1台から相談OK</span>
-          <span>在庫がなくても調達可能</span><span>購入・レンタルは後から決められる</span></div>
+            </form></div>
+        </details>
       </div>
     </section>
-    <!-- /SHELL:LEAD -->
-  <!-- SHELL:FOOTER -->
-<footer class="c-foot">
-      <div class="in">
-        <div class="brand">
-          <img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56" decoding="async">
-          <p>法人向けに、IT機器の調達・レンタル・販売・設定をまとめて承ります。
-            PCからネットワーク、セキュリティ、会議室機器まで。1台からご相談いただけます。</p>
-        </div>
-        <div class="col">
-          <h3>サービス</h3>
-          <a href="/rent">レンタル（8RENT）</a>
-          <a href="/buy">購入（法人IT販売）</a>
-          <a href="/pc">法人PC</a>
-          <a href="/support">導入支援</a>
-          <a href="/care">8RENT Care</a>
-        </div>
-        <div class="col">
-          <h3>探す・知る</h3>
-          <a href="/quote">3分で無料診断</a>
-          <a href="/cases">活用例・導入イメージ</a>
-          <a href="/faq">よくある質問</a>
-          <a href="/column/">コラム</a>
-        </div>
-        <div class="col">
-          <h3>会社</h3>
-          <a href="/company.html">会社概要</a>
-          <a href="/cloud.html">クラウド情シス</a>
-          <a href="/ai-dev.html">AI・業務システム開発</a>
-          <a href="/#contact">お問い合わせ</a>
-        </div>
-      </div>
-      <div class="base">
-        <div class="in">
-          <span>運営会社：株式会社エイト（COMMERCE／8RENT）</span>
-          <a href="/privacy.html">プライバシーポリシー</a>
-          <a href="/terms.html">利用規約</a>
-          <a href="/tokushou.html">特定商取引法に基づく表記</a>
-          <span>© 8 Inc.</span>
-        </div>
-      </div>
-    </footer>
-    <!-- /SHELL:FOOTER -->
-<div id="toast"><span id="toastMsg"></span></div></div>
-
-<script>
-/* ===================================================================
-   トップ（/）＝ 8EC。法人ITの調達・レンタル・設定の入口。
-
-   ここでやること
-     ・最初の画面で「借りられる／買える／相談できる」を出す
-     ・説明より先に実物の商品を出す（カードは assets/catalog.js の cardHtml）
-     ・詳しい話は /rent（借りる）・/buy（買う）・/quote（相談）へ渡す
-
-   見せないもの（これまでどおり）
-     実在庫数・残り台数・楽天の購入リンクと販売価格。
-     レンタルは「ご希望台数をお知らせください」、販売は「在庫あり／取り寄せ可能」
-     の言葉だけにする。料金・価格が未設定なら「お見積り」と書き、金額は推測しない。
-   =================================================================== */
-const C = window.EightCatalog;
-const $ = (id) => document.getElementById(id);
-const esc = C ? C.esc : (s) => String(s == null ? '' : s);
-const yen = (n) => Number(n || 0).toLocaleString('ja-JP');
-
-/* トップに出す商品の数。説明より先に実物を見せるための枚数で、
-   ここを増やすなら /rent・/buy へ送る導線のほうを強くする */
-const TOP_MAX = 8;
-
-/* 用途タイル（#usecase）を押したときに合わせるカテゴリー。
-   並びは画面のタイルと同じで、空文字は「すべて」。
-   細かい条件（Office・期間）での絞り込みは /rent の条件検索に置いている */
-const UC_CAT = ['pc', '', 'pc', 'pc', 'pc', '', 'pc', '', '', '', ''];
-
-let models = [];
-let activeCat = '';
-
-(function init() {
-  const tabs = $('catTabs');
-  if (tabs) tabs.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-cat]');
-    if (!b) return;
-    activeCat = b.dataset.cat;
-    renderTabs(); renderGrid();
-  });
-  document.addEventListener('click', (e) => {
-    const uc = e.target.closest('button[data-uc]');
-    if (uc) { pickUsecase(UC_CAT[Number(uc.dataset.uc)] || ''); }
-  });
-  const qf = $('quoteForm');
-  if (qf) qf.addEventListener('submit', onQuoteSubmit);
-  loadCatalog();
-})();
-
-async function loadCatalog() {
-  const grid = $('productGrid');
-  if (!C || !C.client()) {
-    if (grid) grid.innerHTML = '<div class="p-state err">接続の初期化に失敗しました。時間をおいて再読み込みしてください。</div>';
-    return;
-  }
-  await C.loadCategories();
-  const { items, error } = await C.load();
-  if (error) {
-    if (grid) grid.innerHTML = '<div class="p-state err">商品の読み込みに失敗しました。時間をおいて再読み込みしてください。'
-      + '（' + esc(error.message || error) + '）</div>';
-    return;
-  }
-  models = C.withSlugs(C.models(items));
-  renderTabs();
-  renderGrid();
-  forwardOldProductUrl();
-}
-
-/* 以前のトップの商品URL（/?code=P-00424）で来た人を、その商品のページへ送る。
-   レンタルできる商品なら /rent、販売だけの商品なら /buy。
-   どちらにも無ければトップのまま（リンク切れにはしない）。 */
-function forwardOldProductUrl() {
-  const code = C.codeFromUrl();
-  if (!code) return;
-  const m = models.find(x => x.variants.some(v => v.code === code));
-  if (!m) return;
-  const to = (m.rental ? '/rent' : '/buy') + '?code=' + encodeURIComponent(code);
-  location.replace(to);
-}
-
-/* カテゴリーのタブ。トップは「いま見られるもの」を出す場所なので、
-   商品が0件のカテゴリーはタブに出さない。
-   扱いのあるカテゴリーの全件は /rent の「カテゴリーから探す」で見せている。 */
-function renderTabs() {
-  const host = $('catTabs');
-  if (!host) return;
-  const counts = {};
-  models.forEach(m => { if (m.category_id) counts[m.category_id] = (counts[m.category_id] || 0) + 1; });
-  const live = C.categories().filter(c => !c.parent_id)
-    .map(c => ({ id: c.id, label: c.name, n: C.tree(c.id).reduce((n, id) => n + (counts[id] || 0), 0) }))
-    .filter(c => c.n > 0);
-  if (!live.length) { host.innerHTML = ''; return; }
-  const btn = (id, label, n) => `<button type="button" data-cat="${esc(id)}" class="${activeCat === id ? 'on' : ''}">`
-    + esc(label) + (n == null ? '' : `<span class="n">${n}</span>`) + '</button>';
-  host.innerHTML = btn('', 'すべて', models.length) + live.map(c => btn(c.id, c.label, c.n)).join('');
-}
-
-function renderGrid() {
-  const host = $('productGrid');
-  if (!host) return;
-  let list = models;
-  if (activeCat) { const t = C.tree(activeCat); list = list.filter(m => t.indexOf(m.category_id) >= 0); }
-  if (!list.length) {
-    host.innerHTML = '<div class="p-state">このカテゴリーでいまご覧いただける商品はありません。'
-      + 'お取り寄せでご用意できる場合がありますので、<a href="/quote">ご相談ください</a>。</div>';
-    return;
-  }
-  host.innerHTML = list.slice(0, TOP_MAX)
-    .map(m => C.cardHtml(m, { href: C.productUrl(m), from: 'top-card' })).join('');
-}
-
-/* 用途タイル。トップでは条件検索まではせず、カテゴリーを合わせて商品へ送る
-   （細かい条件の絞り込みは /rent に置いている） */
-function pickUsecase(cat) {
-  activeCat = cat || '';
-  renderTabs(); renderGrid();
-  const sec = $('catalog');
-  if (sec) sec.scrollIntoView({ behavior: 'smooth' });
-}
-
-/* 「AIシステム構築を相談する」。相談フォームへ送り、相談種別を初期設定する。
-   詳しい内容は既存の /ai-dev.html（AI・業務システム開発）へ別リンクで置いている */
-function askAiSystem() {
-  const t = $('fType');
-  if (t) {
-    const opt = [...t.options].find(o => o.value === 'AIシステム構築' || o.text === 'AIシステム構築');
-    if (opt) t.value = opt.value;
-  }
-  const body = $('fBody');
-  if (body && !body.value.trim()) {
-    body.placeholder = 'いまの困りごと（例：問い合わせ対応に時間がかかる／手作業の集計が多い）と、対象の部署・人数をお書きください。';
-  }
-  const sec = $('contact');
-  if (sec) sec.scrollIntoView({ behavior: 'smooth' });
-}
-
-
-/* ===== 相談・お見積り（#contact）。送信先はこれまでどおり /api/contact ===== */
-/* ===== 相談・お見積り（#contact）。送信先はこれまでどおり /api/contact ===== */
-async function onQuoteSubmit(e) {
-  e.preventDefault();
-  const company = $('fCompany'), name = $('fName'), email = $('fEmail');
-  const bad = [];
-  [company, name].forEach((el) => { const ng = !el.value.trim(); el.classList.toggle('bad', ng); if (ng) bad.push(el); });
-  const emailNg = !/.+@.+\..+/.test(email.value.trim());
-  email.classList.toggle('bad', emailNg);
-  if (emailNg) bad.push(email);
-  if (bad.length) {
-    $('alertHost').innerHTML = '<div class="alert">必須項目（会社名・お名前・メールアドレス）をご確認ください。</div>';
-    bad[0].focus(); return;
-  }
-  $('alertHost').innerHTML = '';
-  const btn = e.target.querySelector('button[type=submit]');
-  const original = btn.innerHTML;
-  btn.disabled = true; btn.textContent = '送信中…';
-  const message = [$('fBody').value.trim(), '希望時期：' + $('fDue').value].filter(Boolean).join('\n\n');
-  try {
-    const res = await fetch('/api/contact', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        source: 'top', name: name.value.trim(), company: company.value.trim(), email: email.value.trim(),
-        phone: $('fTel').value.trim(), inquiry_type: $('fType').value, message, website: $('quoteForm').website.value
-      })
-    });
-    let out = {};
-    try { out = await res.json(); } catch (_) { /* JSONでない応答はステータスで判断する */ }
-    if (!res.ok || out.error) throw new Error(out.error || ('HTTP ' + res.status));
-    $('formHost').innerHTML = '<div class="done"><div class="ic">✓</div><b style="display:block;font-size:17px;margin-bottom:6px">ご相談を受け付けました</b>' +
-      '<p style="color:#4A4C43;font-size:13.5px">担当より1〜2営業日以内にご連絡します。<br>お急ぎの場合は 03-6433-5025 までお電話ください。</p>' +
-      '<button class="btn btn-secondary" type="button" style="margin-top:16px;border-color:rgb(27,29,26);border-radius:3px" onclick="location.reload()">続けて依頼する</button></div>';
-  } catch (_) {
-    $('alertHost').innerHTML = '<div class="alert">送信に失敗しました。お手数ですがメール nw@8grp.co.jp ／ 電話 03-6433-5025 へご連絡ください。</div>';
-    btn.disabled = false; btn.innerHTML = original;
-  }
-}
-
-</script>
-<script src="/assets/lead.js" defer></script>
+  </main>
+  <footer class="site-footer"><div class="wrap">
+    <div class="footer-grid">
+      <div><strong class="footer-brand">COMMERCE</strong><p>法人向けIT機器の調達・レンタル・販売・設定をまとめて。1台からご相談いただけます。</p></div>
+      <div><h2>サービス</h2><a class="footer-link" href="/rent">レンタル（8RENT）</a><a class="footer-link" href="/buy">購入（法人IT販売）</a><a class="footer-link" href="/pc">法人PC</a><a class="footer-link" href="/support">導入支援</a><a class="footer-link" href="/care">8RENT Care</a></div><div><h2>探す・知る</h2><a class="footer-link" href="/quote">3分で無料診断</a><a class="footer-link" href="/shop/">オンラインショップ</a><a class="footer-link" href="/cases">活用例・導入イメージ</a><a class="footer-link" href="/faq">よくある質問</a><a class="footer-link" href="/column/">コラム</a></div><div><h2>会社</h2><a class="footer-link" href="/company.html">会社概要</a><a class="footer-link" href="/cloud.html">クラウド情シス</a><a class="footer-link" href="/ai-dev.html">AI・業務システム開発</a><a class="footer-link" href="#contact">お問い合わせ</a></div>
+    </div>
+    <div class="footer-base"><span>運営会社：株式会社エイト（COMMERCE／8RENT）</span><div><a href="/privacy.html">プライバシーポリシー</a><a href="/terms.html">利用規約</a><a href="/tokushou.html">特定商取引法に基づく表記</a><span>© 8 Inc.</span></div></div>
+  </div></footer>
+  <dialog id="list-dialog" aria-labelledby="list-title"><div class="dialog-head"><h2 id="list-title">見積リスト</h2><form method="dialog"><button class="close" aria-label="閉じる"><span class="ms" aria-hidden="true">close</span></button></form></div>
+    <div id="saved-items"></div><div class="dialog-foot"><form method="dialog"><button class="button outline">商品選びに戻る</button></form><a id="request-list" class="button primary" href="/quote" data-lead="top-list">まとめて見積もりを依頼</a></div>
+  </dialog>
+  <dialog id="compare-dialog" aria-labelledby="compare-title"><div class="dialog-head"><h2 id="compare-title">レンタル・リース・購入の比較</h2><form method="dialog"><button class="close" aria-label="閉じる"><span class="ms" aria-hidden="true">close</span></button></form></div>
+    <dl class="compare-list"><dt>レンタル</dt><dd>短期利用や増員時に。必要な期間だけ使い、終了後は返却できます。</dd><dt>リース</dt><dd>機種・台数と利用期間が決まっている場合に。契約期間や中途解約の条件を確認して選びます。</dd><dt>購入</dt><dd>同じ機器を長く使いたい場合に。保守や処分を含めた費用で検討できます。</dd></dl>
+    <a class="button primary" href="/quote" data-lead="compare">利用条件に合う方法を相談する</a>
+  </dialog>
+  <p class="sr-only" id="announce" aria-live="polite" aria-atomic="true"></p>
 </body>
 </html>
