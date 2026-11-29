@@ -7,43 +7,59 @@
 <meta name="description" content="法人向けにIT機器の購入・レンタル・設定をまとめて承ります。PC1台から複数台の調達まで、人数・用途・期間を入力するだけで最適な方法をご提案。新品調達・整備済みPC・キッティング・Office・ネットワーク・セキュリティ・AI/Office研修まで、窓口は1つです。見積無料。">
 <meta name="theme-color" content="#1B1D1A">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="https://8ec.jp/">
+<link rel="canonical" href="https://www.8ec.jp/">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="COMMERCE（エイトコマース）">
 <meta property="og:title" content="法人のIT調達、もっとかんたんに。｜COMMERCE">
 <meta property="og:description" content="購入も、レンタルも、設定までまとめて。人数・用途・期間を入力するだけで最適な方法をご提案します。">
-<meta property="og:url" content="https://8ec.jp/">
+<meta property="og:url" content="https://www.8ec.jp/">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://www.8ec.jp/assets/8rent-hero.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/assets/home.css">
+<!-- SHELL:ASSETS -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="/assets/storefront.css">
+<script src="/assets/quote-list.js"></script>
+<script src="/assets/storefront.js" defer></script>
+<!-- /SHELL:ASSETS -->
 <script src="/assets/catalog.js" defer></script>
-<script src="/assets/quote-list.js" defer></script>
 <script src="/assets/home.js" defer></script>
 <script src="/assets/lead.js" defer></script>
 </head>
-<body>
-  <a class="skip-link" href="#main">本文へ移動</a>
+<body class="ec-public">
   <aside class="ticker"><a href="/quote?purpose=PC入替" data-lead="announcement"><b>年度末のPC入れ替え相談 受付中</b><span class="ticker-detail">　台数や納品時期に合わせてご提案します</span></a><span>お見積り無料 ・ 1台から ・ 請求書払い対応</span></aside>
-  <header class="mast">
-    <div class="wrap mast-row">
-      <a class="brand" href="/" aria-label="エイトコマース トップ"><img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56"></a>
-      <form class="search-box" action="/#recommend" method="get" role="search">
-        <input id="catalog-query" type="search" name="q" aria-label="機種名・型番・用途で探す" placeholder="機種名・型番・用途で探す（例：ThinkPad、新入社員、Wi-Fi）">
-        <button type="submit" aria-label="検索"><span class="ms" aria-hidden="true">search</span></button>
-      </form>
-      <div class="mast-actions">
-        <a class="mast-tool" href="/shop/"><span class="ms" aria-hidden="true">storefront</span>ショップ</a>
-        <button type="button" class="mast-tool" id="open-list" aria-haspopup="dialog"><span class="ms" aria-hidden="true">request_quote</span>見積リスト<span class="count" id="cart-count">0</span></button>
-        <a class="button primary" href="/quote" data-lead="header"><span class="ms" aria-hidden="true">bolt</span>3分で無料診断</a>
-      </div>
+  <!-- SHELL:HEADER -->
+<a class="ec-skip" href="#main">本文へ移動</a>
+<header class="ec-mast">
+  <div class="ec-inner ec-bar">
+    <a class="ec-logo" href="/" aria-label="エイトコマース トップ"><img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56"></a>
+    <form class="ec-search" action="/#recommend" method="get" role="search">
+      <input id="catalog-query" type="search" name="q" aria-label="機種名・型番・用途で探す" placeholder="機種名・型番・用途で探す（例：ThinkPad、新入社員、Wi-Fi）">
+      <button type="submit" aria-label="検索"><span class="ec-icon" aria-hidden="true">search</span></button>
+    </form>
+    <div class="ec-actions">
+      <a class="ec-tool" href="/shop/"><span class="ec-icon" aria-hidden="true">storefront</span>ショップ</a>
+      <button type="button" class="ec-tool" id="open-list" aria-haspopup="dialog"><span class="ec-icon" aria-hidden="true">request_quote</span>見積リスト<span class="ec-count" id="cart-count">0</span></button>
+      <a class="ec-button" href="/quote" data-lead="header"><span class="ec-icon" aria-hidden="true">bolt</span>3分で無料診断</a>
     </div>
-    <nav class="main-nav" aria-label="メインナビゲーション"><div class="wrap"><a class="nav-link" href="/rent">レンタル（8RENT）</a><a class="nav-link" href="/buy">購入</a><a class="nav-link" href="/pc">法人PC</a><a class="nav-link" href="/?category=network#recommend">ネットワーク</a><a class="nav-link" href="/?category=server#recommend">サーバー・IT機器</a><a class="nav-link" href="#packs">場面パック</a><a class="nav-link" href="/support">導入支援</a><a class="nav-link" href="/cases">活用例</a><a class="nav-link" href="#faq">よくある質問</a></div></nav>
-  </header>
+  </div>
+  <nav class="ec-nav" aria-label="メインナビゲーション"><div class="ec-inner">
+      <a href="/rent">レンタル（8RENT）</a>
+      <a href="/buy">購入</a>
+      <a href="/pc">法人PC</a>
+      <a href="/?category=network#recommend">ネットワーク</a>
+      <a href="/?category=server#recommend">サーバー・IT機器</a>
+      <a href="/packs">場面パック</a>
+      <a href="/support">導入支援</a>
+      <a href="/cases">活用例</a>
+      <a href="/faq">よくある質問</a>
+  </div></nav>
+</header>
+<!-- /SHELL:HEADER -->
   <main id="main">
     <section class="hero wrap" aria-label="サービスのご案内">
       <div class="carousel" aria-roledescription="カルーセル" aria-label="おすすめサービス">
@@ -78,7 +94,7 @@
       <ul class="trust"><li><span class="ms" aria-hidden="true">request_quote</span>見積無料</li><li><span class="ms" aria-hidden="true">looks_one</span>1台から相談OK</li><li><span class="ms" aria-hidden="true">inventory_2</span>在庫がなくても調達可能</li><li><span class="ms" aria-hidden="true">swap_horiz</span>購入・レンタルは後から選べる</li><li><span class="ms" aria-hidden="true">local_shipping</span>設定済みでお届け</li></ul>
     </section>
     <section id="catalog" class="wrap section">
-      <span class="anchor" id="search"></span><span class="anchor" id="usecase"></span><span class="anchor" id="packs"></span>
+      <span class="anchor" id="search"></span><span class="anchor" id="scenes"></span><span class="anchor" id="usecase"></span><span class="anchor" id="packs"></span>
       <h2 class="section-title"><span lang="en">SHOP</span><span>商品を探す</span></h2>
       <div class="browse-tabs" role="tablist" aria-label="商品の探し方">
         <button type="button" id="tab-category" aria-controls="browse-category" role="tab" aria-selected="true" tabindex="0">カテゴリ</button><button type="button" id="tab-use" aria-controls="browse-use" role="tab" aria-selected="false" tabindex="-1">用途から</button><button type="button" id="tab-pack" aria-controls="browse-pack" role="tab" aria-selected="false" tabindex="-1">場面パック</button>
@@ -100,7 +116,7 @@
             <div class="browse-picture"><img src="/assets/home/category-network.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">router</span></span></div>
             <div class="browse-copy"><strong>ネットワーク</strong><small>ルーター・無線LAN</small></div>
           </a>
-          <a class="browse-card" href="/?category=server#recommend">
+          <a class="browse-card" id="svc-ai" href="/?category=server#recommend">
             <div class="browse-picture"><img src="/assets/home/category-server.webp" alt="" width="480" height="300" loading="lazy"><span class="circle-icon"><span class="ms" aria-hidden="true">dns</span></span></div>
             <div class="browse-copy"><strong>サーバー・NAS</strong><small>検証・ファイル共有</small></div>
           </a>
@@ -210,7 +226,7 @@
             <img src="/assets/home/employee-pack.webp" alt="" width="472" height="295" loading="lazy">
             <div><span class="news-kicker"><span class="ms" aria-hidden="true">badge</span>PACK</span><h3>新入社員のPCと初期設定をまとめて手配</h3><span class="news-link">パックを見る <span class="ms" aria-hidden="true">arrow_forward</span></span></div>
           </a>
-          <a class="news-card paper" href="/ai-dev.html">
+          <a class="news-card paper" id="svc-mcp" href="/ai-dev.html">
             <img src="/assets/home/ai.webp" alt="" width="472" height="295" loading="lazy">
             <div><span class="news-kicker"><span class="ms" aria-hidden="true">smart_toy</span>AI</span><h3>生成AI・業務自動化の相談窓口</h3><span class="news-link">AIシステム構築 <span class="ms" aria-hidden="true">arrow_forward</span></span></div>
           </a>
@@ -252,7 +268,7 @@
             <h3>台数を変えやすい</h3><p>増員・減員に合わせてご相談いただけます。返却後のデータ消去も承ります。</p></li>
         </ul>
         <div class="actions"><a class="button primary" href="/quote" data-lead="merits">3分で無料診断</a>
-          <button type="button" data-dialog="compare-dialog" aria-haspopup="dialog" class="button outline-light">レンタル・リース・購入を比較する</button>
+          <button id="compare" type="button" data-dialog="compare-dialog" aria-haspopup="dialog" class="button outline-light">レンタル・リース・購入を比較する</button>
         </div>
       </div>
     </section>
@@ -309,16 +325,22 @@
       </div>
     </section>
   </main>
-  <footer class="site-footer"><div class="wrap">
-    <div class="footer-grid">
-      <div><strong class="footer-brand">COMMERCE</strong><p>法人向けIT機器の調達・レンタル・販売・設定をまとめて。1台からご相談いただけます。</p></div>
-      <div><h2>サービス</h2><a class="footer-link" href="/rent">レンタル（8RENT）</a><a class="footer-link" href="/buy">購入（法人IT販売）</a><a class="footer-link" href="/pc">法人PC</a><a class="footer-link" href="/support">導入支援</a><a class="footer-link" href="/care">8RENT Care</a></div><div><h2>探す・知る</h2><a class="footer-link" href="/quote">3分で無料診断</a><a class="footer-link" href="/shop/">オンラインショップ</a><a class="footer-link" href="/cases">活用例・導入イメージ</a><a class="footer-link" href="/faq">よくある質問</a><a class="footer-link" href="/column/">コラム</a></div><div><h2>会社</h2><a class="footer-link" href="/company.html">会社概要</a><a class="footer-link" href="/cloud.html">クラウド情シス</a><a class="footer-link" href="/ai-dev.html">AI・業務システム開発</a><a class="footer-link" href="#contact">お問い合わせ</a></div>
-    </div>
-    <div class="footer-base"><span>運営会社：株式会社エイト（COMMERCE／8RENT）</span><div><a href="/privacy.html">プライバシーポリシー</a><a href="/terms.html">利用規約</a><a href="/tokushou.html">特定商取引法に基づく表記</a><span>© 8 Inc.</span></div></div>
-  </div></footer>
-  <dialog id="list-dialog" aria-labelledby="list-title"><div class="dialog-head"><h2 id="list-title">見積リスト</h2><form method="dialog"><button class="close" aria-label="閉じる"><span class="ms" aria-hidden="true">close</span></button></form></div>
-    <div id="saved-items"></div><div class="dialog-foot"><form method="dialog"><button class="button outline">商品選びに戻る</button></form><a id="request-list" class="button primary" href="/quote" data-lead="top-list">まとめて見積もりを依頼</a></div>
-  </dialog>
+  <!-- SHELL:FOOTER -->
+<footer class="ec-footer"><div class="ec-inner">
+  <div class="ec-footer-grid">
+    <div><strong class="ec-wordmark">COMMERCE</strong><p>法人向けIT機器の調達・レンタル・販売・設定をまとめて。1台からご相談いただけます。</p></div>
+    <div><h2>サービス</h2><a href="/rent">レンタル（8RENT）</a><a href="/buy">購入（法人IT販売）</a><a href="/pc">法人PC</a><a href="/support">導入支援</a><a href="/care">8RENT Care</a></div>
+    <div><h2>探す・知る</h2><a href="/products">商品一覧</a><a href="/quote">3分で無料診断</a><a href="/shop/">オンラインショップ</a><a href="/cases">活用例・導入イメージ</a><a href="/faq">よくある質問</a><a href="/column/">コラム</a></div>
+    <div><h2>会社</h2><a href="/company.html">会社概要</a><a href="/cloud.html">クラウド情シス</a><a href="/ai-dev.html">AI・業務システム開発</a><a href="/#contact">お問い合わせ</a><a href="tel:0364335025">03-6433-5025（平日9:00〜18:00）</a></div>
+  </div>
+  <div class="ec-footer-base"><span>運営会社：株式会社エイト（COMMERCE／8RENT）</span><div><a href="/privacy.html">プライバシーポリシー</a><a href="/terms.html">利用規約</a><a href="/tokushou.html">特定商取引法に基づく表記</a><span>© 8 Inc.</span></div></div>
+</div></footer>
+<dialog class="ec-list" id="list-dialog" aria-labelledby="list-title">
+  <div class="ec-list-head"><h2 id="list-title">見積リスト</h2><form method="dialog"><button class="ec-close" aria-label="閉じる"><span class="ec-icon" aria-hidden="true">close</span></button></form></div>
+  <div id="saved-items"></div>
+  <div class="ec-list-foot"><form method="dialog"><button class="ec-button ec-outline">閉じる</button></form><a id="request-list" class="ec-button" href="/quote" data-lead="top-list">まとめて見積もりを依頼</a></div>
+</dialog>
+<!-- /SHELL:FOOTER -->
   <dialog id="compare-dialog" aria-labelledby="compare-title"><div class="dialog-head"><h2 id="compare-title">レンタル・リース・購入の比較</h2><form method="dialog"><button class="close" aria-label="閉じる"><span class="ms" aria-hidden="true">close</span></button></form></div>
     <dl class="compare-list"><dt>レンタル</dt><dd>短期利用や増員時に。必要な期間だけ使い、終了後は返却できます。</dd><dt>リース</dt><dd>機種・台数と利用期間が決まっている場合に。契約期間や中途解約の条件を確認して選びます。</dd><dt>購入</dt><dd>同じ機器を長く使いたい場合に。保守や処分を含めた費用で検討できます。</dd></dl>
     <a class="button primary" href="/quote" data-lead="compare">利用条件に合う方法を相談する</a>

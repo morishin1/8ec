@@ -6,5 +6,5 @@ Disallow: /zaiko/
 Disallow: /q/
 Disallow: /c/
 
-Sitemap: https://8ec.jp/sitemap.xml
-Sitemap: https://8ec.jp/api/sitemap-products
+Sitemap: https://www.8ec.jp/sitemap.xml
+Sitemap: https://www.8ec.jp/api/sitemap-products
