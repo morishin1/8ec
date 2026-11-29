@@ -391,6 +391,7 @@ footer a:hover{text-decoration:underline}
     </footer>
     <!-- /SHELL:FOOTER -->
 
+<script src="/assets/quote-list.js"></script>
 <script>
 /* 選択肢はサーバー（/api/quote）が受け付けるものと同じにする。
    ここで作った値以外は、サーバー側で落とされる。 */
@@ -506,6 +507,7 @@ function renderRecap() {
     [5, '必要なもの', svc.join('／')],
     [6, '希望スペック', specNow()]
   ].filter(r => r[2]);
+  if (listed.length > 1) rows.unshift(...listed.map(item => [0, '見積商品', listedLine(item)]));
   if (subject.code) rows.unshift([0, 'ご覧の商品', (subject.name || subject.code)]);
   $('recapHost').innerHTML = `<div class="recap">
       <b style="display:block;margin-bottom:6px">この内容でお送りします</b>
@@ -583,6 +585,12 @@ showStep(1);
 const SUPA_URL = 'https://htglvascsuqkixpmclwr.supabase.co';
 const SUPA_KEY = 'sb_publishable_yZCcrwdqjuf0u_5WBWlHIw_AxdvteEV';
 const subject = { code: null, name: null, want: null, from: null };
+const quoteList = window.EightQuoteList;
+const listed = quoteList.fromUrl(location.search);
+function listedLine(item, compact = false) {
+  const title = compact || item.name === item.code ? item.code : item.name + '（' + item.code + '）';
+  return quoteList.label(item.mode) + '：' + title;
+}
 
 const yen = (n) => '¥' + Number(n || 0).toLocaleString('ja-JP');
 
@@ -611,6 +619,14 @@ function subjectCard(it, want) {
 
 (async function fromProduct() {
   const q = new URLSearchParams(location.search);
+  if (listed.length > 1) {
+    subject.from = 'top-list';
+    subject.want = listed.every(x => x.mode === listed[0].mode) ? quoteList.label(listed[0].mode) + '希望' : '未定';
+    $('qHead1').textContent = '見積リストの商品をまとめてご相談ください。';
+    $('subjectHost').innerHTML = '<div class="subject"><div class="b"><div class="kd">見積リスト（' + listed.length
+      + '件）</div><ul>' + listed.map(item => '<li>' + esc(listedLine(item)) + '</li>').join('') + '</ul></div></div>';
+    return;
+  }
   const mode = (q.get('mode') || '').toLowerCase();
   const code = (q.get('code') || '').trim().toUpperCase();
   // mode が無くても code があれば「未定のまま商品を保持」する。
@@ -709,6 +725,19 @@ $('qForm').addEventListener('submit', async (e) => {
     if (v) spec[k] = v;
   });
   const months = $('qMonths').value;
+  let message = $('qMessage').value.trim();
+  if (listed.length > 1) {
+    const withItems = compact => ['【見積リスト】', ...listed.map(item => listedLine(item, compact)), message].filter(Boolean).join('\n');
+    const full = withItems(false);
+    message = full.length <= 4000 ? full : withItems(true);
+    if (message.length > 4000) {
+      $('alertHost').textContent = '見積商品の一覧とご希望の内容が4,000文字を超えています。入力を短くするか、見積リストを分けてお申し込みください。';
+      btn.disabled = false;
+      btn.textContent = label;
+      $('qMessage').focus();
+      return;
+    }
+  }
   const body = {
     // どのページから来たリードかを残す（product:hp-probook-450-g9 など）
     source: subject.from || (subject.want === '購入希望' ? 'buy'
@@ -728,7 +757,7 @@ $('qForm').addEventListener('submit', async (e) => {
     grade: answer.grade || null,
     spec,
     services: [...document.querySelectorAll('input[name=svc]:checked')].map(x => x.value),
-    message: $('qMessage').value.trim(),
+    message,
     website: $('qHp').value
   };
 
@@ -739,6 +768,7 @@ $('qForm').addEventListener('submit', async (e) => {
     let out = {};
     try { out = await res.json(); } catch (_) { /* JSONでない応答はステータスで判断する */ }
     if (!res.ok || out.error) throw new Error(out.error || ('HTTP ' + res.status));
+    if (listed.length) quoteList.remove(listed);
     track('diagnosis_submit', { want: subject.want || '未定', product: subject.code || '' });
     $('formHost').innerHTML = `<div class="done">
       <div class="ic">✓</div>

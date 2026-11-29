@@ -97,16 +97,29 @@ window.EightCatalog = (function () {
     return sb;
   }
 
+  // 公開ページはSDKなしでも同じ公開ビューを読める。書き込み・認証処理は行わない。
+  async function publicRows(view) {
+    try {
+      const c = client();
+      if (c) return await c.from(view).select('*');
+      const response = await fetch(SUPA_URL + '/rest/v1/' + view + '?select=*', {
+        headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY }
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return { data: await response.json(), error: null };
+    } catch (error) {
+      return { data: null, error };
+    }
+  }
+
   /* 公開カタログを読む。ビューが rental_enabled=true の商品だけを返すので、
      opts.rental=true は念のための絞り込み（本番ビューが古い場合の保険）。
      通信エラーは items=[] ではなく error で返す（「在庫0」と混同しない） */
   async function load(opts) {
-    const c = client();
-    if (!c) return { items: [], error: new Error('接続の初期化に失敗しました') };
-    let { data, error } = await c.from(VIEW).select('*');
+    let { data, error } = await publicRows(VIEW);
     if (error) {
       // 販売の列がまだ無いDB。レンタルぶんだけで動かす
-      const alt = await c.from(VIEW_FALLBACK).select('*');
+      const alt = await publicRows(VIEW_FALLBACK);
       if (alt.error) return { items: [], error };
       data = (alt.data || []).map(x => Object.assign({ sale_enabled: false, sale_price: null,
         sale_condition: null, sale_procurement_available: false, sale_availability: null }, x));
@@ -158,10 +171,10 @@ window.EightCatalog = (function () {
 
   /* <img> を1枚出す。読めなければ data-alt の次の候補に切り替え、最後は「画像準備中」。
      width/height を付けてレイアウトのずれを抑える（4:3） */
-  function mediaHtml(it, mode) {
+  function mediaHtml(it, mode, altText) {
     const c = images(it, mode);
     if (!c.length) return placeholder();
-    return `<img src="${esc(c[0])}" alt="${esc(title(it))}" loading="lazy" decoding="async" width="400" height="300"` +
+    return `<img src="${esc(c[0])}" alt="${esc(altText == null ? title(it) : altText)}" loading="lazy" decoding="async" width="400" height="300"` +
       ` data-alt="${esc(c.slice(1).join('|'))}" onerror="EightCatalog.imgError(this)">`;
   }
   function imgError(img) {
@@ -201,9 +214,7 @@ window.EightCatalog = (function () {
   /* カテゴリーマスターを読む。読めなければ控えの一覧で動かす
      （カテゴリーが1つも出ない、という見え方にはしない） */
   async function loadCategories() {
-    const c = client();
-    if (!c) return { cats: cats, error: new Error('接続の初期化に失敗しました') };
-    const { data, error } = await c.from(CAT_VIEW).select('*');
+    const { data, error } = await publicRows(CAT_VIEW);
     if (error || !data || !data.length) return { cats: cats, error: error || null };
     cats = data.slice()
       .sort((a, b) => (a.sort_no || 0) - (b.sort_no || 0) || String(a.id).localeCompare(String(b.id)))
