@@ -13,7 +13,7 @@
     notebook: { label: 'ノートPC', ids: ['notebook-pc'], form: 'notebook', words: /ノート|laptop|notebook|thinkpad|latitude|elitebook|probook|macbook|zbook|letsnote|レッツノート/ },
     desktop: { label: 'デスクトップPC', ids: ['desktop-pc'], form: 'desktop', words: /デスクトップ|desktop|elitedesk|optiplex|thinkcentre/ },
     monitor: { label: 'モニター', ids: ['monitor'], form: 'monitor', words: /ディスプレイ|モニタ|monitor|^lcd|液晶ディスプレイ/ },
-    network: { label: 'ネットワーク', ids: ['network'], words: /ル[ー]?タ|無線lan|ネットワ[ー]?ク|アクセスポイント|イ[ー]?サネット|poeスイッチ/ },
+    network: { label: 'ネットワーク', ids: ['network'], aliases: 'Wi-Fi 無線LAN ルーター アクセスポイント', words: /ル[ー]?タ|無線lan|ネットワ[ー]?ク|アクセスポイント|イ[ー]?サネット|poeスイッチ/ },
     server: { label: 'サーバー・NAS', ids: ['server', 'storage'], words: /サ[ー]?バ|ファイル共有|nas|poweredge|proliant/ },
     meeting: { label: '会議室機器', ids: ['meeting'], words: /webカメラ|webcam|ウェブカメラ|会議用|スピ[ー]?カ[ー]?フォン/ },
     projector: { label: 'プロジェクター', ids: ['projector'], words: /プロジェクタ|projector/ },
@@ -23,6 +23,10 @@
   const tokens = query.split(/[\s　]+/).map(normalize).filter(Boolean);
   const guides = all('#browse-use a, #browse-pack a');
   const relevantGuides = tokens.length ? guides.filter(link => tokens.every(t => normalize(link.textContent).includes(t))) : [];
+  // 用途名で検索したときは、該当するパックと、その用途で扱う機器も候補にする。
+  const purposeGroups = new Set(relevantGuides
+    .filter(link => tokens.every(t => normalize(link.querySelector('strong').textContent).includes(t)))
+    .flatMap(link => (link.dataset.groups || '').split(' ')));
   let catalogue = [];
   let loaded = false;
   let loadFailed = false;
@@ -124,7 +128,8 @@
     if (category && !inGroup(m, category)) return false;
     if (!tokens.length) return true;
     const keys = Object.keys(groups).filter(key => inGroup(m, key));
-    const terms = [m.maker, m.title, m.model, m.category_name, ...keys.map(k => groups[k].label),
+    if (keys.some(key => purposeGroups.has(key))) return true;
+    const terms = [m.maker, m.title, m.model, m.category_name, ...keys.map(k => [groups[k].label, groups[k].aliases].filter(Boolean).join(' ')),
       ...m.variants.flatMap(v => [v.code, v.model, v.name, C.specLine(v), v.wifi ? 'Wi-Fi 無線LAN' : '', v.office_supported ? 'Office' : ''])];
     const haystack = terms.map(normalize).join(' ');
     return tokens.every(t => haystack.includes(t));

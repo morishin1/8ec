@@ -73,11 +73,11 @@ button:disabled { opacity: .65; cursor: wait; }
 .hero { padding-top: 24px; }
 .carousel { position: relative; overflow: hidden; border-radius: 16px; background: var(--ink); }
 .slides { display: flex; transition: transform .6s cubic-bezier(.6,0,.2,1); }
-.slide { flex: 0 0 100%; display: grid; grid-template-columns: 1fr 1fr; min-height: 400px; min-width: 0; }
+.slide { position: relative; flex: 0 0 100%; display: grid; grid-template-columns: 1fr 1fr; min-height: 400px; min-width: 0; }
 .slide-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 17px; padding: 44px 44px 64px; }
 .slide-copy h1, .slide-copy h2 { font-size: clamp(1.9rem, 3.85vw, 3rem); line-height: 1.25; letter-spacing: -.035em; }
 .slide-copy p { max-width: 29rem; font-size: .9375rem; line-height: 1.85; }
-.slide-photo { width: 100%; height: 100%; min-height: 0; max-height: 440px; object-fit: cover; align-self: stretch; }
+.slide-photo { position: absolute; inset: 0 0 0 50%; width: 50%; height: 100%; object-fit: cover; }
 .slide-trial { color: var(--paper); }
 .slide-trial .kicker, .merits .kicker { color: var(--highlight); }
 .slide-trial p { color: #d6d7d1; }
@@ -261,14 +261,14 @@ body:has(dialog[open]) { overflow: hidden; }
   .wrap { padding-inline: 16px; }
   .ticker { font-size: .73rem; }
   .ticker > :last-child { display: none; }
-  .mast-row { flex-wrap: wrap; padding-block: 8px; gap: 7px; }
-  .brand { margin-right: auto; }
-  .brand img { height: 23px; }
-  .mast-actions { gap: 2px; }
+  .mast-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; padding-block: 8px; gap: 7px; }
+  .brand { grid-area: 1 / 1; min-width: 0; }
+  .brand img { width: min(107px,100%); height: auto; }
+  .mast-actions { grid-area: 1 / 2; gap: 2px; }
   .mast-tool { min-width: 44px; font-size: .66rem; padding: 3px 4px; }
   .mast-actions .button { padding: .6rem .75rem; font-size: .77rem; }
   .mast-actions .button .ms { font-size: 16px; }
-  .search-box { flex-basis: 100%; order: 3; }
+  .search-box { grid-area: 2 / 1 / 3 / -1; }
   .search-box input { font-size: 16px; }
   .search-box button { min-height: 33px; }
   .nav-link { padding: 8px 10px; font-size: .82rem; }
@@ -278,7 +278,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .slide-copy h1, .slide-copy h2 { font-size: clamp(1.7rem,6.5vw,2.3rem); }
   .slide-copy p { font-size: .875rem; line-height: 1.7; }
   .slide-copy .button { font-size: .83rem; padding: .62rem .92rem; }
-  .slide-photo { height: clamp(160px,45vw,260px); }
+  .slide-photo { position: static; width: 100%; height: clamp(160px,45vw,260px); }
   .slide-controls { bottom: 10px; left: 14px; }
   .trust { gap: 6px; }
   .trust li { padding: 4px 9px; font-size: .74rem; }
@@ -299,7 +299,7 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 385px) {
   .mast-row { padding-inline: 10px; }
-  .brand img { height: 20px; }
+  .brand img { width: min(94px,100%); }
   .mast-actions .button { padding-inline: .6rem; }
   .trust li { font-size: .71rem; }
   .browse-copy { padding-inline: 10px; }
