@@ -6,21 +6,20 @@
 <title>法人PCレンタル・購入・キッティング｜新品も整備済みも1台から｜COMMERCE（エイトコマース）</title>
 <meta name="description" content="法人向けPCの調達・レンタル・購入・キッティング。新入社員の一斉入社、短期プロジェクト、複数台のまとめ調達に対応。新品も整備済みも1台から。Office・アカウント・セキュリティの設定を済ませてお届けします。お見積もり無料。">
 <meta name="robots" content="index,follow">
-<meta name="theme-color" content="#007f9e">
-<link rel="canonical" href="https://8ec.jp/pc">
+<meta name="theme-color" content="#1b1d1a">
+<link rel="canonical" href="https://www.8ec.jp/pc">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="COMMERCE（エイトコマース）">
 <meta property="og:title" content="法人PCレンタル・購入・キッティング｜COMMERCE">
 <meta property="og:description" content="新入社員・短期プロジェクト・複数台調達に。新品も整備済みも1台から。Office・キッティング・セキュリティまで。">
-<meta property="og:url" content="https://8ec.jp/pc">
+<meta property="og:url" content="https://www.8ec.jp/pc">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:image" content="https://8ec.jp/assets/training-jp.jpg">
+<meta property="og:image" content="https://www.8ec.jp/assets/training-jp.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css">
 <style>
   /* ページ固有の追加（配色・フォント・ボタンは theme.css のトークンに準拠） */
@@ -71,25 +70,42 @@
   @media (max-width:640px){ .media-grid { grid-template-columns:1fr; } }
 </style>
 <link rel="stylesheet" href="/assets/shell.css">
+<!-- SHELL:ASSETS -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="/assets/storefront.css">
+<script src="/assets/quote-list.js"></script>
+<script src="/assets/storefront.js" defer></script>
+<!-- /SHELL:ASSETS -->
 </head>
-<body>
+<body class="ec-public">
   <!-- SHELL:HEADER:pc -->
-<header class="c-head">
-      <div class="in">
-        <a class="logo" href="/" aria-label="COMMERCE（エイトコマース）トップへ">
-          <img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56" decoding="async">
-        </a>
-        <nav class="c-nav" aria-label="メインナビゲーション">
-        <a href="/rent">レンタル</a>
-        <a href="/buy">購入</a>
-        <a href="/pc" aria-current="page">法人PC</a>
-        <a href="/support">導入支援</a>
-        <a href="/faq">よくある質問</a>
-        </nav>
-        <a class="cta" href="/quote" data-lead="header">3分で無料診断</a>
-      </div>
-    </header>
-    <!-- /SHELL:HEADER -->
+<a class="ec-skip" href="#top">本文へ移動</a>
+<header class="ec-mast">
+  <div class="ec-inner ec-bar">
+    <a class="ec-logo" href="/" aria-label="エイトコマース トップ"><img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56"></a>
+    <form class="ec-search" action="/#recommend" method="get" role="search">
+      <input id="catalog-query" type="search" name="q" aria-label="機種名・型番・用途で探す" placeholder="機種名・型番・用途で探す（例：ThinkPad、新入社員、Wi-Fi）">
+      <button type="submit" aria-label="検索"><span class="ec-icon" aria-hidden="true">search</span></button>
+    </form>
+    <div class="ec-actions">
+      <a class="ec-tool" href="/shop/"><span class="ec-icon" aria-hidden="true">storefront</span>ショップ</a>
+      <button type="button" class="ec-tool" id="open-list" aria-haspopup="dialog"><span class="ec-icon" aria-hidden="true">request_quote</span>見積リスト<span class="ec-count" id="cart-count">0</span></button>
+      <a class="ec-button" href="/quote" data-lead="header"><span class="ec-icon" aria-hidden="true">bolt</span>3分で無料診断</a>
+    </div>
+  </div>
+  <nav class="ec-nav" aria-label="メインナビゲーション"><div class="ec-inner">
+      <a href="/rent">レンタル（8RENT）</a>
+      <a href="/buy">購入</a>
+      <a href="/pc" aria-current="page">法人PC</a>
+      <a href="/?category=network#recommend">ネットワーク</a>
+      <a href="/?category=server#recommend">サーバー・IT機器</a>
+      <a href="/packs">場面パック</a>
+      <a href="/support">導入支援</a>
+      <a href="/cases">活用例</a>
+      <a href="/faq">よくある質問</a>
+  </div></nav>
+</header>
+<!-- /SHELL:HEADER -->
 
   <main id="top">
     <section class="hero">
@@ -100,10 +116,10 @@
           <p class="lead">購入もレンタルも、新品も整備済みも、まとめてご相談いただけます。1台から数百台まで、短期・中期にも対応。Office・アカウント・セキュリティの設定を済ませてお届けするので、届いたその日から業務を始められます。</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="/quote">3分で無料診断 <span class="arrow">→</span></a>
-            <a class="btn btn-outline" href="/quote">3分で無料診断</a>
+            <a class="btn btn-outline" href="/#catalog">商品カテゴリを見る</a>
           </div>
           <p class="lead" style="margin-top:18px;font-size:14px">PC以外のネットワーク機器・会議室機器・セキュリティまで含めたご相談は
-            <a href="/" style="font-weight:800">8RENT トップ</a>をご覧ください。</p>
+            <a href="/rent" style="font-weight:800">8RENT トップ</a>をご覧ください。</p>
           <div class="micro-list" aria-label="レンタルの特徴">
             <span>最短翌営業日発送</span>
             <span>初期設定済みで届く</span>
@@ -234,7 +250,7 @@
             <p class="eyebrow">Other Services</p>
             <h2>PCレンタルだけじゃない。AI基盤・MCP構築も、まとめて相談。</h2>
             <p>20年以上の事業実績をもとに、法人のIT環境をワンストップで支援。機材から社内AI導入まで、専任担当がご提案します。</p>
-            <a class="btn btn-primary" href="/#setup">サービス一覧を見る <span class="arrow">→</span></a>
+            <a class="btn btn-primary" href="/support">導入支援を見る <span class="arrow">→</span></a>
           </div>
           <div class="map-side" aria-label="提供サービス">
             <div class="map-pill"><span>●</span>レンタルPC</div>
@@ -635,49 +651,23 @@
           <span>在庫がなくても調達可能</span><span>購入・レンタルは後から決められる</span></div>
       </div>
     </section>
-    <!-- /SHELL:LEAD -->
+<!-- /SHELL:LEAD -->
   <!-- SHELL:FOOTER -->
-<footer class="c-foot">
-      <div class="in">
-        <div class="brand">
-          <img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56" decoding="async">
-          <p>法人向けに、IT機器の調達・レンタル・販売・設定をまとめて承ります。
-            PCからネットワーク、セキュリティ、会議室機器まで。1台からご相談いただけます。</p>
-        </div>
-        <div class="col">
-          <h3>サービス</h3>
-          <a href="/rent">レンタル（8RENT）</a>
-          <a href="/buy">購入（法人IT販売）</a>
-          <a href="/pc">法人PC</a>
-          <a href="/support">導入支援</a>
-          <a href="/care">8RENT Care</a>
-        </div>
-        <div class="col">
-          <h3>探す・知る</h3>
-          <a href="/quote">3分で無料診断</a>
-          <a href="/cases">活用例・導入イメージ</a>
-          <a href="/faq">よくある質問</a>
-          <a href="/column/">コラム</a>
-        </div>
-        <div class="col">
-          <h3>会社</h3>
-          <a href="/company.html">会社概要</a>
-          <a href="/cloud.html">クラウド情シス</a>
-          <a href="/ai-dev.html">AI・業務システム開発</a>
-          <a href="/#contact">お問い合わせ</a>
-        </div>
-      </div>
-      <div class="base">
-        <div class="in">
-          <span>運営会社：株式会社エイト（COMMERCE／8RENT）</span>
-          <a href="/privacy.html">プライバシーポリシー</a>
-          <a href="/terms.html">利用規約</a>
-          <a href="/tokushou.html">特定商取引法に基づく表記</a>
-          <span>© 8 Inc.</span>
-        </div>
-      </div>
-    </footer>
-    <!-- /SHELL:FOOTER -->
+<footer class="ec-footer"><div class="ec-inner">
+  <div class="ec-footer-grid">
+    <div><strong class="ec-wordmark">COMMERCE</strong><p>法人向けIT機器の調達・レンタル・販売・設定をまとめて。1台からご相談いただけます。</p></div>
+    <div><h2>サービス</h2><a href="/rent">レンタル（8RENT）</a><a href="/buy">購入（法人IT販売）</a><a href="/pc">法人PC</a><a href="/support">導入支援</a><a href="/care">8RENT Care</a></div>
+    <div><h2>探す・知る</h2><a href="/products">商品一覧</a><a href="/quote">3分で無料診断</a><a href="/shop/">オンラインショップ</a><a href="/cases">活用例・導入イメージ</a><a href="/faq">よくある質問</a><a href="/column/">コラム</a></div>
+    <div><h2>会社</h2><a href="/company.html">会社概要</a><a href="/cloud.html">クラウド情シス</a><a href="/ai-dev.html">AI・業務システム開発</a><a href="/#contact">お問い合わせ</a><a href="tel:0364335025">03-6433-5025（平日9:00〜18:00）</a></div>
+  </div>
+  <div class="ec-footer-base"><span>運営会社：株式会社エイト（COMMERCE／8RENT）</span><div><a href="/privacy.html">プライバシーポリシー</a><a href="/terms.html">利用規約</a><a href="/tokushou.html">特定商取引法に基づく表記</a><span>© 8 Inc.</span></div></div>
+</div></footer>
+<dialog class="ec-list" id="list-dialog" aria-labelledby="list-title">
+  <div class="ec-list-head"><h2 id="list-title">見積リスト</h2><form method="dialog"><button class="ec-close" aria-label="閉じる"><span class="ec-icon" aria-hidden="true">close</span></button></form></div>
+  <div id="saved-items"></div>
+  <div class="ec-list-foot"><form method="dialog"><button class="ec-button ec-outline">閉じる</button></form><a id="request-list" class="ec-button" href="/quote" data-lead="top-list">まとめて見積もりを依頼</a></div>
+</dialog>
+<!-- /SHELL:FOOTER -->
 
   <div class="mobile-cta">
     <a class="btn btn-primary" href="/quote">3分で無料診断 <span class="arrow">→</span></a>

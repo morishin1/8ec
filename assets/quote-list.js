@@ -29,6 +29,7 @@ window.EightQuoteList = (() => {
     memory = unique(items);
     try { localStorage.setItem(storageKey, JSON.stringify(memory)); }
     catch (_) { memoryOnly = true; /* URLの商品コードで診断にも引き継ぐ */ }
+    window.dispatchEvent(new Event('eight-quote-list-change'));
   }
 
   function remove(items) {

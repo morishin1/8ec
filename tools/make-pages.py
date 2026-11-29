@@ -32,7 +32,6 @@ HEAD = '''<!doctype html>
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/shell.css">
 <link rel="stylesheet" href="/assets/shop.css">
 <style>
@@ -86,11 +85,13 @@ main{{padding-bottom:10px}}
   .case dl{{grid-template-columns:6.5em 1fr}}
 }}
 </style>
+<!-- SHELL:ASSETS -->
+<!-- /SHELL:ASSETS -->
 </head>
-<body>
+<body class="ec-public">
   <!-- SHELL:HEADER{active} -->
   <!-- /SHELL:HEADER -->
-<main>
+<main id="main">
 '''
 
 TAIL = '''</main>
@@ -105,6 +106,11 @@ TAIL = '''</main>
 
 
 def page(name, title, desc, url, body, active='', ogdesc=None, extra_head=''):
+    if not active:
+        if name.startswith('packs/'):
+            active = 'packs' if name == 'packs/index.html' else 'pack-detail'
+        elif name == 'cases.html':
+            active = 'cases'
     html = HEAD.format(title=title, desc=desc, url=url, ogdesc=ogdesc or desc[:110],
                        active=(':' + active) if active else '')
     if extra_head:

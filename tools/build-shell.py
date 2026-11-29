@@ -19,37 +19,12 @@ import re
 import sys
 from pathlib import Path
 
+from storefront import ASSETS, FOOTER, header
+
 ROOT = Path(__file__).resolve().parent.parent
 
-# ヘッダーの並び。どのページでも同じ。active はページ側の指定で決まる
-NAV = [
-    ("rent",  "/rent", "レンタル"),
-    ("buy",   "/buy",  "購入"),
-    ("pc",    "/pc",   "法人PC"),
-    ("support", "/support", "導入支援"),
-    ("faq",   "/faq",  "よくある質問"),
-]
-
-# 共通の主CTA。サイト全体でこの1つに寄せる
 CTA_LABEL = "3分で無料診断"
 CTA_HREF = "/quote"
-
-
-def header(active: str) -> str:
-    items = "".join(
-        '\n        <a href="%s"%s>%s</a>' % (href, ' aria-current="page"' if key == active else "", label)
-        for key, href, label in NAV
-    )
-    return f'''<header class="c-head">
-      <div class="in">
-        <a class="logo" href="/" aria-label="COMMERCE（エイトコマース）トップへ">
-          <img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56" decoding="async">
-        </a>
-        <nav class="c-nav" aria-label="メインナビゲーション">{items}
-        </nav>
-        <a class="cta" href="{CTA_HREF}" data-lead="header">{CTA_LABEL}</a>
-      </div>
-    </header>'''
 
 
 def lead(variant: str = "") -> str:
@@ -70,53 +45,11 @@ def lead(variant: str = "") -> str:
     </section>'''
 
 
-FOOTER = '''<footer class="c-foot">
-      <div class="in">
-        <div class="brand">
-          <img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56" decoding="async">
-          <p>法人向けに、IT機器の調達・レンタル・販売・設定をまとめて承ります。
-            PCからネットワーク、セキュリティ、会議室機器まで。1台からご相談いただけます。</p>
-        </div>
-        <div class="col">
-          <h3>サービス</h3>
-          <a href="/rent">レンタル（8RENT）</a>
-          <a href="/buy">購入（法人IT販売）</a>
-          <a href="/pc">法人PC</a>
-          <a href="/support">導入支援</a>
-          <a href="/care">8RENT Care</a>
-        </div>
-        <div class="col">
-          <h3>探す・知る</h3>
-          <a href="/quote">3分で無料診断</a>
-          <a href="/cases">活用例・導入イメージ</a>
-          <a href="/faq">よくある質問</a>
-          <a href="/column/">コラム</a>
-        </div>
-        <div class="col">
-          <h3>会社</h3>
-          <a href="/company.html">会社概要</a>
-          <a href="/cloud.html">クラウド情シス</a>
-          <a href="/ai-dev.html">AI・業務システム開発</a>
-          <a href="/#contact">お問い合わせ</a>
-        </div>
-      </div>
-      <div class="base">
-        <div class="in">
-          <span>運営会社：株式会社エイト（COMMERCE／8RENT）</span>
-          <a href="/privacy.html">プライバシーポリシー</a>
-          <a href="/terms.html">利用規約</a>
-          <a href="/tokushou.html">特定商取引法に基づく表記</a>
-          <span>© 8 Inc.</span>
-        </div>
-      </div>
-    </footer>'''
-
-
 def replace(text: str, name: str, body: str) -> str:
     pat = re.compile(r"(<!-- SHELL:%s(?::[a-z-]+)? -->)(.*?)(<!-- /SHELL:%s -->)" % (name, name), re.S)
     if not pat.search(text):
         return text
-    return pat.sub(lambda m: m.group(1) + "\n" + body + "\n    " + m.group(3), text)
+    return pat.sub(lambda m: m.group(1) + "\n" + body + "\n" + m.group(3), text)
 
 
 def active_of(text: str) -> str:
@@ -128,12 +61,14 @@ def main() -> int:
     check = "--check" in sys.argv
     changed = []
     for path in sorted(list(ROOT.glob("*.html")) + list(ROOT.glob("*/*.html"))):
-        if "/zaiko/" in str(path) or "/shop/" in str(path) or "/admin/" in str(path):
+        if path.relative_to(ROOT).parts[0] in {"admin", "zaiko", "archive", "blog"}:
             continue
         text = path.read_text(encoding="utf-8")
         if "<!-- SHELL:HEADER" not in text:
             continue
-        out = replace(text, "HEADER", header(active_of(text)))
+        content = re.search(r'<main\b[^>]*\bid="([^"]+)"', text)
+        out = replace(text, "ASSETS", ASSETS)
+        out = replace(out, "HEADER", header(active_of(text), content.group(1) if content else "main"))
         out = replace(out, "LEAD", lead(path.stem))
         out = replace(out, "FOOTER", FOOTER)
         if out != text:

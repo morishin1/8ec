@@ -18,7 +18,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&display=block">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/catalog.js"></script>
@@ -41,10 +40,10 @@
 x-dc { display: none !important; }
 
 .scp0:hover { background: rgb(239, 239, 233) !important; }
-.scp1:hover { background: rgb(178, 217, 44) !important; }
-.scp2:hover { background: rgb(246, 252, 226) !important; }
-.scp3:hover { border-color: rgb(199, 237, 62) !important; background: rgb(246, 252, 226) !important; }
-.scp4:hover { border-color: rgb(199, 237, 62) !important; }
+.scp1:hover { background: var(--ec-light) !important; }
+.scp2:hover { background: var(--ec-tint) !important; }
+.scp3:hover { border-color: var(--ec-light) !important; background: var(--ec-tint) !important; }
+.scp4:hover { border-color: var(--ec-light) !important; }
 
 html, body { height: 100%; margin: 0px; }
 #dc-root, #dc-root > .sc-host { height: 100%; }
@@ -706,11 +705,11 @@ textarea.input { min-height: 90px; resize: vertical; }
 
 .material-symbols-outlined { font-family: "Material Symbols Outlined"; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; overflow-wrap: normal; direction: ltr; font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }
 
-:root { --font-heading: 'Zen Kaku Gothic New', sans-serif; --font-body: 'Zen Kaku Gothic New', sans-serif; --color-bg: #FFFFFF; --color-surface: #F7F7F2; --color-text: #1B1D1A; --color-divider: color-mix(in srgb, #1B1D1A 13%, transparent); --lime: #C7ED3E; --lime-press: #B2D92C; --charcoal: #1B1D1A; --color-accent: #C7ED3E; --color-accent-100: #F6FCE2; --color-accent-200: #EDF9C4; --color-accent-300: #DCF48C; --color-accent-400: #C7ED3E; --color-accent-500: #A6C92A; --color-accent-600: #7E9B1C; --color-accent-700: #5E7414; --color-accent-800: #43530E; --color-accent-900: #2C3709; --color-accent-2: #1B1D1A; --color-accent-2-100: #F1F1EE; --color-accent-2-200: #E3E3DE; --color-accent-2-300: #C6C7C0; --color-accent-2-400: #8C8E86; --color-accent-2-500: #55574F; --color-accent-2-600: #3A3C35; --color-accent-2-700: #2A2C26; --color-accent-2-800: #1B1D1A; --color-accent-2-900: #111210; --color-neutral-100: #F7F7F2; --color-neutral-200: #EFEFE9; --color-neutral-300: #E0E0D8; --color-neutral-400: #C4C5BB; --color-neutral-500: #9A9B90; --color-neutral-600: #6C6E64; --color-neutral-700: #4A4C43; --color-neutral-800: #2A2C26; --color-neutral-900: #1B1D1A; }
+:root { --font-heading: 'Zen Kaku Gothic New', sans-serif; --font-body: 'Zen Kaku Gothic New', sans-serif; --color-bg: #FFFFFF; --color-surface: #F7F7F2; --color-text: #1B1D1A; --color-divider: color-mix(in srgb, #1B1D1A 13%, transparent); --lime: var(--ec-light); --lime-press: var(--ec-light); --charcoal: #1B1D1A; --color-accent: var(--ec-light); --color-accent-100: var(--ec-tint); --color-accent-200: #EDF9C4; --color-accent-300: #DCF48C; --color-accent-400: var(--ec-light); --color-accent-500: #A6C92A; --color-accent-600: var(--ec-hover); --color-accent-700: var(--ec-hover); --color-accent-800: #842907; --color-accent-900: #2C3709; --color-accent-2: #1B1D1A; --color-accent-2-100: #F1F1EE; --color-accent-2-200: #E3E3DE; --color-accent-2-300: #C6C7C0; --color-accent-2-400: #8C8E86; --color-accent-2-500: #55574F; --color-accent-2-600: #3A3C35; --color-accent-2-700: #2A2C26; --color-accent-2-800: #1B1D1A; --color-accent-2-900: #111210; --color-neutral-100: #F7F7F2; --color-neutral-200: #EFEFE9; --color-neutral-300: #E0E0D8; --color-neutral-400: #C4C5BB; --color-neutral-500: #9A9B90; --color-neutral-600: #6C6E64; --color-neutral-700: #4A4C43; --color-neutral-800: #2A2C26; --color-neutral-900: #1B1D1A; }
 body { margin: 0px; background: rgb(255, 255, 255); color: rgb(27, 29, 26); font-family: "Zen Kaku Gothic New", sans-serif; text-size-adjust: 100%; }
 h1, h2, h3, h4 { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 700; letter-spacing: -0.025em; line-height: 1.22; margin: 0px; }
-a { color: rgb(94, 116, 20); text-decoration: none; }
-a:hover { color: rgb(67, 83, 14); text-decoration: underline; }
+a { color: var(--ec-hover); text-decoration: none; }
+a:hover { color: #842907; text-decoration: underline; }
 .num { font-family: Inter, sans-serif; font-feature-settings: "tnum"; letter-spacing: -0.035em; }
 .ms { font-family: "Material Symbols Outlined"; font-weight: 300; line-height: 1; font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24; }
 table.table th { font-size: 11px; letter-spacing: 0.04em; color: rgb(108, 110, 100); font-weight: 700; white-space: nowrap; }
@@ -793,8 +792,8 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
 .spec-list { display: grid; gap: 6px; margin-top: 6px; }
 .spec-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer;
   border: 1px solid var(--color-divider); border-radius: 3px; background: #fff; font-size: 13px; }
-.spec-opt:hover { border-color: var(--lime); background: #F6FCE2; }
-.spec-opt input { accent-color: #7E9B1C; flex: none; }
+.spec-opt:hover { border-color: var(--lime); background: var(--ec-tint); }
+.spec-opt input { accent-color: var(--ec-hover); flex: none; }
 .spec-opt > span { display: flex; flex: 1 1 auto; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .spec-opt .n { margin-left: auto; font-size: 11.5px; font-weight: 700; color: #6C6E64; white-space: nowrap; }
 
@@ -802,7 +801,7 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
 .avail-note { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 14px; padding: 11px 13px;
   border-radius: 3px; font-size: 12.5px; line-height: 1.7; }
 .avail-note .ms { font-size: 17px; flex: none; }
-.avail-note.now { background: #F6FCE2; color: #43530E; }
+.avail-note.now { background: var(--ec-tint); color: #842907; }
 .avail-note.order { background: #FFF4E5; color: #7A4E00; }
 .avail-note.none { background: #FDECEC; color: #8C1D18; }
 
@@ -821,12 +820,12 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
 .cat-tile { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
   border: 1px solid var(--color-divider); background: #fff; border-radius: 3px;
   padding: 15px 16px; cursor: pointer; font: inherit; }
-.cat-tile:hover { border-color: var(--lime); background: #FBFDF3; }
+.cat-tile:hover { border-color: var(--lime); background: var(--ec-tint); }
 .cat-tile .ms { font-size: 26px; color: var(--charcoal); flex: none; }
 .cat-tile .t { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
 .cat-tile .n { font-size: 11px; color: #6C6E64; margin-top: 2px; }
-.cat-tile.on { border-color: var(--charcoal); background: #F6FCE2; }
-.cat-tile.on .n { color: #43530E; }
+.cat-tile.on { border-color: var(--charcoal); background: var(--ec-tint); }
+.cat-tile.on .n { color: #842907; }
 .cat-tile.zero .t, .cat-tile.zero .ms { color: #6C6E64; }
 @media (max-width: 860px) { #catTiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 430px) { #catTiles { grid-template-columns: 1fr; } }
@@ -834,7 +833,7 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
 /* パソコンを選んだときに出る、ノートパソコン／デスクトップパソコンの絞り込み */
 #catKids:empty { display: none; }
 #catKids { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px;
-  padding: 12px 14px; border: 1px solid var(--color-divider); border-radius: 3px; background: #FBFDF3; }
+  padding: 12px 14px; border: 1px solid var(--color-divider); border-radius: 3px; background: var(--ec-tint); }
 #catKids .lbl { font-size: 12px; color: #6C6E64; font-weight: 700; margin-right: 2px; }
 .cat-kid { border: 1px solid var(--color-divider); background: #fff; border-radius: 2px;
   padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -846,39 +845,56 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
 </style>
 <link rel="stylesheet" href="/assets/shell.css">
 <link rel="stylesheet" href="/assets/shop.css">
+<!-- SHELL:ASSETS -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="/assets/storefront.css">
+<script src="/assets/quote-list.js"></script>
+<script src="/assets/storefront.js" defer></script>
+<!-- /SHELL:ASSETS -->
 </head>
-<body>
+<body class="ec-public">
 <div style="min-height: 100vh; background: rgb(255, 255, 255); padding-bottom: 0px;">
 
   <!-- SHELL:HEADER:rent -->
-<header class="c-head">
-      <div class="in">
-        <a class="logo" href="/" aria-label="COMMERCE（エイトコマース）トップへ">
-          <img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56" decoding="async">
-        </a>
-        <nav class="c-nav" aria-label="メインナビゲーション">
-        <a href="/rent" aria-current="page">レンタル</a>
-        <a href="/buy">購入</a>
-        <a href="/pc">法人PC</a>
-        <a href="/support">導入支援</a>
-        <a href="/faq">よくある質問</a>
-        </nav>
-        <a class="cta" href="/quote" data-lead="header">3分で無料診断</a>
-      </div>
-    </header>
-    <!-- /SHELL:HEADER -->
-  <div>
+<a class="ec-skip" href="#main">本文へ移動</a>
+<header class="ec-mast">
+  <div class="ec-inner ec-bar">
+    <a class="ec-logo" href="/" aria-label="エイトコマース トップ"><img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56"></a>
+    <form class="ec-search" action="/#recommend" method="get" role="search">
+      <input id="catalog-query" type="search" name="q" aria-label="機種名・型番・用途で探す" placeholder="機種名・型番・用途で探す（例：ThinkPad、新入社員、Wi-Fi）">
+      <button type="submit" aria-label="検索"><span class="ec-icon" aria-hidden="true">search</span></button>
+    </form>
+    <div class="ec-actions">
+      <a class="ec-tool" href="/shop/"><span class="ec-icon" aria-hidden="true">storefront</span>ショップ</a>
+      <button type="button" class="ec-tool" id="open-list" aria-haspopup="dialog"><span class="ec-icon" aria-hidden="true">request_quote</span>見積リスト<span class="ec-count" id="cart-count">0</span></button>
+      <a class="ec-button" href="/quote" data-lead="header"><span class="ec-icon" aria-hidden="true">bolt</span>3分で無料診断</a>
+    </div>
+  </div>
+  <nav class="ec-nav" aria-label="メインナビゲーション"><div class="ec-inner">
+      <a href="/rent" aria-current="page">レンタル（8RENT）</a>
+      <a href="/buy">購入</a>
+      <a href="/pc">法人PC</a>
+      <a href="/?category=network#recommend">ネットワーク</a>
+      <a href="/?category=server#recommend">サーバー・IT機器</a>
+      <a href="/packs">場面パック</a>
+      <a href="/support">導入支援</a>
+      <a href="/cases">活用例</a>
+      <a href="/faq">よくある質問</a>
+  </div></nav>
+</header>
+<!-- /SHELL:HEADER -->
+  <main id="main">
 
-    <div style="background: rgb(247, 247, 242); border-bottom: 1px solid var(--color-divider);">
+    <div style="background: var(--ec-paper); border-bottom: 1px solid var(--color-divider);">
       <div style="max-width: 1240px; margin: 0px auto; padding: 0px 24px;">
         <div style="display: flex; gap: 30px; flex-wrap: wrap; align-items: center; padding: 60px 0px 54px;">
           <div style="flex: 1 1 52%; min-width: 280px;">
             <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; font-weight: 700; margin-bottom: 22px;">
               <span style="background: rgb(27, 29, 26); color: rgb(255, 255, 255); padding: 6px 11px; border-radius: 2px; letter-spacing: 0.04em;">法人向けレンタル</span>
               <span style="background: rgb(27, 29, 26); color: rgb(255, 255, 255); padding: 6px 11px; border-radius: 2px; letter-spacing: 0.04em;">1台・1か月から</span>
-              <span style="background: rgb(199, 237, 62); color: rgb(27, 29, 26); padding: 6px 11px; border-radius: 2px; letter-spacing: 0.04em;">お見積り無料</span>
+              <span style="background: var(--ec-light); color: rgb(27, 29, 26); padding: 6px 11px; border-radius: 2px; letter-spacing: 0.04em;">お見積り無料</span>
             </div>
-            <div style="font-size: 13px; font-weight: 900; letter-spacing: 0.18em; color: rgb(94, 116, 20); margin-bottom: 10px;">8RENT</div>
+            <div style="font-size: 13px; font-weight: 900; letter-spacing: 0.18em; color: var(--ec-hover); margin-bottom: 10px;">8RENT</div>
             <h1 style="font-size: clamp(34px, 5vw, 62px); line-height: 1.16; letter-spacing: -0.04em; font-weight: 900;">必要な期間・台数だけ、<br>使う。</h1>
             <p style="font-size: 16px; line-height: 1.85; color: rgb(74, 76, 67); margin: 20px 0px 0px; max-width: 34em; text-wrap: pretty;">法人向けPC・IT機器を、必要な期間だけ。初期設定をした状態でお届けします。返却とデータ消去まで対応し、在庫に無い機種もお取り寄せでご相談いただけます。</p>
             <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px;">
@@ -899,7 +915,7 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
       </div>
     </div>
     <div id="catalog" style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 0px;">
-      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">RENTAL</div>
+      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: var(--ec-hover); font-weight: 700; margin-bottom: 8px;">RENTAL</div>
       <h2 style="font-size: 34px; letter-spacing: -0.035em;">通常のIT機器レンタル</h2>
       <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 0px; max-width: 42em; text-wrap: pretty;">機種を指定してご相談いただく場合はこちらから。PC以外の機器も扱っています。台数と期間はお申し込み時にお知らせください。</p>
     </div>
@@ -921,10 +937,10 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
     <div style="max-width: 1240px; margin: 0px auto; padding: 52px 24px 0px;">
       <div style="background: rgb(27, 29, 26); border-radius: 4px; padding: 32px 30px 30px;">
         <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px;">
-          <span class="ms" style="font-size: 24px; color: rgb(199, 237, 62);">bolt</span>
+          <span class="ms" style="font-size: 24px; color: var(--ec-light);">bolt</span>
           <h2 style="font-size: 26px; letter-spacing: -0.03em; color: rgb(255, 255, 255);">条件を入れると、合う機種が絞り込めます</h2>
         </div>
-        <p style="font-size: 13px; color: rgb(198, 199, 192); margin: 0px 0px 22px;">機種が決まっていなくても構いません。ここに無い条件は<a href="/quote" style="color: rgb(199, 237, 62)">3分で無料診断</a>からご相談ください。</p>
+        <p style="font-size: 13px; color: rgb(198, 199, 192); margin: 0px 0px 22px;">機種が決まっていなくても構いません。ここに無い条件は<a href="/quote" style="color: var(--ec-light)">3分で無料診断</a>からご相談ください。</p>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end;">
           <div>
             <div style="font-size: 11px; color: rgb(154, 155, 144); font-weight: 700; margin-bottom: 6px;">利用目的</div>
@@ -1011,38 +1027,38 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 20px; margin-top: 24px;">
         
           <div style="padding-right: 18px; border-right: 1px solid var(--color-divider);">
-            <div class="num" style="font-size: 12px; font-weight: 800; color: rgb(94, 116, 20);">01</div>
+            <div class="num" style="font-size: 12px; font-weight: 800; color: var(--ec-hover);">01</div>
             <div style="font-size: 17px; font-weight: 700; margin-top: 8px;">申し込む</div>
             <p style="font-size: 13px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">会社名・ご担当者名・連絡先の5項目だけ。1営業日以内にご連絡します。</p>
           </div>
         
           <div style="padding-right: 18px; border-right: 1px solid var(--color-divider);">
-            <div class="num" style="font-size: 12px; font-weight: 800; color: rgb(94, 116, 20);">02</div>
+            <div class="num" style="font-size: 12px; font-weight: 800; color: var(--ec-hover);">02</div>
             <div style="font-size: 17px; font-weight: 700; margin-top: 8px;">設定内容を決める</div>
             <p style="font-size: 13px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">アカウント・必要なソフト・セキュリティ基準をヒアリングします。所要15分程度です。</p>
           </div>
         
           <div style="padding-right: 18px; border-right: 1px solid var(--color-divider);">
-            <div class="num" style="font-size: 12px; font-weight: 800; color: rgb(94, 116, 20);">03</div>
+            <div class="num" style="font-size: 12px; font-weight: 800; color: var(--ec-hover);">03</div>
             <div style="font-size: 17px; font-weight: 700; margin-top: 8px;">セットアップして発送</div>
             <p style="font-size: 13px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">御社仕様に設定し、検品後に発送します。ヒアリングから最短3営業日でお届けします。</p>
           </div>
         
           <div style="padding-right: 18px; border-right: 1px solid var(--color-divider);">
-            <div class="num" style="font-size: 12px; font-weight: 800; color: rgb(94, 116, 20);">04</div>
+            <div class="num" style="font-size: 12px; font-weight: 800; color: var(--ec-hover);">04</div>
             <div style="font-size: 17px; font-weight: 700; margin-top: 8px;">1カ月使う</div>
             <p style="font-size: 13px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">現場でお使いください。操作のご質問はサポート窓口で承ります。</p>
           </div>
         
           <div style="padding-right: 18px; border-right: none;">
-            <div class="num" style="font-size: 12px; font-weight: 800; color: rgb(94, 116, 20);">05</div>
+            <div class="num" style="font-size: 12px; font-weight: 800; color: var(--ec-hover);">05</div>
             <div style="font-size: 17px; font-weight: 700; margin-top: 8px;">継続か返却を決める</div>
             <p style="font-size: 13px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">継続の場合はそのままご利用いただけます。返却の場合は回収キットをお送りします。</p>
           </div>
         
       </div>
       <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px;">
-        <a href="#contact" class="btn btn-primary" style="min-height: 54px; font-size: 16px; font-weight: 700; padding-inline: 28px; background: rgb(199, 237, 62); border-color: rgb(199, 237, 62); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">お試しレンタルを申し込む</a>
+        <a href="#contact" class="btn btn-primary" style="min-height: 54px; font-size: 16px; font-weight: 700; padding-inline: 28px; background: var(--ec-light); border-color: var(--ec-light); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">お試しレンタルを申し込む</a>
         <a href="#contact" class="btn btn-secondary" style="min-height: 54px; font-size: 14px; padding-inline: 22px; border-color: rgb(27, 29, 26); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">まず相談する</a>
       </div>
     </div>
@@ -1050,42 +1066,42 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
     <div id="trial" style="max-width: 1240px; margin: 0px auto; padding: 56px 24px 0px;">
       <div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 8px;">
         <div>
-          <div class="num" style="font-size: 12px; letter-spacing: 0.16em; color: rgb(94, 116, 20); font-weight: 900; margin-bottom: 8px;">8RENT TRIAL</div>
+          <div class="num" style="font-size: 12px; letter-spacing: 0.16em; color: var(--ec-hover); font-weight: 900; margin-bottom: 8px;">8RENT TRIAL</div>
           <h2 style="font-size: 34px; letter-spacing: -0.035em;">法人向けPC 1カ月お試しレンタル</h2>
         </div>
-        <div style="margin-left: auto; display: flex; align-items: center; gap: 7px; border: 1px solid var(--color-divider); background: rgb(246, 252, 226); border-radius: 2px; padding: 9px 14px;">
-          <span class="ms" style="font-size: 19px; color: rgb(94, 116, 20);">domain</span>
-          <span style="font-size: 13px; font-weight: 700; color: rgb(67, 83, 14);">法人限定・1台から</span>
+        <div style="margin-left: auto; display: flex; align-items: center; gap: 7px; border: 1px solid var(--color-divider); background: var(--ec-tint); border-radius: 2px; padding: 9px 14px;">
+          <span class="ms" style="font-size: 19px; color: var(--ec-hover);">domain</span>
+          <span style="font-size: 13px; font-weight: 700; color: #842907;">法人限定・1台から</span>
         </div>
       </div>
       <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 24px; max-width: 42em; text-wrap: pretty;">御社仕様にセットアップしたPCを、1台・1カ月からお試しいただけます。問題なければ通常レンタルへそのまま移行できます。</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;">
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
             <span class="ms" style="font-size: 27px; color: rgb(27, 29, 26);">looks_one</span>
             <div style="font-size: 16px; font-weight: 700; margin-top: 11px; line-height: 1.35;">1台から・1カ月</div>
             <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">セットアップ費用・往復送料を含みます。追加費用はありません。</p>
           </div>
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
             <span class="ms" style="font-size: 27px; color: rgb(27, 29, 26);">handyman</span>
             <div style="font-size: 16px; font-weight: 700; margin-top: 11px; line-height: 1.35;">御社仕様にセットアップ</div>
             <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">アカウント・指定ソフト・セキュリティまで設定して発送します。</p>
           </div>
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
             <span class="ms" style="font-size: 27px; color: rgb(27, 29, 26);">grid_view</span>
             <div style="font-size: 16px; font-weight: 700; margin-top: 11px; line-height: 1.35;">Office対応</div>
             <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">Word・Excel・PowerPoint 入り。ライセンスの手配は不要です。</p>
           </div>
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
             <span class="ms" style="font-size: 27px; color: rgb(27, 29, 26);">school</span>
             <div style="font-size: 16px; font-weight: 700; margin-top: 11px; line-height: 1.35;">eラーニング無料</div>
             <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">AI基礎・Office・情報セキュリティの講座を無料でご利用いただけます。</p>
           </div>
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 20px 18px 18px;">
             <span class="ms" style="font-size: 27px; color: rgb(27, 29, 26);">domain</span>
             <div style="font-size: 16px; font-weight: 700; margin-top: 11px; line-height: 1.35;">法人限定</div>
             <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">請求書払いに対応。法人名義でのお申し込みに限ります。</p>
@@ -1093,43 +1109,43 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
         
       </div>
       <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px;">
-        <a href="#trial" class="btn btn-primary" style="min-height: 54px; font-size: 16px; font-weight: 700; padding-inline: 28px; background: rgb(199, 237, 62); border-color: rgb(199, 237, 62); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">お試しレンタルの詳細を見る</a>
+        <a href="#trial" class="btn btn-primary" style="min-height: 54px; font-size: 16px; font-weight: 700; padding-inline: 28px; background: var(--ec-light); border-color: var(--ec-light); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">お試しレンタルの詳細を見る</a>
         <a href="#catalog" class="btn btn-secondary" style="min-height: 54px; font-size: 14px; padding-inline: 22px; border-color: rgb(27, 29, 26); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">通常のレンタルを見る</a>
       </div>
     </div>
 
     <div style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 0px;">
-      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">SETUP</div>
+      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: var(--ec-hover); font-weight: 700; margin-bottom: 8px;">SETUP</div>
       <h2 style="font-size: 34px; letter-spacing: -0.035em;">届いたらすぐ使える</h2>
       <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 24px; max-width: 44em; text-wrap: pretty;">Office対応・初期設定・必要ソフトの導入・セキュリティ設定まで済ませてお届けします。設定内容はお申し込み後のヒアリング（15分程度）で決めます。</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;">
         
           <div style="border: 1px solid var(--color-divider); border-radius: 3px; padding: 20px 18px 18px;">
-            <span class="ms" style="font-size: 26px; color: rgb(94, 116, 20);">grid_view</span>
+            <span class="ms" style="font-size: 26px; color: var(--ec-hover);">grid_view</span>
             <div style="font-size: 15.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">Office対応</div>
             <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">Word・Excel・PowerPoint を導入してお届けします。既存のライセンス運用に合わせることもできます。</p>
           </div>
         
           <div style="border: 1px solid var(--color-divider); border-radius: 3px; padding: 20px 18px 18px;">
-            <span class="ms" style="font-size: 26px; color: rgb(94, 116, 20);">badge</span>
+            <span class="ms" style="font-size: 26px; color: var(--ec-hover);">badge</span>
             <div style="font-size: 15.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">アカウント設定</div>
             <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">御社ドメインのアカウントでサインインできる状態に。Microsoft 365 をお使いの場合は参加まで行います。</p>
           </div>
         
           <div style="border: 1px solid var(--color-divider); border-radius: 3px; padding: 20px 18px 18px;">
-            <span class="ms" style="font-size: 26px; color: rgb(94, 116, 20);">download</span>
+            <span class="ms" style="font-size: 26px; color: var(--ec-hover);">download</span>
             <div style="font-size: 15.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">指定ソフトの導入</div>
             <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">会計・勤怠・チャットなど、ご指定のソフトを事前にインストールします。</p>
           </div>
         
           <div style="border: 1px solid var(--color-divider); border-radius: 3px; padding: 20px 18px 18px;">
-            <span class="ms" style="font-size: 26px; color: rgb(94, 116, 20);">security</span>
+            <span class="ms" style="font-size: 26px; color: var(--ec-hover);">security</span>
             <div style="font-size: 15.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">セキュリティ対策</div>
             <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">ウイルス対策・ディスク暗号化・更新設定まで。社内の運用基準に合わせます。</p>
           </div>
         
           <div style="border: 1px solid var(--color-divider); border-radius: 3px; padding: 20px 18px 18px;">
-            <span class="ms" style="font-size: 26px; color: rgb(94, 116, 20);">print</span>
+            <span class="ms" style="font-size: 26px; color: var(--ec-hover);">print</span>
             <div style="font-size: 15.5px; font-weight: 700; margin-top: 10px; line-height: 1.35;">周辺機器・ネットワーク設定</div>
             <p style="font-size: 12.5px; line-height: 1.75; color: rgb(74, 76, 67); margin: 7px 0px 0px;">複合機やネットワークプリンターのドライバ、社内Wi-Fi・VPNの接続設定まで済ませてお届けします。</p>
           </div>
@@ -1137,25 +1153,25 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
       </div>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px;">
         
-          <div style="border: 1px solid var(--color-divider); background: rgb(247, 247, 242); border-radius: 3px; padding: 14px;">
+          <div style="border: 1px solid var(--color-divider); background: var(--ec-paper); border-radius: 3px; padding: 14px;">
             <span class="ms" style="font-size: 22px; color: rgb(27, 29, 26);">description</span>
             <div style="font-size: 14px; font-weight: 700; margin-top: 6px;">Word</div>
             <div style="font-size: 11px; color: rgb(108, 110, 100); margin-top: 2px;">文書・報告書</div>
           </div>
         
-          <div style="border: 1px solid var(--color-divider); background: rgb(247, 247, 242); border-radius: 3px; padding: 14px;">
+          <div style="border: 1px solid var(--color-divider); background: var(--ec-paper); border-radius: 3px; padding: 14px;">
             <span class="ms" style="font-size: 22px; color: rgb(27, 29, 26);">table_chart</span>
             <div style="font-size: 14px; font-weight: 700; margin-top: 6px;">Excel</div>
             <div style="font-size: 11px; color: rgb(108, 110, 100); margin-top: 2px;">集計・管理表</div>
           </div>
         
-          <div style="border: 1px solid var(--color-divider); background: rgb(247, 247, 242); border-radius: 3px; padding: 14px;">
+          <div style="border: 1px solid var(--color-divider); background: var(--ec-paper); border-radius: 3px; padding: 14px;">
             <span class="ms" style="font-size: 22px; color: rgb(27, 29, 26);">slideshow</span>
             <div style="font-size: 14px; font-weight: 700; margin-top: 6px;">PowerPoint</div>
             <div style="font-size: 11px; color: rgb(108, 110, 100); margin-top: 2px;">提案・研修資料</div>
           </div>
         
-          <div style="border: 1px solid var(--color-divider); background: rgb(247, 247, 242); border-radius: 3px; padding: 14px;">
+          <div style="border: 1px solid var(--color-divider); background: var(--ec-paper); border-radius: 3px; padding: 14px;">
             <span class="ms" style="font-size: 22px; color: rgb(27, 29, 26);">mail</span>
             <div style="font-size: 14px; font-weight: 700; margin-top: 6px;">Outlook</div>
             <div style="font-size: 11px; color: rgb(108, 110, 100); margin-top: 2px;">メール・予定</div>
@@ -1165,30 +1181,30 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
     </div>
 
     <div style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 0px;">
-      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">PLUS</div>
+      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: var(--ec-hover); font-weight: 700; margin-bottom: 8px;">PLUS</div>
       <h2 style="font-size: 34px; letter-spacing: -0.035em;">借りるだけで、会社のITが一歩進む。</h2>
       <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 24px; max-width: 44em; text-wrap: pretty;">8RENTはIT機器を貸すだけではありません。AI活用・セキュリティ・Web・DXなど、これからの仕事に必要な知識や簡易診断も利用企業向けに提供します。</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px;">
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
             <span class="ms" style="font-size: 28px; color: rgb(27, 29, 26);">smart_toy</span>
             <div style="font-size: 16.5px; font-weight: 700; margin-top: 11px; line-height: 1.35;">AI活用ミニ研修</div>
             <p style="font-size: 12.5px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">生成AIを業務のどこに使えるかを、実際の業務例で学べる短時間の研修です。オンラインで受講いただけます。</p>
           </div>
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
             <span class="ms" style="font-size: 28px; color: rgb(27, 29, 26);">security</span>
             <div style="font-size: 16.5px; font-weight: 700; margin-top: 11px; line-height: 1.35;">セキュリティ簡易診断</div>
             <p style="font-size: 12.5px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">PCの設定・パスワード運用・共有設定などをチェックリストで確認し、直したほうがよい点をご報告します。</p>
           </div>
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
             <span class="ms" style="font-size: 28px; color: rgb(27, 29, 26);">language</span>
             <div style="font-size: 16.5px; font-weight: 700; margin-top: 11px; line-height: 1.35;">ホームページAI診断</div>
             <p style="font-size: 12.5px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">御社サイトのURLから、内容や導線の改善余地をAIで整理してレポートします。</p>
           </div>
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
             <span class="ms" style="font-size: 28px; color: rgb(27, 29, 26);">forum</span>
             <div style="font-size: 16.5px; font-weight: 700; margin-top: 11px; line-height: 1.35;">DX・IT環境相談</div>
             <p style="font-size: 12.5px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">社内のPC・ネットワーク・業務の進め方について、何から手を付けるべきかをご相談いただけます。</p>
@@ -1206,31 +1222,31 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
       <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 0px; max-width: 42em; text-wrap: pretty;">一般的なレンタル会社との違いは、社内ネットワークまで対応できることです。</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 16px; margin-top: 24px;">
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
             <span class="ms" style="font-size: 30px; color: rgb(27, 29, 26);">router</span>
             <div style="font-size: 17.5px; font-weight: 700; margin-top: 12px;">ネットワークまで</div>
             <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">LAN配線・Wi-Fi設計・ルーター/スイッチ設定まで<b>対応可能（現地作業は別途見積）</b>です。機器の設定は済ませてお渡しし、現地での作業はご希望に応じて別途お見積もりします。</p>
           </div>
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
             <span class="ms" style="font-size: 30px; color: rgb(27, 29, 26);">inventory_2</span>
             <div style="font-size: 17.5px; font-weight: 700; margin-top: 12px;">IT機器をまとめて</div>
             <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">PC・サーバー・モニター・プロジェクター・ネットワーク機器を1つの契約で。発注先を分ける必要がありません。</p>
           </div>
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
             <span class="ms" style="font-size: 30px; color: rgb(27, 29, 26);">power_settings_new</span>
             <div style="font-size: 17.5px; font-weight: 700; margin-top: 12px;">現地設置も手配可能</div>
             <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">キッティング済みで納品します。現地での搬入・配線・接続確認は、必要に応じて別途お見積もりします。</p>
           </div>
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
             <span class="ms" style="font-size: 30px; color: rgb(27, 29, 26);">grid_view</span>
             <div style="font-size: 17.5px; font-weight: 700; margin-top: 12px;">Office対応</div>
             <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">対象PCにはWord・Excel・PowerPointを標準提供できます。ライセンスの手配もインストールも不要です。</p>
           </div>
         
-          <div style="border-top: 4px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
+          <div style="border-top: 4px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 3px; padding: 22px 20px 20px;">
             <span class="ms" style="font-size: 30px; color: rgb(27, 29, 26);">school</span>
             <div style="font-size: 17.5px; font-weight: 700; margin-top: 12px;">eラーニング無料</div>
             <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 8px 0px 0px;">PC基礎・Office・生成AI・情報セキュリティの講座を、レンタル期間中は追加費用なしで利用できます。</p>
@@ -1241,8 +1257,8 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
 
     <div id="supported" style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 0px;">
       <div style="border: 1px solid var(--color-divider); border-radius: 4px; overflow: hidden;">
-        <div style="background: rgb(246, 252, 226); padding: 28px 30px 26px; border-bottom: 1px solid var(--color-divider);">
-          <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(67, 83, 14); font-weight: 700; margin-bottom: 8px;">SUPPORTED PLAN</div>
+        <div style="background: var(--ec-tint); padding: 28px 30px 26px; border-bottom: 1px solid var(--color-divider);">
+          <div style="font-size: 11.5px; letter-spacing: 0.14em; color: #842907; font-weight: 700; margin-bottom: 8px;">SUPPORTED PLAN</div>
           <h2 style="font-size: 32px; letter-spacing: -0.035em;">さらにお得に利用できる Supported Plan</h2>
           <p style="font-size: 14.5px; line-height: 1.85; color: rgb(74, 76, 67); margin: 14px 0px 0px; max-width: 40em; text-wrap: pretty;">差額はスポンサー企業が負担します。PCには「Supported by ○○株式会社」の小さなシールを貼付。広告ではなく、デジタル人材育成の支援としての掲載です。</p>
         </div>
@@ -1254,16 +1270,16 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
               <span style="font-size: 14px; font-weight: 700; color: rgb(154, 155, 144);">円／月</span>
             </div>
           </div>
-          <div style="flex: 1 1 260px; padding: 26px 30px; border-right: 1px solid var(--color-divider); background: rgb(251, 253, 243);">
-            <div style="font-size: 11px; letter-spacing: 0.1em; color: rgb(67, 83, 14); font-weight: 700;">Supported Plan</div>
+          <div style="flex: 1 1 260px; padding: 26px 30px; border-right: 1px solid var(--color-divider); background: var(--ec-tint);">
+            <div style="font-size: 11px; letter-spacing: 0.1em; color: #842907; font-weight: 700;">Supported Plan</div>
             <div style="display: flex; align-items: baseline; gap: 4px; margin-top: 8px;">
               <span class="num" style="font-size: 63px; font-weight: 900; color: rgb(27, 29, 26); line-height: 1;">3,980</span>
               <span style="font-size: 15px; font-weight: 700;">円／月</span>
             </div>
-            <div style="font-size: 12px; font-weight: 700; color: rgb(94, 116, 20); margin-top: 6px;">差額 1,000円／月をスポンサー企業が負担</div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--ec-hover); margin-top: 6px;">差額 1,000円／月をスポンサー企業が負担</div>
           </div>
           <div style="flex: 1 1 240px; padding: 26px 30px; display: flex; flex-direction: column; gap: 9px; justify-content: center;">
-            <a href="#supported" class="btn btn-primary" style="min-height: 50px; font-size: 15px; font-weight: 700; background: rgb(199, 237, 62); border-color: rgb(199, 237, 62); color: rgb(27, 29, 26);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">Supported Plan を見る</a>
+            <a href="#supported" class="btn btn-primary" style="min-height: 50px; font-size: 15px; font-weight: 700; background: var(--ec-light); border-color: var(--ec-light); color: rgb(27, 29, 26);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">Supported Plan を見る</a>
             <a href="#contact" class="btn btn-secondary" style="min-height: 46px; font-size: 13.5px; border-color: rgb(27, 29, 26); color: rgb(27, 29, 26);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">スポンサー企業の方はこちら</a>
           </div>
         </div>
@@ -1272,43 +1288,43 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
 
     <div style="margin-top: 60px; background: rgb(27, 29, 26); color: rgb(255, 255, 255);">
       <div style="max-width: 1240px; margin: 0px auto; padding: 60px 24px;">
-        <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(199, 237, 62); font-weight: 700; margin-bottom: 8px;">E-LEARNING</div>
+        <div style="font-size: 11.5px; letter-spacing: 0.14em; color: var(--ec-light); font-weight: 700; margin-bottom: 8px;">E-LEARNING</div>
         <h2 style="font-size: 34px; letter-spacing: -0.035em; color: rgb(255, 255, 255);">レンタル中、AIも学べる。</h2>
         <p style="font-size: 15.5px; line-height: 1.85; color: rgb(198, 199, 192); margin: 16px 0px 32px; max-width: 44em; text-wrap: pretty;">PCレンタルをご利用の方は、レンタル期間中eラーニングを無料で利用できます。台数分のアカウントを発行しますので、受講者の入れ替えも自由です。</p>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(166px, 1fr)); gap: 10px; margin-bottom: 32px;">
           
             <div style="border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 3px; padding: 16px; background: rgba(255, 255, 255, 0.05);">
-              <span class="ms" style="font-size: 22px; color: rgb(199, 237, 62);">computer</span>
+              <span class="ms" style="font-size: 22px; color: var(--ec-light);">computer</span>
               <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; color: rgb(255, 255, 255);">PC基礎</div>
               <div style="font-size: 11px; color: rgb(154, 155, 144); margin-top: 3px;">全8回・約4時間</div>
             </div>
           
             <div style="border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 3px; padding: 16px; background: rgba(255, 255, 255, 0.05);">
-              <span class="ms" style="font-size: 22px; color: rgb(199, 237, 62);">table_chart</span>
+              <span class="ms" style="font-size: 22px; color: var(--ec-light);">table_chart</span>
               <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; color: rgb(255, 255, 255);">Excel</div>
               <div style="font-size: 11px; color: rgb(154, 155, 144); margin-top: 3px;">基礎〜関数・全12回</div>
             </div>
           
             <div style="border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 3px; padding: 16px; background: rgba(255, 255, 255, 0.05);">
-              <span class="ms" style="font-size: 22px; color: rgb(199, 237, 62);">description</span>
+              <span class="ms" style="font-size: 22px; color: var(--ec-light);">description</span>
               <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; color: rgb(255, 255, 255);">Word</div>
               <div style="font-size: 11px; color: rgb(154, 155, 144); margin-top: 3px;">文書作成・全8回</div>
             </div>
           
             <div style="border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 3px; padding: 16px; background: rgba(255, 255, 255, 0.05);">
-              <span class="ms" style="font-size: 22px; color: rgb(199, 237, 62);">slideshow</span>
+              <span class="ms" style="font-size: 22px; color: var(--ec-light);">slideshow</span>
               <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; color: rgb(255, 255, 255);">PowerPoint</div>
               <div style="font-size: 11px; color: rgb(154, 155, 144); margin-top: 3px;">資料作成・全8回</div>
             </div>
           
             <div style="border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 3px; padding: 16px; background: rgba(255, 255, 255, 0.05);">
-              <span class="ms" style="font-size: 22px; color: rgb(199, 237, 62);">smart_toy</span>
+              <span class="ms" style="font-size: 22px; color: var(--ec-light);">smart_toy</span>
               <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; color: rgb(255, 255, 255);">生成AI</div>
               <div style="font-size: 11px; color: rgb(154, 155, 144); margin-top: 3px;">業務活用・全10回</div>
             </div>
           
             <div style="border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 3px; padding: 16px; background: rgba(255, 255, 255, 0.05);">
-              <span class="ms" style="font-size: 22px; color: rgb(199, 237, 62);">security</span>
+              <span class="ms" style="font-size: 22px; color: var(--ec-light);">security</span>
               <div style="font-size: 14.5px; font-weight: 700; margin-top: 8px; color: rgb(255, 255, 255);">情報セキュリティ</div>
               <div style="font-size: 11px; color: rgb(154, 155, 144); margin-top: 3px;">全6回・修了テスト付</div>
             </div>
@@ -1341,17 +1357,17 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
     </div>
 
     <div style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 0px;">
-      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">PACK</div>
+      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: var(--ec-hover); font-weight: 700; margin-bottom: 8px;">PACK</div>
       <h2 style="font-size: 34px; letter-spacing: -0.035em;">企業向けパッケージ</h2>
       <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 14px; max-width: 42em; text-wrap: pretty;">機器を1点ずつ選ばなくても構いません。場面ごとに必要な機器・ネットワーク・設定をひとまとめにしています。現地での作業もご依頼いただけますが、料金は別枠です。</p>
       <p class="pack-note" style="margin: 0px 0px 24px; max-width: 42em;">※表示価格に現地設置・配線・接続確認・撤収は含まれません。ご希望の場合は別途お見積もりします。</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(272px, 1fr)); gap: 16px;">
         
-          <div style="border-width: 4px 1px 1px; border-style: solid; border-color: rgb(199, 237, 62); border-image: initial; border-radius: 3px; padding: 24px 22px 22px; background: rgb(251, 253, 243); display: flex; flex-direction: column; gap: 14px;">
+          <div style="border-width: 4px 1px 1px; border-style: solid; border-color: var(--ec-light); border-image: initial; border-radius: 3px; padding: 24px 22px 22px; background: var(--ec-tint); display: flex; flex-direction: column; gap: 14px;">
             <div>
               <span class="ms" style="font-size: 26px; color: rgb(27, 29, 26);">meeting_room</span>
               <div class="num" style="font-size: 16px; font-weight: 900; letter-spacing: 0px; margin-top: 10px;">OFFICE START PACK</div>
-              <div style="font-size: 13.5px; font-weight: 700; color: rgb(94, 116, 20); margin-top: 4px;">新規オフィス・増員向け</div>
+              <div style="font-size: 13.5px; font-weight: 700; color: var(--ec-hover); margin-top: 4px;">新規オフィス・増員向け</div>
             </div>
             <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 0px;">御社仕様に初期設定した機器を納品します。現地設置・配線は別途お見積もりします。</p>
             <div>
@@ -1359,23 +1375,23 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
               <div style="display: flex; flex-direction: column; gap: 5px;">
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>ノートPC / デスクトップPC
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>ノートPC / デスクトップPC
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>モニター
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>モニター
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>ルーター・スイッチ・無線AP
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>ルーター・スイッチ・無線AP
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>LAN・Wi-Fi設計（現地配線は別途見積）
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>LAN・Wi-Fi設計（現地配線は別途見積）
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>Office・キッティング
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>Office・キッティング
                   </div>
                 
               </div>
@@ -1391,7 +1407,7 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
             <div style="margin-top: auto;">
               <div class="num" style="font-size: 19px; font-weight: 900;">9,800 円／月〜</div>
               <p class="pack-note" style="margin: 6px 0px 0px;">※表示価格に現地設置・配線・接続確認・撤収は含まれません。ご希望の場合は別途お見積もりします。</p>
-              <a href="#contact" class="btn btn-primary" style="width: 100%; min-height: 48px; font-size: 14.5px; font-weight: 700; margin-top: 10px; background: rgb(199, 237, 62); border-color: rgb(199, 237, 62); color: rgb(27, 29, 26);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">このパックを相談する</a>
+              <a href="#contact" class="btn btn-primary" style="width: 100%; min-height: 48px; font-size: 14.5px; font-weight: 700; margin-top: 10px; background: var(--ec-light); border-color: var(--ec-light); color: rgb(27, 29, 26);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">このパックを相談する</a>
             </div>
           </div>
         
@@ -1399,7 +1415,7 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
             <div>
               <span class="ms" style="font-size: 26px; color: rgb(27, 29, 26);">schedule</span>
               <div class="num" style="font-size: 16px; font-weight: 900; letter-spacing: 0px; margin-top: 10px;">PROJECT PACK</div>
-              <div style="font-size: 13.5px; font-weight: 700; color: rgb(94, 116, 20); margin-top: 4px;">短期プロジェクト向け</div>
+              <div style="font-size: 13.5px; font-weight: 700; color: var(--ec-hover); margin-top: 4px;">短期プロジェクト向け</div>
             </div>
             <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 0px;">増員が決まってからの手配でも間に合います。プロジェクト終了時にまとめて返却できます。</p>
             <div>
@@ -1407,27 +1423,27 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
               <div style="display: flex; flex-direction: column; gap: 5px;">
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>ノートPC 5〜50台
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>ノートPC 5〜50台
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>モニター・ドック
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>モニター・ドック
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>無線AP・スイッチ
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>無線AP・スイッチ
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>キッティング
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>キッティング
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>Office
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>Office
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>返却キット
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>返却キット
                   </div>
                 
               </div>
@@ -1451,7 +1467,7 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
             <div>
               <span class="ms" style="font-size: 26px; color: rgb(27, 29, 26);">event</span>
               <div class="num" style="font-size: 16px; font-weight: 900; letter-spacing: 0px; margin-top: 10px;">EVENT PACK</div>
-              <div style="font-size: 13.5px; font-weight: 700; color: rgb(94, 116, 20); margin-top: 4px;">イベント・セミナー向け</div>
+              <div style="font-size: 13.5px; font-weight: 700; color: var(--ec-hover); margin-top: 4px;">イベント・セミナー向け</div>
             </div>
             <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 0px;">会場へ直送します。当日設置・撤収も別途お見積もりで対応できます。回線が不安な会場にはWi-Fiごと持ち込みます。</p>
             <div>
@@ -1459,19 +1475,19 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
               <div style="display: flex; flex-direction: column; gap: 5px;">
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>ノートPC・タブレット
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>ノートPC・タブレット
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>プロジェクター・スクリーン
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>プロジェクター・スクリーン
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>モニター
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>モニター
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>無線AP・回線手配
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>無線AP・回線手配
                   </div>
                 
               </div>
@@ -1495,7 +1511,7 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
             <div>
               <span class="ms" style="font-size: 26px; color: rgb(27, 29, 26);">local_shipping</span>
               <div class="num" style="font-size: 16px; font-weight: 900; letter-spacing: 0px; margin-top: 10px;">OFFICE MOVE PACK</div>
-              <div style="font-size: 13.5px; font-weight: 700; color: rgb(94, 116, 20); margin-top: 4px;">移転・増床向け</div>
+              <div style="font-size: 13.5px; font-weight: 700; color: var(--ec-hover); margin-top: 4px;">移転・増床向け</div>
             </div>
             <p style="font-size: 13px; line-height: 1.8; color: rgb(74, 76, 67); margin: 0px;">既存ネットワークの調査から新拠点の構築まで。移転当日に業務が止まらないよう段取りします。現地調査・移設・立会い・撤去といった現地作業を含むため、基本料金ではなく現地作業を含めた個別見積でご案内します。</p>
             <div>
@@ -1503,27 +1519,27 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
               <div style="display: flex; flex-direction: column; gap: 5px;">
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>既存ネットワーク調査
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>既存ネットワーク調査
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>新ネットワーク設計・構築
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>新ネットワーク設計・構築
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>PC・モニターの移設／追加
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>PC・モニターの移設／追加
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>回線切替の立会い
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>回線切替の立会い
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>旧拠点の撤去・回収
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>旧拠点の撤去・回収
                   </div>
                 
                   <div style="display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.6;">
-                    <span class="ms" style="font-size: 16px; color: rgb(94, 116, 20); flex: 0 0 auto;">check</span>データ消去証明
+                    <span class="ms" style="font-size: 16px; color: var(--ec-hover); flex: 0 0 auto;">check</span>データ消去証明
                   </div>
                 
               </div>
@@ -1547,43 +1563,43 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
     </div>
 
     <div style="max-width: 1240px; margin: 0px auto; padding: 60px 24px 0px;">
-      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: rgb(94, 116, 20); font-weight: 700; margin-bottom: 8px;">SCOPE</div>
+      <div style="font-size: 11.5px; letter-spacing: 0.14em; color: var(--ec-hover); font-weight: 700; margin-bottom: 8px;">SCOPE</div>
       <h2 style="font-size: 34px; letter-spacing: -0.035em;">社内ネットワーク・IT環境まで対応します。</h2>
       <p style="font-size: 14.5px; color: rgb(74, 76, 67); margin: 12px 0px 24px; max-width: 42em; text-wrap: pretty;">ECのように選べて、IT会社のように環境構築まで任せられる。企業が欲しいのは機器そのものではなく、社員がすぐ仕事を始められる状態です。</p>
       <div style="display: flex; flex-wrap: wrap; gap: 8px;">
         
-          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
-            <div class="num" style="font-size: 11px; font-weight: 800; color: rgb(94, 116, 20);">01</div>
+          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
+            <div class="num" style="font-size: 11px; font-weight: 800; color: var(--ec-hover);">01</div>
             <div style="font-size: 15px; font-weight: 700; margin-top: 6px; line-height: 1.35;">機器選定</div>
             <div style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.65; margin-top: 5px;">用途・人数・期間から構成を設計</div>
           </div>
         
-          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
-            <div class="num" style="font-size: 11px; font-weight: 800; color: rgb(94, 116, 20);">02</div>
+          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
+            <div class="num" style="font-size: 11px; font-weight: 800; color: var(--ec-hover);">02</div>
             <div style="font-size: 15px; font-weight: 700; margin-top: 6px; line-height: 1.35;">レンタル</div>
             <div style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.65; margin-top: 5px;">在庫を確認してご契約</div>
           </div>
         
-          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
-            <div class="num" style="font-size: 11px; font-weight: 800; color: rgb(94, 116, 20);">03</div>
+          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
+            <div class="num" style="font-size: 11px; font-weight: 800; color: var(--ec-hover);">03</div>
             <div style="font-size: 15px; font-weight: 700; margin-top: 6px; line-height: 1.35;">ネットワーク設計</div>
             <div style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.65; margin-top: 5px;">LAN・Wi-Fi・回線の構成</div>
           </div>
         
-          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
-            <div class="num" style="font-size: 11px; font-weight: 800; color: rgb(94, 116, 20);">04</div>
+          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
+            <div class="num" style="font-size: 11px; font-weight: 800; color: var(--ec-hover);">04</div>
             <div style="font-size: 15px; font-weight: 700; margin-top: 6px; line-height: 1.35;">キッティング</div>
             <div style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.65; margin-top: 5px;">Office・アカウント・セキュリティ</div>
           </div>
         
-          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
-            <div class="num" style="font-size: 11px; font-weight: 800; color: rgb(94, 116, 20);">05</div>
+          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
+            <div class="num" style="font-size: 11px; font-weight: 800; color: var(--ec-hover);">05</div>
             <div style="font-size: 15px; font-weight: 700; margin-top: 6px; line-height: 1.35;">現地設置（別途見積）</div>
             <div style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.65; margin-top: 5px;">搬入・配線・接続確認</div>
           </div>
         
-          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid rgb(199, 237, 62); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
-            <div class="num" style="font-size: 11px; font-weight: 800; color: rgb(94, 116, 20);">06</div>
+          <div style="flex: 1 1 168px; min-width: 150px; border-top: 3px solid var(--ec-light); border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-left-width: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-radius: 2px; padding: 16px 15px 15px;">
+            <div class="num" style="font-size: 11px; font-weight: 800; color: var(--ec-hover);">06</div>
             <div style="font-size: 15px; font-weight: 700; margin-top: 6px; line-height: 1.35;">運用</div>
             <div style="font-size: 11.5px; color: rgb(108, 110, 100); line-height: 1.65; margin-top: 5px;">故障対応・増減・返却まで</div>
           </div>
@@ -1603,9 +1619,9 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
         <a href="/quote">3分で無料診断</a>
       </div>
     </div>
-    <div id="contact" style="background: rgb(247, 247, 242); border-top: 1px solid var(--color-divider);">
+    <div id="contact" style="background: var(--ec-paper); border-top: 1px solid var(--color-divider);">
     <div style="max-width: 1240px; margin: 0px auto; padding: 64px 24px;">
-      <div style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; color: rgb(126, 155, 28); margin-bottom: 10px;">CONTACT</div>
+      <div style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--ec-hover); margin-bottom: 10px;">CONTACT</div>
       <h2 style="font-size: 34px; letter-spacing: -0.035em;">レンタル・お試し・導入のご相談は無料です。</h2>
       <p style="font-size: 14.5px; color: rgb(74, 76, 67); line-height: 1.85; margin: 12px 0px 28px; max-width: 42em;">機種が決まっていなくても大丈夫です。用途・台数・ご利用期間を伺い、お試しレンタル・通常レンタル・キッティング・ネットワークまでまとめてご提案します。1〜2営業日以内にご回答します。</p>
       <div style="display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start;">
@@ -1651,7 +1667,7 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
                 <textarea class="input" id="fBody" name="message" placeholder="用途・台数・ご希望の機種・ご利用期間など、わかる範囲でご記入ください。"></textarea></label>
               <div class="hp" aria-hidden="true"><label>Webサイト<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
               <div id="alertHost"></div>
-              <button class="btn btn-primary" type="submit" style="width: 100%; min-height: 54px; font-size: 15.5px; font-weight: 700; background: rgb(199, 237, 62); border-color: rgb(199, 237, 62); color: rgb(27, 29, 26); border-radius: 3px;">相談・見積もりを依頼する</button>
+              <button class="btn btn-primary" type="submit" style="width: 100%; min-height: 54px; font-size: 15.5px; font-weight: 700; background: var(--ec-light); border-color: var(--ec-light); color: rgb(27, 29, 26); border-radius: 3px;">相談・見積もりを依頼する</button>
               <p class="privacy">送信により<a href="/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したものとみなします。</p>
             </form>
           </div>
@@ -1663,12 +1679,12 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
         <h2 style="font-size: 34px; letter-spacing: -0.035em; color: rgb(255, 255, 255);">まず1台、お試しから。</h2>
         <p style="font-size: 14.5px; color: rgb(198, 199, 192); margin: 14px auto 28px; max-width: 34em; line-height: 1.85; text-wrap: pretty;">法人限定でノートPCを1台からお試しいただけます。台数が増えたときも、ネットワークまで同じ窓口で対応します。</p>
         <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
-          <a href="#contact" class="btn btn-primary" style="min-height: 58px; font-size: 17px; font-weight: 700; padding-inline: 30px; background: rgb(199, 237, 62); border-color: rgb(199, 237, 62); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">お試しレンタルを申し込む</a>
+          <a href="#contact" class="btn btn-primary" style="min-height: 58px; font-size: 17px; font-weight: 700; padding-inline: 30px; background: var(--ec-light); border-color: var(--ec-light); color: rgb(27, 29, 26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">お試しレンタルを申し込む</a>
           <a href="#catalog" class="btn btn-secondary" style="min-height: 58px; font-size: 15px; padding-inline: 24px; background: transparent; border-color: rgba(255, 255, 255, 0.5); color: rgb(255, 255, 255); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">通常のレンタルを見る</a>
         </div>
       </div>
     </div>
-  </div>
+  </main>
   
 
   
@@ -1702,49 +1718,23 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
           <span>在庫がなくても調達可能</span><span>購入・レンタルは後から決められる</span></div>
       </div>
     </section>
-    <!-- /SHELL:LEAD -->
+<!-- /SHELL:LEAD -->
   <!-- SHELL:FOOTER -->
-<footer class="c-foot">
-      <div class="in">
-        <div class="brand">
-          <img src="/assets/commerce-logo.png" alt="COMMERCE エイトコマース" width="260" height="56" decoding="async">
-          <p>法人向けに、IT機器の調達・レンタル・販売・設定をまとめて承ります。
-            PCからネットワーク、セキュリティ、会議室機器まで。1台からご相談いただけます。</p>
-        </div>
-        <div class="col">
-          <h3>サービス</h3>
-          <a href="/rent">レンタル（8RENT）</a>
-          <a href="/buy">購入（法人IT販売）</a>
-          <a href="/pc">法人PC</a>
-          <a href="/support">導入支援</a>
-          <a href="/care">8RENT Care</a>
-        </div>
-        <div class="col">
-          <h3>探す・知る</h3>
-          <a href="/quote">3分で無料診断</a>
-          <a href="/cases">活用例・導入イメージ</a>
-          <a href="/faq">よくある質問</a>
-          <a href="/column/">コラム</a>
-        </div>
-        <div class="col">
-          <h3>会社</h3>
-          <a href="/company.html">会社概要</a>
-          <a href="/cloud.html">クラウド情シス</a>
-          <a href="/ai-dev.html">AI・業務システム開発</a>
-          <a href="/#contact">お問い合わせ</a>
-        </div>
-      </div>
-      <div class="base">
-        <div class="in">
-          <span>運営会社：株式会社エイト（COMMERCE／8RENT）</span>
-          <a href="/privacy.html">プライバシーポリシー</a>
-          <a href="/terms.html">利用規約</a>
-          <a href="/tokushou.html">特定商取引法に基づく表記</a>
-          <span>© 8 Inc.</span>
-        </div>
-      </div>
-    </footer>
-    <!-- /SHELL:FOOTER -->
+<footer class="ec-footer"><div class="ec-inner">
+  <div class="ec-footer-grid">
+    <div><strong class="ec-wordmark">COMMERCE</strong><p>法人向けIT機器の調達・レンタル・販売・設定をまとめて。1台からご相談いただけます。</p></div>
+    <div><h2>サービス</h2><a href="/rent">レンタル（8RENT）</a><a href="/buy">購入（法人IT販売）</a><a href="/pc">法人PC</a><a href="/support">導入支援</a><a href="/care">8RENT Care</a></div>
+    <div><h2>探す・知る</h2><a href="/products">商品一覧</a><a href="/quote">3分で無料診断</a><a href="/shop/">オンラインショップ</a><a href="/cases">活用例・導入イメージ</a><a href="/faq">よくある質問</a><a href="/column/">コラム</a></div>
+    <div><h2>会社</h2><a href="/company.html">会社概要</a><a href="/cloud.html">クラウド情シス</a><a href="/ai-dev.html">AI・業務システム開発</a><a href="/#contact">お問い合わせ</a><a href="tel:0364335025">03-6433-5025（平日9:00〜18:00）</a></div>
+  </div>
+  <div class="ec-footer-base"><span>運営会社：株式会社エイト（COMMERCE／8RENT）</span><div><a href="/privacy.html">プライバシーポリシー</a><a href="/terms.html">利用規約</a><a href="/tokushou.html">特定商取引法に基づく表記</a><span>© 8 Inc.</span></div></div>
+</div></footer>
+<dialog class="ec-list" id="list-dialog" aria-labelledby="list-title">
+  <div class="ec-list-head"><h2 id="list-title">見積リスト</h2><form method="dialog"><button class="ec-close" aria-label="閉じる"><span class="ec-icon" aria-hidden="true">close</span></button></form></div>
+  <div id="saved-items"></div>
+  <div class="ec-list-foot"><form method="dialog"><button class="ec-button ec-outline">閉じる</button></form><a id="request-list" class="ec-button" href="/quote" data-lead="top-list">まとめて見積もりを依頼</a></div>
+</dialog>
+<!-- /SHELL:FOOTER -->
 
   
 
@@ -1752,7 +1742,7 @@ textarea.input { min-height: 96px; resize: vertical; font-family: inherit; }
   <div class="dlg">
     <div class="dlg-head">
       <div>
-        <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: rgb(126, 155, 28); margin-bottom: 4px;">PRODUCT</div>
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--ec-hover); margin-bottom: 4px;">PRODUCT</div>
         <h3 id="dlgTitle">機材名</h3>
       </div>
       <button class="x" type="button" onclick="closeDlg()" aria-label="閉じる">×</button>
@@ -2019,7 +2009,7 @@ function runFinder() {
   const head = (t) => `<div style="font-size: 12px; color: rgb(154, 155, 144); font-weight: 700; margin-bottom: 12px;">${t}</div>`;
   if (!pick.length) {
     host.innerHTML = head(`${esc(c.purpose)}／${c.qty}台／${c.months}ヶ月　→　この条件に合う機種がいまは見つかりません。` +
-      `<a href="#contact" style="color:#C7ED3E;text-decoration:underline">ご相談ください</a>（在庫にない機種もお探しします）`);
+      `<a href="#contact" style="color:var(--ec-light);text-decoration:underline">ご相談ください</a>（在庫にない機種もお探しします）`);
     return;
   }
   // 「◯台 即納可能」のような台数は出さない。台数はお客様から伺う
@@ -2035,9 +2025,9 @@ function runFinder() {
         <div style="font-size: 11.5px; color: rgb(198, 199, 192); margin-top: 4px;">${esc([m.maker, m.model].filter(Boolean).join(' '))}</div>
         <div style="display: flex; align-items: baseline; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
           ${isFinite(price)
-            ? `<span><span class="num" style="font-size: 45px; font-weight: 800; color: rgb(199, 237, 62);">${yen(price)}</span><span style="font-size: 11.5px; color: rgb(255, 255, 255); font-weight: 700;"> 円／月〜</span></span>`
+            ? `<span><span class="num" style="font-size: 45px; font-weight: 800; color: var(--ec-light);">${yen(price)}</span><span style="font-size: 11.5px; color: rgb(255, 255, 255); font-weight: 700;"> 円／月〜</span></span>`
             : `<span style="font-size: 13px; color: rgb(255,255,255); font-weight: 700;">料金はお問い合わせください</span>`}
-          <span style="font-size: 12px; font-weight: 700; color: rgb(199, 237, 62);">${esc(st)}</span>
+          <span style="font-size: 12px; font-weight: 700; color: var(--ec-light);">${esc(st)}</span>
         </div>
       </button>`;
     }).join('') + `</div>`;
@@ -2106,11 +2096,11 @@ function renderRecommend() {
 
 /* 機種カード（添付HTMLのカードと同じ構成。写真は代表1枚、同じ型番で2枚は出さない） */
 function cardHtml(m, c) {
-  const tag = (t, accent) => `<span class="tag" style="background: ${accent ? 'rgb(246, 252, 226)' : 'rgb(241, 241, 238)'}; color: ${accent ? 'rgb(67, 83, 14)' : 'rgb(74, 76, 67)'}; font-size: 10.5px; font-weight: 700;">${t}</span>`;
+  const tag = (t, accent) => `<span class="tag" style="background: ${accent ? 'var(--ec-tint)' : 'rgb(241, 241, 238)'}; color: ${accent ? '#842907' : 'rgb(74, 76, 67)'}; font-size: 10.5px; font-weight: 700;">${t}</span>`;
   const spec = C.specLine(m.rep);
   const kinds = m.variants.length > 1 ? `${m.variants.length}種類の仕様から選べます` : '';
   return `<div style="border: 1px solid var(--color-divider); border-radius: 3px; overflow: hidden; display: flex; flex-direction: column; background: rgb(255, 255, 255);">
-    <div class="pbox" style="cursor: pointer;${m.image ? '' : 'background: rgb(247, 247, 242); padding: 0;'}" onclick="openDlg('${esc(m.key)}')">
+    <div class="pbox" style="cursor: pointer;${m.image ? '' : 'background: var(--ec-paper); padding: 0;'}" onclick="openDlg('${esc(m.key)}')">
       ${m.image
         ? `<img class="pimg" src="${esc(m.image)}" alt="${esc(m.title)}" loading="lazy" decoding="async" onerror="EightCatalog.imgError(this)" data-alt="${esc(C.images(m.imageOf, 'rental').slice(1).join('|'))}">`
         : `<div class="ph-none"><span class="ms">devices</span><span>画像準備中</span></div>`}
@@ -2124,7 +2114,7 @@ function cardHtml(m, c) {
       <div style="font-size: 11px; color: rgb(108, 110, 100);">${esc([m.maker, m.model].filter(Boolean).join('　'))}</div>
       <div style="font-size: 16px; font-weight: 700; line-height: 1.35;">${esc(m.title)}</div>
       ${spec ? `<div style="font-size: 12px; color: rgb(74, 76, 67); line-height: 1.7;">${esc(spec)}</div>` : ''}
-      ${kinds ? `<div style="font-size: 11.5px; color: rgb(126, 155, 28); font-weight: 700;">${kinds}</div>` : ''}
+      ${kinds ? `<div style="font-size: 11.5px; color: var(--ec-hover); font-weight: 700;">${kinds}</div>` : ''}
       <div style="margin-top: auto; padding-top: 8px;">
         ${m.price
           ? `<div style="display: flex; align-items: baseline; gap: 4px;">
@@ -2133,14 +2123,14 @@ function cardHtml(m, c) {
           : `<div style="font-size: 14px; font-weight: 700;">料金はお問い合わせください</div>`}
         <div style="font-size: 11px; color: rgb(108, 110, 100); margin-top: 3px;">最低利用期間 ${m.minMonths}ヶ月／ご希望台数をお知らせください</div>
         ${m.sale ? `<div style="margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--color-divider);">
-          <span style="font-size: 10.5px; font-weight: 700; background: rgb(199, 237, 62); color: rgb(27, 29, 26); padding: 2px 7px; border-radius: 2px;">購入</span>
+          <span style="font-size: 10.5px; font-weight: 700; background: var(--ec-light); color: rgb(27, 29, 26); padding: 2px 7px; border-radius: 2px;">購入</span>
           <span style="font-size: 13px; font-weight: 700; margin-left: 7px;">${m.salePrice ? yen(m.salePrice) + ' 円（税抜）' : '販売価格はお見積り'}</span>
-          <a href="/quote?mode=buy&amp;code=${encodeURIComponent(m.code)}" style="font-size: 11.5px; font-weight: 700; color: rgb(94, 116, 20); margin-left: 7px;">購入を相談する</a>
+          <a href="/quote?mode=buy&amp;code=${encodeURIComponent(m.code)}" style="font-size: 11.5px; font-weight: 700; color: var(--ec-hover); margin-left: 7px;">購入を相談する</a>
         </div>` : ''}
       </div>
       <div style="display: flex; gap: 7px; margin-top: 10px;">
         <a href="${esc(C.productUrl(m))}" class="btn btn-secondary" style="flex: 1 1 auto; font-size: 12.5px; min-height: 42px; border-color: rgb(27,29,26); border-radius: 3px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">詳細を見る</a>
-        <button type="button" class="btn btn-primary" onclick="openDlg('${esc(m.key)}')" style="flex: 1 1 auto; font-size: 12.5px; min-height: 42px; background: rgb(199, 237, 62); border-color: rgb(199, 237, 62); color: rgb(27, 29, 26); font-weight: 700; border-radius: 3px;">希望を送る</button>
+        <button type="button" class="btn btn-primary" onclick="openDlg('${esc(m.key)}')" style="flex: 1 1 auto; font-size: 12.5px; min-height: 42px; background: var(--ec-light); border-color: var(--ec-light); color: rgb(27, 29, 26); font-weight: 700; border-radius: 3px;">希望を送る</button>
       </div>
     </div>
   </div>`;
@@ -2271,7 +2261,7 @@ function renderApply(m, c) {
         <label class="f-row"><span>メール</span><input class="input" id="a-email" type="email" autocomplete="email"></label>
         <label class="f-row"><span>電話番号</span><input class="input" id="a-phone" type="tel" autocomplete="tel"></label>
       </div>
-      <button class="btn btn-primary" type="submit" id="applyBtn" style="width:100%;min-height:52px;font-size:15px;font-weight:700;background:rgb(199,237,62);border-color:rgb(199,237,62);color:rgb(27,29,26);border-radius:3px">この内容で希望を送る</button>
+      <button class="btn btn-primary" type="submit" id="applyBtn" style="width:100%;min-height:52px;font-size:15px;font-weight:700;background:var(--ec-orange);border-color:var(--ec-orange);color:#fff;border-radius:99px">この内容で希望を送る</button>
       <div id="applyMsg" style="margin-top:10px;font-size:13px;font-weight:700;text-align:center"></div>
       <p class="privacy">送信により<a href="/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したものとみなします。
         この時点でご契約は発生しません。担当より1〜2営業日以内にご連絡します。</p>

@@ -24,6 +24,8 @@
     ups: { label: 'UPS（無停電電源装置）', ids: ['ups'], aliases: 'バックアップ電源', words: /無停電電源|^ups|smartups|backups(?:pro|\d)|uninterruptiblepower/ }
   };
   const category = Object.hasOwn(groups, params.get('category')) ? params.get('category') : '';
+  const activeNav = all('.ec-nav a').find(link => new URL(link.href).searchParams.get('category') === category);
+  if (category && activeNav) activeNav.setAttribute('aria-current', 'page');
   const tokens = query.split(/[\s　]+/).map(normalize).filter(Boolean);
   const guides = all('#browse-use a, #browse-pack a');
   const relevantGuides = tokens.length ? guides.filter(link => tokens.every(t => normalize(link.textContent).includes(t))) : [];
@@ -95,12 +97,13 @@
   });
   function followFragment() {
     if (location.hash === '#packs') showTab(el('tab-pack'));
-    if (location.hash === '#usecase') showTab(el('tab-use'));
+    if (location.hash === '#usecase' || location.hash === '#scenes') showTab(el('tab-use'));
+    if (location.hash === '#search' || location.hash === '#catalog' || location.hash === '#svc-ai') showTab(el('tab-category'));
+    if (location.hash === '#svc-mcp') location.replace('/ai-dev.html#mcp');
     if (location.hash === '#contact') el('direct-contact').open = true;
   }
   window.addEventListener('hashchange', followFragment);
-  document.querySelector('a[href="#packs"]').addEventListener('click', () => showTab(el('tab-pack')));
-  all('a[href="#contact"]').forEach(a => a.addEventListener('click', () => { el('direct-contact').open = true; }));
+  all('a[href="#contact"], a[href="/#contact"]').forEach(a => a.addEventListener('click', () => { el('direct-contact').open = true; }));
   followFragment();
   initCarousel();
 
@@ -249,24 +252,12 @@
   }
 
   function updateList() {
-    const saved = basket.read();
-    const ids = new Set(saved.map(basket.id));
-    el('cart-count').textContent = String(saved.length);
-    el('open-list').setAttribute('aria-label', '見積リスト（' + saved.length + '件）');
+    const ids = new Set(basket.read().map(basket.id));
     all('[data-add]').forEach(b => {
       const added = ids.has(basket.id({mode,code:b.dataset.add}));
       b.setAttribute('aria-pressed',String(added));
       b.innerHTML = toggleText(added);
     });
-    const heldFocus = el('list-dialog').open && el('saved-items').contains(document.activeElement);
-    el('saved-items').innerHTML = saved.length ? '<ul class="saved-rows">' + saved.map(item =>
-      `<li><span>${esc(item.name)}<small>${basket.label(item.mode)} ／ ${esc(item.code)}</small></span>
-        <button type="button" data-remove="${esc(basket.id(item))}" aria-label="${esc(item.name)}（${basket.label(item.mode)}）を外す">外す</button></li>`).join('') + '</ul>'
-      : '<p class="empty-list">見積リストは空です。商品カードの「見積リストに追加」からお選びください。</p>';
-    const request = el('request-list');
-    request.hidden = !saved.length;
-    request.href = saved.length ? basket.url(saved) : '/quote';
-    if (heldFocus) (el('saved-items').querySelector('button') || el('list-dialog').querySelector('.close')).focus();
   }
   el('catalog-query').value = query;
   el('more-products').addEventListener('click', () => {
@@ -274,9 +265,8 @@
     pageSize += 8; renderProducts();
     el('product-grid').children[visible]?.querySelector('a')?.focus();
   });
-  el('open-list').addEventListener('click', () => { updateList(); el('list-dialog').showModal(); });
   all('[data-dialog]').forEach(b => b.addEventListener('click', () => el(b.dataset.dialog).showModal()));
-  all('dialog').forEach(dialog => dialog.addEventListener('click', event => {
+  all('#compare-dialog').forEach(dialog => dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const r = dialog.getBoundingClientRect();
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
@@ -291,15 +281,9 @@
     const button = e.target.closest('[data-add]');
     if (!button) return;
     basket.toggle({ mode, code: button.dataset.add, name: button.dataset.name });
-    updateList();
     el('announce').textContent = button.dataset.name + (button.getAttribute('aria-pressed') === 'true' ? 'を見積リストに追加しました。' : 'を見積リストから外しました。');
   });
-  el('saved-items').addEventListener('click', e => {
-    const button = e.target.closest('[data-remove]');
-    if (!button) return;
-    basket.remove(basket.read().filter(item => basket.id(item) === button.dataset.remove));
-    updateList();
-  });
+  window.addEventListener('eight-quote-list-change', updateList);
   window.addEventListener('storage', e => { if (!e.key || e.key === basket.storageKey) updateList(); });
   window.addEventListener('pageshow', updateList);
   updateList();

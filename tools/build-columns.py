@@ -19,40 +19,15 @@
 import html
 import json
 import re
-from datetime import date
 from pathlib import Path
+from urllib.parse import urlencode
+from storefront import ASSETS, FOOTER, header, marked
 
 ROOT = Path(__file__).resolve().parent.parent
 COLUMNS = ROOT / "assets" / "columns.json"
 OUT = ROOT / "column"
 CONTENT = OUT / "_content"
-SITE = "https://8ec.jp"
-
-NAV = """    <nav aria-label="メインナビゲーション">
-      <a href="/#search">商品を探す</a>
-      <a href="/#setup">設定・構築</a>
-      <a href="/column/">IT調達コラム</a>
-      <a href="/#flow">導入の流れ</a>
-      <a href="/cloud.html">クラウド情シス</a>
-      <a href="/shop/">ショップ</a>
-      <a class="nav-cta" href="/#contact">無料見積もり →</a>
-    </nav>"""
-
-FOOTER = """<footer>
-  <div class="wrap ft">
-    <div class="brand">
-      <span class="brand-mark" style="width:26px;height:26px;font-size:13px">8</span>
-      <span style="font-size:12px;color:var(--muted)">EIGHT COMMERCE ／ 株式会社エイトが運営</span>
-    </div>
-    <div class="ft-links">
-      <a href="/company.html">会社概要</a><a href="/pc.html">レンタルPC</a>
-      <a href="/cloud.html">クラウド情シス</a><a href="/ai-dev.html">AI・開発支援</a>
-      <a href="/shop/">ショップ</a><a href="/privacy.html">プライバシーポリシー</a>
-      <a href="/terms.html">利用規約</a><a href="/tokushou.html">特定商取引法に基づく表記</a>
-    </div>
-    <small>© EIGHT COMMERCE. All Rights Reserved.</small>
-  </div>
-</footer>"""
+SITE = "https://www.8ec.jp"
 
 
 def head(title, description, canonical, extra=""):
@@ -65,9 +40,8 @@ def head(title, description, canonical, extra=""):
   <title>{html.escape(title)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/column/column.css">
-  <meta name="theme-color" content="#16305c">
+  <meta name="theme-color" content="#1b1d1a">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="{canonical}">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
@@ -79,18 +53,12 @@ def head(title, description, canonical, extra=""):
   <meta property="og:locale" content="ja_JP">
   <meta property="og:image" content="{SITE}/assets/eight-commerce-hero-v2.png">
   <meta name="twitter:card" content="summary_large_image">
-{extra}</head>
-<body>
+{extra}
+{marked("ASSETS", ASSETS)}
+</head>
+<body class="ec-public">
 
-<header>
-  <div class="wrap hd">
-    <a class="brand" href="/" aria-label="エイトコマース トップ">
-      <span class="brand-mark">8</span>
-      <span><b>EIGHT COMMERCE</b><small>法人IT調達・導入・情シス支援</small></span>
-    </a>
-{NAV}
-  </div>
-</header>
+{marked("HEADER", header())}
 """
 
 
@@ -130,7 +98,7 @@ def article_ld(a, canonical):
 def cta(a):
     """記事の内容から、そのまま見積もり・相談に進める導線を出す。"""
     query = a.get("relatedQuery", "")
-    search = f'/?q={html.escape(query, quote=True)}' if query else "/#search"
+    search = "/?" + urlencode({"q": query}) + "#recommend" if query else "/#catalog"
     label = f"「{html.escape(query)}」の在庫と価格を見る →" if query else "商品を型番から探す →"
     return f"""<section class="cta">
   <h2>この記事の内容、自社ならどうなるか見積もれます</h2>
@@ -174,7 +142,7 @@ def build_article(a, others):
     page = (
         head(title, a["description"], canonical, article_ld(a, canonical))
         + f"""
-<main>
+<main id="main">
   <div class="wrap crumb"><a href="/">ホーム</a> ＞ <a href="/column/">IT調達コラム</a> ＞ {html.escape(a['title'])}</div>
 
   <article class="article">
@@ -194,7 +162,7 @@ def build_article(a, others):
 {more}
 </main>
 
-{FOOTER}
+{marked("FOOTER", FOOTER)}
 </body>
 </html>
 """
@@ -210,7 +178,7 @@ def build_index(articles):
     page = (
         head("法人IT調達コラム｜中小企業のAI・IT機器の悩みを解決｜エイトコマース", desc, canonical)
         + f"""
-<main>
+<main id="main">
   <div class="wrap crumb"><a href="/">ホーム</a> ＞ IT調達コラム</div>
 
   <div class="wrap list-head">
@@ -231,7 +199,7 @@ def build_index(articles):
   </div>
 </main>
 
-{FOOTER}
+{marked("FOOTER", FOOTER)}
 </body>
 </html>
 """
@@ -246,9 +214,10 @@ def update_sitemap(articles):
     xml = path.read_text(encoding="utf-8")
     xml = re.sub(r"\n\s*<!-- column:start -->.*?<!-- column:end -->", "", xml, flags=re.S)
     entries = [f"{SITE}/column/"] + [f"{SITE}/column/{a['slug']}.html" for a in articles]
-    today = date.today().isoformat()
+    # 以前にマーカーなしで作られたコラムのURLも一度だけ置き換える。
+    xml = re.sub(r"\s*<url>\s*<loc>https://(?:www\.)?8ec\.jp/column/[^<]*</loc>.*?</url>", "", xml, flags=re.S)
     block = "\n  <!-- column:start -->" + "".join(
-        f"\n  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq></url>"
+        f"\n  <url><loc>{u}</loc><changefreq>weekly</changefreq></url>"
         for u in entries
     ) + "\n  <!-- column:end -->"
     xml = xml.replace("</urlset>", block + "\n</urlset>")

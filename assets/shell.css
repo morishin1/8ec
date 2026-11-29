@@ -2,7 +2,7 @@
    COMMERCE（エイトコマース）公開サイトの共通部分。
 
    ここに入れるもの
-     ・共通ヘッダー（全ページ同じ）と共通フッター
+     ・公開ページのサービス説明と診断への導線（ヘッダー・フッターは storefront.css）
      ・いちばん大事なCTA「3分で無料診断」の見た目
      ・商品カード・セクションの共通部品
 
@@ -18,31 +18,6 @@
   --c-plum:#6E3AA7;                      /* ロゴのむらさき。差し色だけに使う */
   --c-ink:#1B1D1A; --c-body:#4A4C43; --c-meta:#6C6E64;
   --c-line:#DEDED7; --c-bg:#F7F7F2; --c-white:#fff;
-}
-
-/* ---- ヘッダー ---- */
-.c-head{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.97);
-  backdrop-filter:blur(8px);border-bottom:1px solid var(--c-line)}
-.c-head .in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;
-  gap:14px;min-height:68px;flex-wrap:wrap}
-.c-head .logo{display:flex;align-items:center;margin-right:auto;text-decoration:none;flex:none}
-.c-head .logo img{height:34px;width:auto;display:block}
-.c-nav{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
-.c-nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:3px;
-  font-size:14px;font-weight:700;color:var(--c-ink);text-decoration:none}
-.c-nav a:hover{background:var(--c-bg)}
-.c-nav a[aria-current="page"]{color:var(--c-lime-d);box-shadow:inset 0 -3px 0 var(--c-lime)}
-.c-head .cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
-  padding:0 18px;border-radius:3px;background:var(--c-lime);color:var(--c-ink);border:1px solid var(--c-lime);
-  font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
-.c-head .cta:hover{background:#BCE22E}
-.c-head .cta:focus-visible,.c-nav a:focus-visible,.c-head .logo:focus-visible{outline:2px solid var(--c-lime-d);outline-offset:2px}
-@media (max-width:820px){
-  .c-head .in{padding:8px 16px;gap:8px;min-height:0}
-  .c-head .logo img{height:28px}
-  .c-nav{order:3;width:100%;gap:0;overflow-x:auto;padding-bottom:2px}
-  .c-nav a{padding:0 10px;font-size:13px}
-  .c-head .cta{font-size:13px;padding:0 14px;min-height:40px}
 }
 
 /* ---- 3分で無料診断（主CTA） ---- */
@@ -68,22 +43,6 @@
 .c-lead .marks{display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:center;margin-top:22px;
   font-size:12.5px;color:#C6C7C0}
 .c-lead .marks span::before{content:"✓";color:var(--c-lime);font-weight:700;margin-right:6px}
-
-/* ---- フッター ---- */
-.c-foot{border-top:1px solid var(--c-line);background:var(--c-bg)}
-.c-foot .in{max-width:1240px;margin:0 auto;padding:42px 24px 34px;display:flex;gap:40px;flex-wrap:wrap}
-.c-foot .brand{flex:1 1 260px}
-.c-foot .brand img{height:36px;width:auto;display:block}
-.c-foot .brand p{margin:12px 0 0;font-size:12.5px;line-height:1.85;color:var(--c-meta);max-width:26em}
-.c-foot .col{flex:0 1 180px}
-.c-foot .col h3{margin:0 0 12px;font-size:11px;letter-spacing:.1em;color:var(--c-meta);font-weight:700}
-.c-foot .col a{display:block;margin-bottom:9px;font-size:13px;color:var(--c-ink);text-decoration:none}
-.c-foot .col a:hover{text-decoration:underline}
-.c-foot .base{border-top:1px solid var(--c-line)}
-.c-foot .base .in{padding:16px 24px 22px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;
-  font-size:12px;color:var(--c-meta)}
-.c-foot .base a{color:var(--c-meta);text-decoration:none}
-.c-foot .base a:hover{text-decoration:underline}
 
 /* ---- 共通のセクション部品 ---- */
 .c-wrap{max-width:1240px;margin:0 auto;padding:0 24px}
@@ -122,8 +81,6 @@
 @media (max-width:560px){
   .c-sec{padding:44px 16px 0}
   .c-wrap{padding:0 16px}
-  .c-head .in{padding:8px 16px}
-  .c-foot .in{padding:34px 16px 28px;gap:28px}
   .c-lead .in{padding:44px 16px 40px}
   .c-camp{padding:22px 18px}
 }
