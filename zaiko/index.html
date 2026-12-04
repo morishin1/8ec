@@ -1033,6 +1033,53 @@ table.t.buy td.pick .why.ng{border-color:#B3261E;color:#B3261E;background:#FDECE
 .qrsum > span:first-child{padding:1px 2px}
 .qrsum .qrst{margin-top:0;font-size:12px;padding:3px 9px 3px 7px}
 
+/* 在庫一覧と取込明細 */
+.inventory-head,.inventory-actions,.inventory-latest,.inventory-latest>div,.inventory-receipt-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.inventory-head,.inventory-latest{justify-content:space-between}
+.inventory-head{margin-bottom:16px}
+.inventory-head h1{margin:0}
+.inventory-actions{gap:8px}
+.inventory-actions a.btn{text-decoration:none}
+.inventory-more{position:relative}
+.inventory-more summary{cursor:pointer;list-style:none}
+.inventory-more summary::-webkit-details-marker{display:none}
+.inventory-more[open]>div{position:absolute;right:0;z-index:4;min-width:190px;background:white;border:1px solid #d8d9d5;padding:4px;box-shadow:0 4px 14px #18243e14}
+.inventory-more button{display:block;width:100%;text-align:left;background:white;border:0;padding:10px;color:inherit;cursor:pointer;font:inherit}
+.inventory-more button:hover,.inventory-more button:focus-visible{background:#f4f5ef}
+.inventory-more button.inventory-danger{color:#933627;border-top:1px solid #ddd}
+.inventory-latest{padding:14px 16px;margin:0 0 16px;border:1px solid #d6d8c7;border-left:4px solid #bdc738;background:#fafbf0}
+.inventory-latest h2,.receipt-subhead{font-size:16px;font-weight:700;margin:0}
+.inventory-latest span,.inventory-receipt-meta span{font-size:13px}
+.inventory-search{position:relative;margin:0 0 8px}
+.inventory-search .ms{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#64695f;pointer-events:none}
+.inventory-search input{width:100%;padding-left:40px}
+.inventory-fold{border-bottom:1px solid #dedfd9}
+.inventory-fold>summary{padding:10px 4px;cursor:pointer;font-weight:600}
+.inventory-fold>summary .meta{font-weight:400;margin-left:12px;overflow-wrap:anywhere}
+.inventory-options{padding:0 4px 12px}
+.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.inventory-stats-body:empty{display:none}
+.inventory-back{display:inline-block;margin-bottom:12px;color:inherit}
+.inventory-receipt-meta{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #d8d9d5;overflow-wrap:anywhere}
+.receipt-table .idlink,.receipt-models a{color:#233e77;text-decoration:underline;text-underline-offset:.15em}
+.receipt-table .ck{width:36px}
+.receipt-subhead{margin:16px 0 6px}
+.receipt-models{margin:0;padding-left:20px}
+.receipt-models li{padding:4px}
+#listBody .empty .btn{margin-top:8px}
+@media(max-width:640px){
+  .inventory-latest>div:first-child{gap:4px 10px}
+  .inventory-latest h2{width:100%}
+  .inventory-receipt-meta span:last-child{width:100%}
+  table.t.receipt-table{min-width:0;width:100%;table-layout:fixed}
+  table.t.receipt-table th,table.t.receipt-table td{padding:6px 3px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+  table.t.receipt-table .ck{width:23px}
+  .receipt-table th:nth-child(2){width:22%}
+  .receipt-table th:nth-child(4){width:16%}
+  .receipt-table th:nth-child(5){width:18%}
+  .receipt-table .tag{white-space:normal}
+}
+
 @media print{
   [data-noprint]{display:none !important}
   body{background:#fff}
@@ -1153,6 +1200,6 @@ table.t.buy td.pick .why.ng{border-color:#B3261E;color:#B3261E;background:#FDECE
 <script src="/assets/csv.js"></script>
 <script src="/assets/sns-master.js"></script>
 <script src="/zaiko/sns.js"></script>
-<script src="/zaiko/app.js?v=20261109-item-notes"></script>
+<script src="/zaiko/app.js?v=20261204-inventory-list"></script>
 </body>
 </html>
