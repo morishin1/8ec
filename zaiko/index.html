@@ -1033,6 +1033,33 @@ table.t.buy td.pick .why.ng{border-color:#B3261E;color:#B3261E;background:#FDECE
 .qrsum > span:first-child{padding:1px 2px}
 .qrsum .qrst{margin-top:0;font-size:12px;padding:3px 9px 3px 7px}
 
+/* 同商品の販売数と個体ごとの発送 */
+table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border-top:1px solid var(--line)}
+.sale-group td>div,.sale-qty-step,.sale-qty-stock,.sale-qty-terms{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.sale-group strong{overflow-wrap:anywhere}
+.sale-group td span,.sale-qty-terms{font-size:13px;color:var(--n700)}
+.sale-group .btn{margin-left:auto}
+.sale-other summary,#sale-qty-picks summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.sale-other{width:100%;font-size:12px}
+.sale-other button{display:block;margin:5px 0}
+.sale-qty-name{margin:0 0 4px;overflow-wrap:anywhere}
+.sale-qty-step,.sale-qty-stock{margin:12px 0;padding:10px 0;border-bottom:1px solid var(--line)}
+.sale-qty-step>span,.sale-qty-stock>b{margin-right:auto}
+.sale-qty-step .btn{height:40px;min-width:40px;font-size:20px;justify-content:center}
+.sale-qty-step strong{min-width:3.5em;text-align:center;font-size:19px}
+.sale-qty-terms label{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sale-qty-terms select{max-width:100%;font:inherit;padding:5px}
+.sale-qty-preview{overflow-wrap:anywhere;padding:10px;background:var(--n100);margin:12px 0 8px}
+.sale-qty-preview b{margin-right:8px}
+.sale-qty-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));max-height:170px;overflow:auto;margin-top:8px}
+.sale-qty-picks label{display:flex;align-items:center;gap:7px;padding:7px;overflow-wrap:anywhere;cursor:pointer}
+.sale-qty-picks small{display:block;color:var(--n600)}
+@media(max-width:700px){
+  table.t.salestbl tr.sale-group{margin:10px 0 4px;padding:0}
+  table.t.salestbl tr.sale-group td{display:block;width:auto}
+  table.t.salestbl tr.sale-group td::before{display:none}
+}
+
 /* 在庫一覧と取込明細 */
 .inventory-head,.inventory-actions,.inventory-latest,.inventory-latest>div,.inventory-receipt-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
 .inventory-head,.inventory-latest{justify-content:space-between}
@@ -1200,6 +1227,7 @@ table.t.buy td.pick .why.ng{border-color:#B3261E;color:#B3261E;background:#FDECE
 <script src="/assets/csv.js"></script>
 <script src="/assets/sns-master.js"></script>
 <script src="/zaiko/sns.js"></script>
-<script src="/zaiko/app.js?v=20261204-inventory-list"></script>
+<script src="/zaiko/sales-quantity.js?v=20261206-sales"></script>
+<script src="/zaiko/app.js?v=20261206-sales"></script>
 </body>
 </html>

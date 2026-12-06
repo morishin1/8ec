@@ -1620,40 +1620,36 @@ function viewList() {
      発送を取り消す … admin だけ（出荷の記録を戻すのは訂正なので）
 
    二重に押しても壊れない（サーバー側が、すでにその状態なら何もしない）。 */
-async function sheetShip(id) {
-  const it = item(id); if (!it) return;
-  if (!canEdit()) { toast('操作する権限がありません（閲覧のみ）'); return; }
-  if (it.status !== '売却済') { toast(`発送を記録できるのは「売却済」のものだけです（いまは ${it.status}）`); return; }
-  if (shippedOk(it)) { toast('すでに発送済みです'); return; }
-  const m = prod(it.product_code);
-  const row = (k, v) => `<div class="wrow"><span class="k">${esc(k)}</span><b>${v}</b></div>`;
-  openModal('この商品を発送済みにしますか？', `
-    <p style="font-size:17px;font-weight:700;margin:0 0 10px">${esc(m ? titleOf(m) : it.name)}</p>
-    <div class="winfo">
-      ${row('管理番号', `<span class="num">${esc(it.id)}</span>`)}
-      ${row('販売先', esc(chanLabel(it.sold_channel) || it.sold_channel || '—'))}
-      ${canAdmin() ? row('実売価格', `<span class="num">${yen(it.sold_price)}</span>`) : ''}
-      ${row('販売日時', esc(fmtDT((db.soldAt || {})[it.id] || '')))}
-    </div>
-    <p class="meta" style="margin-top:12px">発送済みにすると、<strong>「販売・発送」の未発送から外れて
-      ［発送済み］のタブへ移ります。</strong>販売の記録は消えません。
-      <strong>楽天・Amazonなどの出品は止まりません</strong>（出品の停止は別の作業です）。</p>
-  `, [['キャンセル', 'closeModal()', 'btn ghost'],
-      ['発送済みにする', `doShip('${esc(id)}')`, 'btn pri', 'shipGo']]);
-}
-
-async function doShip(id) {
-  const it = item(id); if (!it) return;
-  if (!canEdit()) { toast('操作する権限がありません（閲覧のみ）'); return; }
-  if (it.status !== '売却済') { toast('発送を記録できるのは「売却済」のものだけです'); return; }
-  const go = $('shipGo'); if (go) go.disabled = true;     // 連打で二重に送らない
-  const { data, error } = await sb.rpc('inv_item_ship', { p_item_id: id, p_on: true, p_note: null });
-  if (error) { if (go) go.disabled = false; toast(error.message || '記録できませんでした'); return; }
-  shipApply(id, data);
-  closeModal();
-  await refreshTx();          // 履歴（発送完了）を取り直す
-  render();                   // 一覧から外れ、メニューのバッジも減る
-  toast(`発送済みにしました（残り ${unshippedCount()}件）`);
+const shippingIds = new Set();
+async function doShip(id, button) {
+  const it = item(id);
+  if (!canEdit() || shippingIds.has(id)) return;
+  if (!it || it.status !== '売却済' || shippedOk(it)) {
+    toast('この個体は未発送の販売に含まれていません'); return;
+  }
+  shippingIds.add(id);
+  const label = button?.innerHTML;
+  if (button) { button.disabled = true; button.textContent = '記録中…'; }
+  try {
+    const { data, error } = await sb.rpc('inv_item_ship', { p_item_id: id, p_on: true, p_note: null });
+    if (error) throw error;
+    if (!data?.shipped_at) throw new Error('発送の記録を確認できません。もう一度お試しください。');
+    shipApply(id, data);
+    render();
+    toast(`${id} を発送済みにしました（残り ${unshippedCount()}台）`);
+    await refreshTx();
+    if (ui.screen === 'item' && ui.itemId === id) render();
+  } catch (e) {
+    if (shippedOk(item(id))) return;
+    toast(e.message || '発送結果を確認できません。もう一度お試しください。');
+  } finally {
+    shippingIds.delete(id);
+    if (button?.isConnected && !shippedOk(item(id))) { button.disabled = false; button.innerHTML = label; }
+    if (ui.screen === 'sales' && !shippedOk(item(id))) {
+      const body = $('salesBody');
+      if (body) body.innerHTML = salesBodyHtml();
+    }
+  }
 }
 
 /* 記録し間違えたときだけ。**管理者だけ**（サーバー側でも同じ判定） */
@@ -1790,6 +1786,8 @@ function salesBodyHtml() {
   if (db.soldErr)
     return `<div class="empty" style="margin-top:15px">売れた日時（履歴）が読めませんでした。
       通信状況を確かめて、再読み込みしてください。</div>`;
+  if (!rows.length && (ui.sq.trim() || ui.fSold || ui.fSoldCh))
+    return '<div class="empty">この条件に該当する販売はありません。</div>';
   if (!rows.length)
     return `<div class="empty" style="margin-top:15px">${ui.saleTab === 'done'
       ? '発送済みの販売はまだありません。'
@@ -1814,7 +1812,7 @@ function salesBodyHtml() {
       ${full ? '<th class="col-price">金額</th>' : ''}
       <th class="col-ship">発送</th><th class="col-ops">操作</th>
     </tr></thead>
-    <tbody>${rows.slice(0, 600).map(r => {
+    <tbody>${salesTableRows(rows, full, r => {
       const i = r.i;
       return `<tr class="clk" data-item="${esc(i.id)}" onclick="go('item','${esc(i.id)}')">
         <td class="col-id num" data-label="管理番号">
@@ -1845,21 +1843,20 @@ function salesBodyHtml() {
           : '<span class="tag ship" title="まだ発送していません">未発送</span>'}</td>
         <td class="col-ops" data-label="操作" onclick="event.stopPropagation()">
           <div class="opsw">
-            ${r.shippedAt
-              ? (canAdmin() ? `<button class="btn sm ghost" onclick="sheetShipUndo('${esc(i.id)}')"
-                    title="発送を記録し間違えたときに、未発送へ戻します（管理者だけ）">発送を取消</button>` : '')
-              : `<button class="btn sm lime shipgo" onclick="sheetShip('${esc(i.id)}')" ${dis()}
-                  title="${canEdit() ? 'この商品を発送済みにします。「販売・発送」の未発送から外れます'
-                                     : '閲覧権限では操作できません'}">発送する</button>`}
-            <button class="btn sm saleedit" onclick="sheetSaleEdit('${esc(i.id)}')" ${dis()}
-              title="${canEdit() ? '実売価格と販売先だけを直します。在庫の状態や出品価格は変わりません'
-                                 : '閲覧権限では操作できません'}">販売情報を修正</button>
-            <button class="btn sm" onclick="sheetSellUndo('${esc(i.id)}')" ${dis()}
-              title="${canEdit() ? '違う個体を売却済にしてしまったときに、売却前の状態へ戻します'
-                                 : '閲覧権限では操作できません'}">販売済みを取消</button>
+            ${!r.shippedAt && canEdit() ? `<button class="btn sm lime shipgo" data-id="${esc(i.id)}"
+              onclick="doShip(this.dataset.id,this)" ${shippingIds.has(i.id) ? 'disabled' : ''}>
+              ${shippingIds.has(i.id) ? '記録中…' : '発送済みにする'}</button>` : ''}
+            ${canEdit() ? `<details class="sale-other"><summary>その他の操作</summary>
+              ${r.shippedAt && i.product_code ? `<button class="btn sm" data-id="${esc(i.id)}"
+                onclick="openSaleQuantity(this.dataset.id)">同じ商品の販売数を変更</button>` : ''}
+              ${r.shippedAt && canAdmin() ? `<button class="btn sm" data-id="${esc(i.id)}"
+                onclick="sheetShipUndo(this.dataset.id)">未発送に戻す</button>` : ''}
+              <button class="btn sm" data-id="${esc(i.id)}" onclick="sheetSaleEdit(this.dataset.id)">販売情報を修正</button>
+              <button class="btn sm" data-id="${esc(i.id)}" onclick="sheetSellUndo(this.dataset.id)">販売済みを取消</button>
+            </details>` : '—'}
           </div></td>
       </tr>`;
-    }).join('')}</tbody></table></div>
+    })}</tbody></table></div>
     ${rows.length > 600 ? '<div class="meta" style="margin-top:8px">先頭600件だけ表示しています。絞り込んでください。</div>' : ''}`;
 }
 
@@ -1876,14 +1873,7 @@ function viewSales() {
   const done = sold.length - todo;
   return `
     <h1>販売・発送</h1>
-    <p class="lead">売れた商品を確認し、発送完了まで管理します</p>
-    <p class="meta" style="margin:8px 0 4px"><strong>売れたものを「まだ発送していない」「発送済み」に
-      分けて出しています。</strong>まず未発送を片づける画面です。
-      いま手元にあるものは<a href="#" onclick="event.preventDefault();go('list')">在庫一覧</a>で見てください。${
-      canAdmin() ? '' : '　<strong>一覧の金額（原価・粗利）は管理者だけが見られます。</strong>'
-      + '　今回いくらで売ったか（実売価格）は［販売情報を修正］から直せます。'}</p>
-    <p class="meta" style="margin:0 0 4px">発送したかどうかと、<strong>楽天・Amazonなどの出品を止めたか
-      どうかは別の話です。</strong>発送済みにしても、販売サイト側の出品は自動では止まりません。</p>
+    <p class="meta" style="margin:8px 0 14px">販売数は同じ商品・販売先でまとめて変更できます。発送は管理番号ごとに記録します。</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:4px">
       <input class="input" id="f-sq" value="${esc(ui.sq)}" oninput="onSalesFilter()"
              placeholder="管理番号・商品名・型番…">
@@ -7027,7 +7017,7 @@ function viewItemWarehouse(it, m) {
     ${canEdit() && wareCanSell(it) ? `<button class="btn pri wsell" onclick="sheetSellWarehouse('${esc(it.id)}')">
       <span class="ms">sell</span>販売を登録する</button>` : ''}
     ${canEdit() && it.status === '売却済' && !shippedOk(it)
-      ? `<button class="btn pri wship" onclick="sheetShip('${esc(it.id)}')">
+      ? `<button class="btn pri wship" data-id="${esc(it.id)}" onclick="doShip(this.dataset.id,this)" ${shippingIds.has(it.id) ? 'disabled' : ''}>
           <span class="ms">local_shipping</span>発送済みにする</button>` : ''}
     ${shippedOk(it) ? `<div class="wdone">
       <span class="ms">check_circle</span>
