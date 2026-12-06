@@ -879,7 +879,7 @@ table.t.unittbl td.col-check .meta{white-space:normal}
   table.t.unittbl thead,table.t.unittbl thead tr{display:block;border:none;padding:0;margin:0;background:none}
   table.t.unittbl thead th{display:none}
   table.t.unittbl thead th.ck{display:flex;align-items:center;gap:9px;padding:0 0 10px;width:auto}
-  table.t.unittbl thead th.ck::after{content:"表示中をすべて選ぶ";font-size:12px;
+  table.t.unittbl thead th.ck::after{content:"このページの個体を選択";font-size:12px;
     color:var(--n600);letter-spacing:0;text-transform:none;font-weight:400}
   table.t.unittbl tr{border:1px solid var(--line);border-radius:var(--r2);
     padding:10px 12px;margin-bottom:10px;background:#fff}
@@ -1061,8 +1061,8 @@ table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border
 }
 
 /* 在庫一覧と取込明細 */
-.inventory-head,.inventory-actions,.inventory-latest,.inventory-latest>div,.inventory-receipt-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
-.inventory-head,.inventory-latest{justify-content:space-between}
+.inventory-head,.inventory-actions,.inventory-latest,.inventory-receipt-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.inventory-head{justify-content:space-between}
 .inventory-head{margin-bottom:16px}
 .inventory-head h1{margin:0}
 .inventory-actions{gap:8px}
@@ -1074,18 +1074,34 @@ table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border
 .inventory-more button{display:block;width:100%;text-align:left;background:white;border:0;padding:10px;color:inherit;cursor:pointer;font:inherit}
 .inventory-more button:hover,.inventory-more button:focus-visible{background:#f4f5ef}
 .inventory-more button.inventory-danger{color:#933627;border-top:1px solid #ddd}
-.inventory-latest{padding:14px 16px;margin:0 0 16px;border:1px solid #d6d8c7;border-left:4px solid #bdc738;background:#fafbf0}
-.inventory-latest h2,.receipt-subhead{font-size:16px;font-weight:700;margin:0}
-.inventory-latest span,.inventory-receipt-meta span{font-size:13px}
-.inventory-search{position:relative;margin:0 0 8px}
-.inventory-search .ms{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#64695f;pointer-events:none}
-.inventory-search input{width:100%;padding-left:40px}
-.inventory-fold{border-bottom:1px solid #dedfd9}
-.inventory-fold>summary{padding:10px 4px;cursor:pointer;font-weight:600}
+.inventory-latest{margin:-4px 0 16px;font-size:13px;gap:6px 18px}
+.inventory-receipt-link,.inventory-history-link{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.inventory-history-link{font:inherit;border:0;background:none;padding:4px 0;cursor:pointer}
+.inventory-latest strong{white-space:nowrap}
+.receipt-subhead{font-size:16px;font-weight:700;margin:0}
+.inventory-receipt-meta span{font-size:13px}
+.inventory-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0}
+.inventory-search input{min-width:0}
+.inventory-search .btn{min-width:76px;justify-content:center}
+.inventory-fold{border-bottom:1px solid var(--line)}
+.inventory-fold>summary,.inventory-stats>summary{padding:12px 3px;cursor:pointer;font-weight:600}
 .inventory-fold>summary .meta{font-weight:400;margin-left:12px;overflow-wrap:anywhere}
-.inventory-options{padding:0 4px 12px}
-.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.inventory-options{padding:0 3px 8px}
+.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:12px;margin:4px 0 12px}
+.inventory-grid>div:empty{display:none}
+.inventory-grid label{display:grid;gap:4px;font-size:13px;font-weight:600;min-width:0}
+.inventory-grid select{font-weight:400}
+.inventory-filter-actions,.inventory-results,.inventory-pager,.inventory-page-end{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.inventory-filter-actions{justify-content:space-between}
+.inventory-filter-actions label{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:40px}
+.inventory-filter-actions input{width:18px;height:18px;accent-color:var(--ink)}
+.inventory-stats>summary{font-size:13px;font-weight:500}
 .inventory-stats-body:empty{display:none}
+.inventory-results{justify-content:space-between;margin:18px 0 4px}
+.inventory-results h2{font-size:17px;line-height:1.5;margin:0}
+.inventory-results h2 span{font-size:14px;font-weight:500}
+.inventory-pager{gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.inventory-page-end{justify-content:flex-end;margin-top:12px}
 .inventory-back{display:inline-block;margin-bottom:12px;color:inherit}
 .inventory-receipt-meta{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #d8d9d5;overflow-wrap:anywhere}
 .receipt-table .idlink,.receipt-models a{color:#233e77;text-decoration:underline;text-underline-offset:.15em}
@@ -1095,8 +1111,6 @@ table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border
 .receipt-models li{padding:4px}
 #listBody .empty .btn{margin-top:8px}
 @media(max-width:640px){
-  .inventory-latest>div:first-child{gap:4px 10px}
-  .inventory-latest h2{width:100%}
   .inventory-receipt-meta span:last-child{width:100%}
   table.t.receipt-table{min-width:0;width:100%;table-layout:fixed}
   table.t.receipt-table th,table.t.receipt-table td{padding:6px 3px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
@@ -1228,6 +1242,6 @@ table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border
 <script src="/assets/sns-master.js"></script>
 <script src="/zaiko/sns.js"></script>
 <script src="/zaiko/sales-quantity.js?v=20261206-sales"></script>
-<script src="/zaiko/app.js?v=20261206-sales"></script>
+<script src="/zaiko/app.js?v=20261206-inventory-search"></script>
 </body>
 </html>
