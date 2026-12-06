@@ -191,7 +191,7 @@ let me = { email: '', name: '', role: 'viewer' };
 const db = {
   cats: [], locs: [], masters: [], items: [], channels: [],
   tx: [], stocktake: null, stChecked: [], stPast: [], stSummary: [],  // stSummary は inv_stocktake_summary（1棚卸1行の照合結果）
-  stDone: null,             // 直近の完了済み棚卸（{st, idx}）。在庫一覧の母集団の基準
+  stDone: null,             // 直近の完了済み棚卸（{st, idx}）。棚卸状況の表示・検索に使う
   soldAt: null,             // 販売一覧で使う「売れた日時」。inventory_transactions から作る
   members: [], imports: [], rentalReqs: [],
   chanSettings: [],         // 販売サイトごとの管理画面URL（inventory_channel_settings）
@@ -203,27 +203,27 @@ const db = {
   shipTariffs: [],          // いま使っている運賃表（inventory_shipping_tariffs）
   stats: null               // 今月の経営数値（inv_dashboard_stats）
 };
+// ナビから開く一覧と初回表示は同じ条件を使う。
+const DEFAULT_LIST_FILTERS = {
+  q: '', fCat: '', fMaker: '', fLoc: '', fStock: '', fSt: '', fDiff: false,
+  fNoPrice: false, fRentEl: '', fCheck: '', fScope: 'current', fNoCh: '',
+  fList: 'all', fMissingListing: '', fQr: '', sort: 'new'
+};
+const INVENTORY_PAGE_SIZE = 50;
 const ui = {
   screen: 'dash', itemId: null, prodId: null, locId: null,
-  q: '', fCat: '', fMaker: '', fLoc: '', fStock: '',
+  ...DEFAULT_LIST_FILTERS, listPage: 1,
   fAction: '', hq: '', regKind: 'ind', made: null, tab: 'info',
   drafts: {}, labelSel: {}, stScope: '', loaded: false, sel: {}, selItems: {}, fBatch: null, doneBatch: null,
   listFiltersOpen: false, listStatsOpen: false, batchLoadError: false,
-  locScoped: false,          // 初期表示を柏倉庫にしたか（1回だけ入れる印）
+  locScoped: false,          // 棚卸画面の初期拠点を設定したか
   saleTab: 'todo',           // 販売一覧のタブ。'todo' 未発送 / 'done' 発送済み
   // QRラベル画面へ渡した個体（{label, ids}）。上の「対象／未印刷／印刷済み」を数えるのに使う
   labelScope: null,
   // 一覧のタブ。individual / model のほかに、販売サイトのキーと 'none'（未出品）を取る
-  listMode: 'unit', fSt: '', fDiff: false, fNoPrice: false, fRental: '', fRentEl: '',
-  fCheck: '',                // 棚卸の絞り込み。'' すべて / 'done' 棚卸済 / 'todo' 未確認 / 'out' 対象外
-  fScope: '',                // 在庫一覧の母集団。'' 既定（現物あり）/ 'all' すべて / 'unchk' 未確認・差異だけ
-  fNoCh: '',                 // 価格未設定の絞り込み。'' / 'rakuten' / 'amazon'
-  fList: null,               // 出品状況。null なら権限に応じた既定（管理者は未出品）
-  fMissingListing: '',       // 棚卸済 × その販売先が未出品。'' / 'amazon' / 'rakuten'
-  sort: 'new',               // 並び順。'new' 登録が新しい順 / 'old' 登録が古い順 / 'id' 管理番号順
+  listMode: 'unit', fRental: '',
   fSold: '', fSoldCh: '', sq: '',   // 販売一覧の絞り込み（販売日・販売先・検索）
   drawer: false,             // スマホのハンバーガーメニューを開いているか
-  fQr: '',                   // QR印刷の絞り込み。'' すべて / 'yes' 印刷済み / 'no' 未印刷
   stTab: 'todo',             // 棚卸画面のタブ。'todo' 未確認 / 'done' 確認済み / 'extra' 帳簿外現物
   mTab: 'loc',               // マスター管理のタブ（保管場所／カテゴリー）
   quoteId: null,             // いま開いている見積
@@ -249,20 +249,13 @@ function defaultImportLoc() {
   return (room || site || {}).id || '';
 }
 
-/* 一覧と棚卸の**開いた瞬間**は柏倉庫のぶんだけを出す。
-   現物を扱うのはほぼ柏倉庫なので、件数も柏倉庫のものが出ているほうが実態に合う。
-   ほかの拠点が見えなくなるわけではない（保管場所で「全保管場所」／棚卸で「すべて」）。
-
-   柏倉庫のIDは db.locs を読むまで分からないので、読み込んだあとに入れる。
-   **1回だけ**なのが大事で、人が「全保管場所」に変えたあと読み直すたびに
-   柏倉庫へ戻ると操作を奪ってしまう。柏倉庫がまだ無い環境では何もしない。 */
-function applyDefaultLocScope() {
+/* 棚卸の初期拠点は柏倉庫。在庫一覧の保管場所は全拠点から始める。 */
+function applyDefaultStocktakeLoc() {
   if (ui.locScoped) return;
-  const id = defaultImportLoc();      // 「柏倉庫」。無ければ 柏 / 倉庫
+  const id = defaultImportLoc();
   if (!id) return;
   ui.locScoped = true;
-  if (!ui.fLoc) ui.fLoc = id;         // 在庫一覧の保管場所
-  if (!ui.stScope) ui.stScope = id;   // 棚卸の範囲
+  if (!ui.stScope) ui.stScope = id;
 }
 /* ---------------------------------------------------------------- 小道具 */
 const $ = (id) => document.getElementById(id);
@@ -801,7 +794,7 @@ async function loadAll() {
 
   db.cats = c.data || [];
   db.locs = l.data || [];
-  applyDefaultLocScope();        // 開いた瞬間は柏倉庫だけ（1回だけ）
+  applyDefaultStocktakeLoc();
   db.items = (i.data || []).sort((a, b) => a.id.localeCompare(b.id, 'ja'));
   db.masters = (p.data || []).sort((a, b) => titleOf(a).localeCompare(titleOf(b), 'ja'));
   // 商品まるごとの出品情報（inventory_channel_listings）を、既存の個体別
@@ -970,6 +963,7 @@ function pathFor(screen, id) {
 }
 
 function go(screen, id) {
+  if (screen === 'list' && id == null) ui.listPage = 1;
   const path = pathFor(screen, id);
   if (path !== location.pathname + location.search) history.pushState(null, '', path);
   closeSheet();
@@ -1064,7 +1058,7 @@ async function loadOne(r) {
     sb.from('inventory_categories').select('*').order('sort_no')
   ]);
   db.locs = l.data || []; db.cats = c.data || [];
-  applyDefaultLocScope();        // 開いた瞬間は柏倉庫だけ（1回だけ）
+  applyDefaultStocktakeLoc();
 
   if (r.screen === 'item') {
     db.items = [res.data];
@@ -1116,6 +1110,14 @@ function screenLabel() {
   if (m) return m[2];
   return ({ item: '個体の詳細', loc: '保管場所' })[ui.screen] || SCREEN_NAME[ui.screen] || '備品在庫管理';
 }
+function openMenuScreen(key) {
+  if (key === 'list') {
+    ui.listMode = 'unit';
+    ui.listFiltersOpen = false;
+    ui.listStatsOpen = false;
+    resetListFilters();
+  } else go(key);
+}
 function renderMenu() {
   const mine = myMenu();
   /* 販売一覧にだけ「まだ発送していない件数」の入れ物を置く。
@@ -1124,7 +1126,7 @@ function renderMenu() {
   const badge = (key) => key === 'sales' ? '<span class="navbadge" aria-live="polite"></span>' : '';
   // PC：これまでどおりのアイコンナビ（並びも見た目も変えない。販売一覧が増えただけ）
   $('menu').innerHTML = mine.map(([key, icon, label]) =>
-    `<button class="${ui.screen === key ? 'on' : ''}" onclick="go('${key}')"><span class="ms">${icon}</span>${esc(label)}${badge(key)}</button>`
+    `<button class="${ui.screen === key ? 'on' : ''}" onclick="openMenuScreen('${key}')"><span class="ms">${icon}</span>${esc(label)}${badge(key)}</button>`
   ).join('');
   // スマホ：同じ並びをハンバーガーのドロワーに入れる。**出し分けは myMenu() 1か所だけ**で、
   // 権限の判定（canAdmin）を2通り書かない
@@ -1134,7 +1136,7 @@ function renderMenu() {
     dm.innerHTML = mine.map(([key, icon, label, , need]) => {
       const sep = (need === 'admin' && !adminSeen) ? '<div class="dsep"></div>' : '';
       if (need === 'admin') adminSeen = true;
-      return `${sep}<button class="${ui.screen === key ? 'on' : ''}" onclick="go('${key}')">
+      return `${sep}<button class="${ui.screen === key ? 'on' : ''}" onclick="openMenuScreen('${key}')">
         <span class="ms">${icon}</span>${esc(label)}${badge(key)}</button>`;
     }).join('');
   }
@@ -1273,7 +1275,7 @@ const isToday = (v) => {
 function viewHome() {
   const p = stocktakeProgress();
   const tile = (screen, icon, label, note) =>
-    `<button class="hometile" onclick="go('${screen}')"><span class="ms">${icon}</span>
+    `<button class="hometile" onclick="openMenuScreen('${screen}')"><span class="ms">${icon}</span>
       <span class="t">${esc(label)}</span>${note ? `<span class="n">${note}</span>` : ''}</button>`;
   return `<h1>倉庫作業</h1>
     ${canEdit() ? `<button class="btn pri homeqr" onclick="openScan('lookup')">
@@ -1364,7 +1366,14 @@ function txRow(t) {
 }
 
 /* ===== 2. 在庫一覧（商品マスタ単位。一覧はシンプルに、詳細で全部わかるように） ===== */
+let inventorySearchTimer;
+function queueInventorySearch(input) {
+  clearTimeout(inventorySearchTimer);
+  if (!input.value) { onFilter(); return; }
+  inventorySearchTimer = setTimeout(() => { if (input.isConnected) onFilter(); }, 180);
+}
 function onFilter() {
+  clearTimeout(inventorySearchTimer);
   ui.q = ($('f-q') || {}).value || '';
   ui.fCat = ($('f-cat') || {}).value || '';
   ui.fMaker = ($('f-maker') || {}).value || '';
@@ -1375,8 +1384,15 @@ function onFilter() {
   ui.fCheck = ($('f-check') || {}).value || '';
   ui.fQr = ($('f-qr') || {}).value || '';
   ui.fNoCh = ($('f-noch') || {}).value || '';
+  const scope = $('f-scope');
+  if (scope) {
+    if (!scope.disabled) ui.fScope = scope.checked ? 'all' : 'current';
+    scope.disabled = requiresPastInventory();
+    scope.checked = scope.disabled || ui.fScope === 'all';
+  }
+  ui.listPage = 1;
   renderListBody();
-  $('listFilterLabels').textContent = listFilterLabels().join('・') || '条件なし';
+  $('listFilterLabels').textContent = listFilterLabels(false).join('・');
   if (ui.listFiltersOpen) paintListFilters();
   const stats = document.querySelector('.inventory-stats-body');
   if (stats && ui.listStatsOpen) stats.innerHTML = listStats();
@@ -1389,11 +1405,12 @@ function locOptions(sel, allLabel) {
     .map(l => `<option value="${esc(l.id)}"${sel === l.id ? ' selected' : ''}>${esc(locLabel(l.id))}</option>`).join('');
 }
 
+function searchText(value) { return String(value || '').normalize('NFKC').trim().toLowerCase(); }
 function listFiltered() {
-  const q = ui.q.trim().toLowerCase();
+  const q = searchText(ui.q);
   const inScope = ui.fLoc ? locTree(ui.fLoc) : null;
   return db.masters.filter(p => {
-    if (!catFilterHit(p.category_id)) return false;
+    if (p.deleted_at || !catFilterHit(p.category_id)) return false;
     if (ui.fMaker && (p.maker || '') !== ui.fMaker) return false;
     if (ui.fStock && stockLabel(p) !== ui.fStock) return false;
     if (inScope) {
@@ -1404,9 +1421,9 @@ function listFiltered() {
     }
     if (q) {
       // 商品名・型番のほか、ぶら下がる管理番号でも引けるようにする
-      const hay = [p.name, p.model, p.maker, p.code, p.spec].filter(Boolean).join(' ').toLowerCase();
+      const hay = searchText([p.name, p.model, p.maker, p.code, p.spec].filter(Boolean).join(' '));
       const byNo = itemsOf(p.code).some(i =>
-        (i.id || '').toLowerCase().includes(q) || (i.serial || '').toLowerCase().includes(q));
+        searchText(i.id).includes(q) || searchText(i.serial).includes(q));
       if (hay.indexOf(q) < 0 && !byNo) return false;
     }
     return true;
@@ -1438,36 +1455,30 @@ function tabCounts() {
   return n;
 }
 
-function listTabs() {
+function listViewSelect() {
   const n = tabCounts();
-  const b = (key, label, count) => `<button class="${ui.listMode === key ? 'on' : ''}"
-      onclick="setListMode('${key}')">${esc(label)}${
-      count == null ? '' : `<span class="n">${count}</span>`}</button>`;
-  return `<div class="chtabs">
-    ${b('unit', '個体別')}${b('model', '型番別')}
-    <span class="sep"></span>
-    ${TAB_CHANNELS.map(c => b(c.key, c.label, n[c.key])).join('')}
-    ${b('rental', '8RENT', n.rental)}
-    ${b('none', '未出品', n.none)}
-  </div>`;
+  const option = (key, label, count) => `<option value="${key}"${ui.listMode === key ? ' selected' : ''}>${esc(label)}${count == null ? '' : '（' + count + '）'}</option>`;
+  return `<label>表示方法<select class="input" id="f-view" onchange="setListMode(this.value)">
+    ${option('unit', '個体別')}${option('model', '型番別')}
+    <optgroup label="販売先別">${TAB_CHANNELS.map(c => option(c.key, c.label, n[c.key])).join('')}
+      ${option('rental', '8RENT', n.rental)}${option('none', '未出品', n.none)}</optgroup>
+    </select></label>`;
 }
-function listFilterLabels() {
+function listFilterLabels(includeKeyword = true) {
   const labels = [];
   const unit = !canAdmin() || ui.listMode !== 'model';
   if (!unit) labels.push('型番別');
-  if (ui.q.trim()) labels.push('検索「' + ui.q.trim() + '」');
+  if (includeKeyword && ui.q.trim()) labels.push('検索「' + ui.q.trim() + '」');
   if (ui.fLoc) labels.push(locLabel(ui.fLoc));
   if (ui.fCat) labels.push(catName(ui.fCat.replace(/:only$/, '')) + (ui.fCat.endsWith(':only') ? '（未分類）' : ''));
   if (ui.fMaker) labels.push(ui.fMaker);
   if (!unit) return ui.fStock ? labels.concat(ui.fStock) : labels;
   if (ui.fMissingListing) labels.push('棚卸済 × ' + chanLabel(ui.fMissingListing) + '未出品');
-  else if (!ui.fDiff && !ui.fNoPrice && !ui.fCheck && !GONE.includes(ui.fSt) && ui.fScope !== 'all') {
-    labels.push(ui.fScope === 'unchk' ? '棚卸未確認' : '棚卸済');
-  }
+  if (ui.fScope === 'all' && !requiresPastInventory()) labels.push('売却済・廃棄を含む');
   if (ui.fDiff) labels.push('在庫差異');
   if (ui.fNoPrice) labels.push('売価未登録');
   if (ui.fSt) labels.push(ui.fSt);
-  if (ui.fCheck) labels.push(({ done: '棚卸済', todo: '棚卸未確認', miss: '棚卸差異', out: '棚卸対象外' })[ui.fCheck]);
+  if (ui.fCheck) labels.push(({ done: '棚卸済', todo: '棚卸未確認', unverified: '棚卸で確認できていないもの', miss: '棚卸差異', out: '棚卸対象外' })[ui.fCheck]);
   if (ui.fQr) labels.push(ui.fQr === 'yes' ? 'QR印刷済' : 'QR未印刷');
   if (ui.fRentEl) labels.push(ui.fRentEl === 'on' ? 'レンタル対象' : 'レンタル対象外');
   if (ui.fNoCh) labels.push(chanLabel(ui.fNoCh) + '価格未設定');
@@ -1479,10 +1490,10 @@ function listFilterLabels() {
   return labels;
 }
 function paintListFilters() {
-  const tabs = $('inventory-tabs');
-  if (tabs) tabs.innerHTML = listTabs();
-  const state = $('inventory-state-tabs');
-  if (state) state.innerHTML = listStateTabs() + scopeBar();
+  const view = $('inventory-view-field');
+  if (view) view.innerHTML = listViewSelect();
+  const state = $('inventory-listing-field');
+  if (state) state.innerHTML = listingStateSelect();
 }
 function toggleListFilters(el) {
   if (!el.isConnected) return;
@@ -1490,9 +1501,7 @@ function toggleListFilters(el) {
   if (el.open) paintListFilters();
 }
 function resetListFilters() {
-  Object.assign(ui, { q: '', fCat: '', fMaker: '', fLoc: '', fStock: '', fSt: '', fDiff: false,
-    fNoPrice: false, fRentEl: '', fCheck: '', fScope: 'all', fNoCh: '', fList: 'all',
-    fMissingListing: '', fQr: '', sel: {}, selItems: {} });
+  Object.assign(ui, DEFAULT_LIST_FILTERS, { sel: {}, selItems: {} });
   if (ui.listMode !== 'model') ui.listMode = 'unit';
   go('list');
 }
@@ -1509,7 +1518,7 @@ function viewList() {
   if (ui.fBatch !== null) return viewReceipt();
   const makers = [...new Set(db.masters.map(p => p.maker).filter(Boolean))].sort();
   const unit = ui.listMode !== 'model';
-  const labels = listFilterLabels();
+  const labels = listFilterLabels(false);
   return `
     <div class="inventory-head">
       <h1>在庫一覧</h1>
@@ -1525,72 +1534,79 @@ function viewList() {
         </details></div>` : ''}
     </div>
     ${canAdmin() ? importHistLine() : ''}
-    <div class="inventory-search"><span class="ms" aria-hidden="true">search</span>
-      <input class="input" type="search" id="f-q" value="${esc(ui.q)}" oninput="onFilter()"
-        aria-label="在庫を検索" placeholder="管理番号・型番・商品名で検索"></div>
-    <details class="inventory-fold" ${ui.listFiltersOpen ? 'open' : ''}
-      ontoggle="toggleListFilters(this)">
-      <summary>絞り込み<span class="meta" id="listFilterLabels">${esc(labels.join('・') || '条件なし')}</span></summary>
+    <form class="inventory-search" role="search" aria-label="在庫検索" onsubmit="event.preventDefault();onFilter()">
+      <label class="inventory-keyword"><span class="ms" aria-hidden="true">search</span>
+        <input class="input" type="search" id="f-q" value="${esc(ui.q)}" oninput="if(!event.isComposing) queueInventorySearch(this)"
+          oncompositionstart="clearTimeout(inventorySearchTimer)" oncompositionend="queueInventorySearch(this)"
+          aria-label="在庫を検索" placeholder="管理番号・型番・商品名・S/N"></label>
+      <button type="submit" class="btn pri">検索</button>
+    </form>
+    <details class="inventory-fold" ${ui.listFiltersOpen ? 'open' : ''} ontoggle="toggleListFilters(this)">
+      <summary>詳細検索<span class="meta" id="listFilterLabels">${esc(labels.join('・'))}</span></summary>
       <div class="inventory-options">
-      ${canAdmin() ? '<div id="inventory-tabs"></div>' : ''}
-      ${unit ? '<div id="inventory-state-tabs"></div>' : ''}
       <div class="inventory-grid">
-      <select class="input" id="f-cat" onchange="onFilter()">
+      ${canAdmin() ? '<div id="inventory-view-field"></div>' : ''}
+      ${canAdmin() && unit ? '<div id="inventory-listing-field"></div>' : ''}
+      <label>カテゴリ<select class="input" id="f-cat" onchange="onFilter()">
         <option value="">全カテゴリ</option>
         ${catFilterOptions(ui.fCat)}
-      </select>
-      <select class="input" id="f-maker" onchange="onFilter()">
+      </select></label>
+      <label>メーカー<select class="input" id="f-maker" onchange="onFilter()">
         <option value="">全メーカー</option>
         ${makers.map(m => `<option${ui.fMaker === m ? ' selected' : ''}>${esc(m)}</option>`).join('')}
-      </select>
-      <select class="input" id="f-loc" onchange="onFilter()">${locOptions(ui.fLoc, '全保管場所')}</select>
+      </select></label>
+      <label>保管場所<select class="input" id="f-loc" onchange="onFilter()">${locOptions(ui.fLoc, '全保管場所')}</select></label>
       ${unit
-        ? `<select class="input" id="f-st" onchange="onFilter()">
+        ? `<label>状態<select class="input" id="f-st" onchange="onFilter()">
             <option value="">すべての状態</option>
             ${STATUSES.map(s => `<option${ui.fSt === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}
-          </select>
-          ${canAdmin() ? `<select class="input" id="f-rent" onchange="onFilter()" title="8RENT（レンタル）に出している個体で絞る">
+          </select></label>
+          ${canAdmin() ? `<label>8RENT<select class="input" id="f-rent" onchange="onFilter()" title="8RENT（レンタル）に出している個体で絞る">
             <option value="">8RENT すべて</option>
             <option value="on"${ui.fRentEl === 'on' ? ' selected' : ''}>レンタル対象だけ</option>
             <option value="off"${ui.fRentEl === 'off' ? ' selected' : ''}>対象外だけ</option>
-          </select>` : ''}
-          <select class="input" id="f-check" onchange="onFilter()"
+          </select></label>` : ''}
+          <label>棚卸<select class="input" id="f-check" onchange="onFilter()"
                   title="${db.stocktake ? '実施中の棚卸で現物を確認できているかで絞る'
                                         : '直近の完了済み棚卸で現物を確認できているかで絞る'}">
             <option value="">棚卸 すべて</option>
             <option value="done"${ui.fCheck === 'done' ? ' selected' : ''}>棚卸済だけ</option>
             <option value="todo"${ui.fCheck === 'todo' ? ' selected' : ''}>未確認だけ</option>
+            <option value="unverified"${ui.fCheck === 'unverified' ? ' selected' : ''}>未確認・差異・対象外</option>
             <option value="miss"${ui.fCheck === 'miss' ? ' selected' : ''}>差異だけ</option>
             <option value="out"${ui.fCheck === 'out' ? ' selected' : ''}>対象外だけ</option>
-          </select>
-          ${canAdmin() ? `<select class="input" id="f-noch" onchange="onFilter()"
+          </select></label>
+          ${canAdmin() ? `<label>販売価格<select class="input" id="f-noch" onchange="onFilter()"
                   title="販売サイトの価格が入っていない個体を探す">
             <option value="">価格 すべて</option>
             <option value="rakuten"${ui.fNoCh === 'rakuten' ? ' selected' : ''}>楽天価格 未設定</option>
             <option value="amazon"${ui.fNoCh === 'amazon' ? ' selected' : ''}>Amazon価格 未設定</option>
-          </select>` : ''}
-          <select class="input" id="f-qr" onchange="onFilter()" title="QRラベルを印刷したかで絞る">
+          </select></label>` : ''}
+          <label>QRラベル<select class="input" id="f-qr" onchange="onFilter()" title="QRラベルを印刷したかで絞る">
             <option value="">QR すべて</option>
             <option value="no"${ui.fQr === 'no' ? ' selected' : ''}>未印刷だけ</option>
             <option value="yes"${ui.fQr === 'yes' ? ' selected' : ''}>QR印刷済みだけ</option>
-          </select>
-          <select class="input" id="f-sort" onchange="setSort(this.value)"
+          </select></label>
+          <label>並び順<select class="input" id="f-sort" onchange="setSort(this.value)"
                   title="在庫DBへ登録された日時（created_at）で並べます">
             <option value="new"${ui.sort === 'new' ? ' selected' : ''}>登録が新しい順</option>
             <option value="old"${ui.sort === 'old' ? ' selected' : ''}>登録が古い順</option>
             <option value="id"${ui.sort === 'id' ? ' selected' : ''}>管理番号順</option>
-          </select>`
-        : `<select class="input" id="f-stock" onchange="onFilter()">
+          </select></label>`
+        : `<label>在庫状態<select class="input" id="f-stock" onchange="onFilter()">
             <option value="">全在庫状態</option>
             ${STOCK_LABELS.map(s => `<option${ui.fStock === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}
-          </select>`}
-    </div>
-      <button class="btn sm ghost" onclick="resetListFilters()">条件を解除</button>
+          </select></label>`}
       </div>
-    </details>
-    <details class="inventory-fold" ${ui.listStatsOpen ? 'open' : ''} ontoggle="toggleListStats(this)">
-      <summary>${canAdmin() ? '棚卸・出品状況' : '棚卸状況'}${db.stocktake ? '<span class="meta">棚卸実施中</span>' : ''}</summary>
-      <div class="inventory-stats-body"></div>
+      <div class="inventory-filter-actions">
+        ${unit ? `<label><input type="checkbox" id="f-scope" onchange="onFilter()"${requiresPastInventory() ? ' checked disabled' : ui.fScope === 'all' ? ' checked' : ''}> 売却済・廃棄も含める</label>` : ''}
+        <button type="button" class="btn sm ghost" onclick="resetListFilters()">条件を解除</button>
+      </div>
+      <details class="inventory-stats" ${ui.listStatsOpen ? 'open' : ''} ontoggle="toggleListStats(this)">
+        <summary>${canAdmin() ? '棚卸・出品状況' : '棚卸状況'}</summary>
+        <div class="inventory-stats-body"></div>
+      </details>
+      </div>
     </details>
     <div id="listBody">${listBodyHtml()}</div>`;
 }
@@ -2065,12 +2081,11 @@ function unitNos(p) {
    数量管理の品目は個体を持たないので、1品目1行として数だけ出す。 */
 function unitsFiltered(ignoreTab, ignoreList) {
   if (ui.fBatch !== null) return receiptItems(batchOf(ui.fBatch));
-  const q = ui.q.trim().toLowerCase();
+  const q = searchText(ui.q);
   // 出品状況の絞り込み。出品情報を持っていない人（倉庫メンバー・閲覧）は常に「全在庫」。
   // 販売サイトのタブや、在庫差異・売価未登録・価格未設定を見ているときも外す
   // （その絞り込みが見たいものを隠さないため）
   // 「Amazon未出品を見る」で絞っているときも出品状況の絞り込みは外す。
-  // 既定の「未出品」のままだと、楽天には出しているAmazon未出品の個体が消えてしまうため
   const fl = (ignoreList || !canAdmin() || chanTab() || ui.fDiff || ui.fNoPrice || ui.fNoCh
     || ui.fMissingListing) ? 'all' : myFList();
   // 棚卸済 × その販売先が出品中ではないもの だけに絞る（出品率の「未出品○台を見る」）。
@@ -2091,8 +2106,8 @@ function unitsFiltered(ignoreTab, ignoreList) {
     if (q) {
       // 倉庫メンバー・閲覧では source_id（仕入元）と note（管理用の備考）を取っていないので、
       // この2つは検索の対象から自然に外れる（管理番号・S/N・型番・商品名では引ける）
-      const hay = [i.id, i.serial, i.source_id, (m && m.model) || i.model, (m && m.name) || i.name, i.note]
-        .filter(Boolean).join(' ').toLowerCase();
+      const hay = searchText([i.id, i.serial, i.source_id, i.product_code,
+        (m && m.model) || i.model, (m && m.name) || i.name, (m && m.maker) || i.maker, i.note].filter(Boolean).join(' '));
       if (hay.indexOf(q) < 0) return false;
     }
     return true;
@@ -2102,11 +2117,11 @@ function unitsFiltered(ignoreTab, ignoreList) {
   // 8RENTタブ。販売サイトのタブと同じ見た目で並べるが、判定は出品ではなくレンタル対象
   const rentTab = !ignoreTab && ui.listMode === 'rental';
   const out = db.items.filter(i => {
+    if (i.deleted_at) return false;
     if (ui.fDiff && !isMismatch(i)) return false;
     if (ui.fNoPrice && !isNoPrice(i)) return false;
     if (rentTab && !isRentalOn(i)) return false;
-    // 在庫一覧は「棚卸で現物を確認できて、いま手元にあるもの」。売却済は販売一覧で見る
-    if (!scopeHit(i, ckIdx)) return false;
+    if (!scopeHit(i)) return false;
     // 楽天・Amazonの価格が入っていないものだけ（管理者の画面だけ。価格を持っていない人には出さない）
     if (ui.fNoCh && canAdmin() && chPrice(i, ui.fNoCh) != null) return false;
     // 出品状況（未出品・出品停止・出品中）
@@ -2116,16 +2131,12 @@ function unitsFiltered(ignoreTab, ignoreList) {
     return hit(i, prod(i.product_code)) && onTab(liveOn(i));
   }).map(i => ({ kind: 'item', i, m: prod(i.product_code) }));
   // 数量管理は個体を持たない。1品目1行で混ぜる
-  db.masters.filter(p => p.kind !== 'individual').forEach(p => {
+  db.masters.filter(p => p.kind !== 'individual' && !p.deleted_at).forEach(p => {
     const fake = qtyRow(p);
     if (ui.fSt || ui.fDiff || ui.fNoPrice || ui.fRentEl || rentTab) return;
     if (ui.fNoCh) return;                      // 個体 × 販売先の価格は持たない
     if (ml) return;                            // 出品率は個体管理品だけが対象（14節）
-    // **棚卸の決まりは個体とまったく同じ。** いまは数量管理に棚卸の仕組みが無いので
-    // checkTag() は「対象外」を返し、既定の「棚卸済だけ」には出ない。
-    // 将来 inventory_stocktake_items に品目ぶんが入れば、同じ索引を引くだけで
-    // 既定の一覧にも出るようになる（ここを直す必要はない）
-    if (!scopeHit(fake, ckIdx)) return;
+    if (!scopeHit(fake)) return;
     // 出品状況は、数量管理では商品まるごとの出品情報で見る（決まりは listingState と同じ）
     if (fl !== 'all' && listingStateProd(p.code) !== fl) return;
     if (hit(fake, p) && onTab(liveOnProd(p.code))) out.push({ kind: 'qty', i: fake, m: p });
@@ -2153,31 +2164,20 @@ function sortUnits(rows) {
   });
 }
 
-/* 出品状況の既定。**在庫一覧を開いた瞬間に「売れる在庫なのに、まだ出品できていないもの」**
-   が並ぶようにする（管理者）。出品情報を持っていない人には出品状況の軸自体が無いので
-   「全在庫」にする。切り替えは必ず残す（全在庫へ戻れなくならないように）。 */
-function myFList() { return canAdmin() ? (ui.fList == null ? 'none' : ui.fList) : 'all'; }
-
-/* 出品状況の切り替え。件数もここで出す。
-   数えるのは**いま掛けている絞り込み（棚卸済×現在庫ほか）の中**で、
-   出品状況の絞り込みだけ外したもの。切り替えても数は動かない */
-function listStateTabs() {
+/* 出品情報が見える管理者だけが出品状況を絞り込める。 */
+function myFList() { return canAdmin() ? ui.fList : 'all'; }
+function listingStateSelect() {
   if (!canAdmin() || chanTab() || ui.fDiff || ui.fNoPrice || ui.fNoCh || ui.fMissingListing) return '';
-  const rows = unitsFiltered(false, true).filter(r => r.kind === 'item');
+  const rows = unitsFiltered(false, true);
   const n = { none: 0, off: 0, live: 0 };
-  rows.forEach(r => { n[listingState(r.i)]++; });
-  const cur = myFList();
-  const b = (key, label, count, title) => `<button class="${cur === key ? 'on' : ''}"
-      onclick="setFList('${key}')" title="${esc(title)}">${esc(label)}<span class="n">${count}</span></button>`;
-  return `<div class="chtabs lsw">
-    ${b('none', '未出品', n.none, 'どの販売先にも出品情報が1件も登録されていないもの')}
-    ${b('off', '出品停止', n.off, '販売先の登録はあるが、いま出品中のものが無いもの')}
-    ${b('live', '出品中', n.live, '1つ以上の販売先でいま出品中のもの')}
-    ${b('all', '全在庫', rows.length, 'いまの絞り込みの中のすべて')}
-  </div>`;
+  rows.forEach(r => { n[r.kind === 'item' ? listingState(r.i) : listingStateProd(r.m.code)]++; });
+  const option = (key, label, count) => `<option value="${key}"${myFList() === key ? ' selected' : ''}>${label}（${count}）</option>`;
+  return `<label>出品状況<select class="input" id="f-list" onchange="setFList(this.value)">
+    ${option('all', 'すべて', rows.length)}${option('none', '未出品', n.none)}
+    ${option('off', '出品停止', n.off)}${option('live', '出品中', n.live)}</select></label>`;
 }
-function setFList(v) { ui.fList = v || 'none'; ui.sel = {}; ui.selItems = {}; go('list'); }
-function setSort(v) { ui.sort = v || 'new'; renderListBody(); }
+function setFList(v) { ui.fList = v || 'all'; ui.sel = {}; ui.selItems = {}; go('list'); }
+function setSort(v) { ui.sort = v || 'new'; ui.listPage = 1; renderListBody(); }
 
 /* ---------------------------------------------------------------- 棚卸済み商品の出品率
 
@@ -2276,7 +2276,7 @@ function setMissingListing(key) {
   if (ui.fMissingListing) {
     ui.listMode = 'unit';
     ui.fDiff = false; ui.fNoPrice = false; ui.fNoCh = '';
-    ui.fCheck = ''; ui.fScope = '';
+    ui.fCheck = ''; ui.fScope = 'current';
   }
   ui.sel = {}; ui.selItems = {};
   go('list');
@@ -2335,9 +2335,7 @@ function listingCell(i) {
 }
 
 /* 数量管理の品目を、個体と同じ形で絞り込みに通すための1行。
-   管理番号のかわりに商品コードを id にする（棚卸の索引もこのキーで引く）。
-   **棚卸の仕組みが数量管理にもできたら、その index に商品コードが入るだけで
-   既定の一覧にも出るようになる。** */
+   管理番号のかわりに商品コードを id にする（棚卸の索引もこのキーで引く）。 */
 function qtyRow(p) {
   return { id: p.code, product_code: p.code, category_id: p.category_id, maker: p.maker,
            model: p.model, name: p.name, location_id: p.location_id, status: '' };
@@ -2428,29 +2426,42 @@ const UNIT_COLS      = ['14%', '15%', '8%', '12%', '12%', '13%', '10%', '9%', '7
 const WARE_COLS_PICK = ['4%', '27%', '25%', '12%', '15%', '17%'];
 const WARE_COLS      = ['28%', '26%', '12%', '16%', '18%'];
 
+function inventoryPageRows(rows) {
+  if (ui.fBatch !== null) return rows;
+  const pages = Math.max(1, Math.ceil(rows.length / INVENTORY_PAGE_SIZE));
+  ui.listPage = Math.min(Math.max(1, ui.listPage), pages);
+  const start = (ui.listPage - 1) * INVENTORY_PAGE_SIZE;
+  return rows.slice(start, start + INVENTORY_PAGE_SIZE);
+}
+function inventoryPager(total) {
+  if (total <= INVENTORY_PAGE_SIZE) return '';
+  const start = (ui.listPage - 1) * INVENTORY_PAGE_SIZE;
+  const end = Math.min(start + INVENTORY_PAGE_SIZE, total);
+  return `<div class="inventory-pager">
+    <button type="button" class="btn sm ghost" onclick="changeInventoryPage(-1)"${start === 0 ? ' disabled' : ''}>前へ</button>
+    <span>${start + 1}〜${end}件</span>
+    <button type="button" class="btn sm ghost" onclick="changeInventoryPage(1)"${end === total ? ' disabled' : ''}>次へ</button></div>`;
+}
+function changeInventoryPage(delta) {
+  ui.listPage += delta;
+  renderListBody();
+  $('inventory-results-title')?.focus();
+}
 function unitsBodyHtml() {
   const rows = unitsFiltered();
   if (!rows.length) return emptyListHtml();
-  const ckIdx = stocktakeIndex();      // 棚卸の確認状況。1行ずつ探さず1回で作る
-  const live = rows.filter(r => r.kind === 'item' && IN_STOCK.includes(r.i.status)).length;
-  const qty = rows.filter(r => r.kind === 'qty').reduce((n, r) => n + (r.m.qty || 0), 0);
-  const pick = canEdit();
-  const full = canAdmin();        // 価格・価格調査・出品先・8RENT を出すのは管理者だけ
-  const rentN = rows.filter(r => r.kind === 'item' && isRentalOn(r.i)).length;
-  // 棚卸の数え方は棚卸画面と同じ（db.stChecked）。この行は「いま出ている行のうち」を数える
-  const ckDone = db.stocktake
-    ? rows.filter(r => r.kind === 'item' && checkTag(r.i, ckIdx).kind === 'done').length : 0;
-  const ckTodo = db.stocktake
-    ? rows.filter(r => r.kind === 'item' && checkTag(r.i, ckIdx).kind === 'todo').length : 0;
-  return `<div class="meta" style="margin:12px 0 4px">${rows.length} 件${
-      live ? `／うち在庫・出品中 ${live}台` : ''}${full && rentN ? `／8RENT対象 ${rentN}台` : ''}${qty ? `／数量品 ${qty}` : ''}${
-      db.stocktake ? `／この絞り込みの中では 棚卸確認済 ${ckDone}・未確認 ${ckTodo}` : ''}</div>
+  const page = inventoryPageRows(rows);
+  const pager = inventoryPager(rows.length);
+  const pick = canEdit(), full = canAdmin();
+  const ckIdx = stocktakeIndex();
+  const heading = listFilterLabels().length ? '検索結果' : (ui.fScope === 'all' ? '全在庫' : '全拠点の現在庫');
+  return `<div class="inventory-results"><h2 id="inventory-results-title" tabindex="-1">${heading} <span>${rows.length.toLocaleString('ja-JP')}件</span></h2>${pager}</div>
     <div class="table-wrap"><table class="t unittbl">
     <colgroup>${(full ? (pick ? UNIT_COLS_PICK : UNIT_COLS)
                        : (pick ? WARE_COLS_PICK : WARE_COLS)).map(w => `<col style="width:${w}">`).join('')}</colgroup>
     <thead><tr>
       ${pick ? `<th class="ck"><input type="checkbox" id="selAllItems" onclick="toggleAllItems(this.checked)"
-        ${allItemsSelected(rows) ? 'checked' : ''} title="表示中の個体をすべて選ぶ"></th>` : ''}
+        ${allItemsSelected(page) ? 'checked' : ''} aria-label="このページの個体をすべて選択"></th>` : ''}
       <th class="col-id">管理番号・商品</th><th class="col-model">型番・メーカー</th>
       <th class="col-status">状態</th><th class="col-check">棚卸</th>
       ${full ? `<th class="col-listing">出品</th>
@@ -2458,12 +2469,12 @@ function unitsBodyHtml() {
       <th class="col-market">価格調査</th>` : ''}<th class="col-loc">保管場所</th>${
         full ? '<th class="col-rental">8RENT</th>' : ''}
     </tr></thead>
-    <tbody>${rows.slice(0, 600).map(r => {
+    <tbody>${page.map(r => {
       const { i, m } = r;
       // 数量管理は現物1台を指す管理番号を持たない。「—」と出し、
       // 状態も「在庫 42」と数で出して、個体管理の行と取り違えないようにする。
       // 列の数は個体管理の行と必ずそろえる（ずれると見出しと中身が合わなくなる）
-      if (r.kind === 'qty') return `<tr class="clk qty" onclick="go('prod','${esc(m.code)}')">
+      if (r.kind === 'qty') return `<tr class="qty${full ? ' clk' : ''}"${full ? ` onclick="go('prod','${esc(m.code)}')"` : ''}>
         ${pick ? '<td class="ck"></td>' : ''}
         <td class="col-id" data-label="管理番号"><span class="meta">—</span>
           <div class="pname">${esc(titleOf(m))}</div>
@@ -2513,14 +2524,12 @@ function unitsBodyHtml() {
         ${full ? `<td class="col-rental" data-label="8RENT">${rentalTag(i)}</td>` : ''}
       </tr>`;
     }).join('')}</tbody></table></div>
-    ${rows.length > 600 ? '<div class="meta" style="margin-top:8px">先頭600件だけ表示しています。絞り込んでください。</div>' : ''}`;
+    ${pager ? `<div class="inventory-page-end">${pager}</div>` : ''}`;
 }
 
-/* 1件も出なかったとき。**既定の母集団（棚卸済だけ）で消えているなら、黙って空にせず
-   どこを見ればよいかを出す。** 完了した棚卸が1件も無いときも、勝手に全件へ戻さない。 */
 function emptyListHtml() {
   const n = listFilterLabels().filter(label => label !== '型番別').length;
-  return `<div class="empty">${n ? '現在の条件に合う在庫は0件です。' : '登録されている在庫はありません。'}
+  return `<div class="empty">${n ? '現在の条件に合う在庫は0件です。' : '表示できる在庫はありません。'}
     ${n ? '<div><button class="btn sm" onclick="resetListFilters()">条件を解除して表示</button></div>' : ''}</div>`;
 }
 
@@ -2592,19 +2601,19 @@ function clearSel() { ui.sel = {}; renderListBody(); }
 const selItemIds = () => Object.keys(ui.selItems).filter(k => ui.selItems[k]);
 const selItemRows = () => selItemIds().map(id => item(id)).filter(Boolean);
 /* 「全選択」は、いま絞り込みで表示している個体だけを対象にする */
-const shownItemIds = () => unitsFiltered().filter(r => r.kind === 'item').map(r => r.i.id);
+const shownItemIds = () => inventoryPageRows(unitsFiltered()).filter(r => r.kind === 'item').map(r => r.i.id);
 function allItemsSelected(rows) {
   const ids = rows.filter(r => r.kind === 'item').map(r => r.i.id);
   return ids.length > 0 && ids.every(id => ui.selItems[id]);
 }
-/* チェックのたびに表を作り直すと（最大600行）重くなるので、
+/* チェックのたびに表を作り直さず、
    その行の見た目と「全選択」「操作バー」だけを直す */
 function toggleItem(id, on) {
   if (on) ui.selItems[id] = true; else delete ui.selItems[id];
   const tr = document.querySelector(`#listBody tr[data-item="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"]`);
   if (tr) tr.classList.toggle('on', !!on);
   const all = $('selAllItems');
-  if (all) all.checked = allItemsSelected(unitsFiltered());
+  if (all) all.checked = allItemsSelected(inventoryPageRows(unitsFiltered()));
   refreshSelBar();
 }
 function toggleAllItems(on) {
@@ -2897,6 +2906,7 @@ function checkFilterHit(i, idx) {
   if (!ui.fCheck) return true;
   const k = checkTag(i, idx).kind;
   if (ui.fCheck === 'done') return k === 'done';
+  if (ui.fCheck === 'unverified') return k !== 'done';
   if (ui.fCheck === 'todo') return k === 'todo';
   if (ui.fCheck === 'miss') return k === 'missing';
   if (ui.fCheck === 'out') return k === 'out';
@@ -2912,69 +2922,9 @@ function stockStale(i, idx) {
   const v = checkedThisMonth(i, idx);
   return v === null ? null : !v;
 }
-/* 在庫一覧の母集団。在庫一覧は**棚卸で現物を確認できて、いま手元にあるもの**を見る画面。
-   売却済は販売一覧（/zaiko/sales）、廃棄は履歴で見る。
-
-     ''（既定）… **棚卸済のものだけ**（checkTag().kind === 'done'）。
-                 実施中の棚卸があればその棚卸で確認できたもの、無ければ
-                 直近の完了済み棚卸で確認できたもの。
-                 未確認・差異はもちろん、**棚卸のあとに入ってきた個体（対象外）も
-                 既定には混ぜない**。`棚卸で未確認` と `全在庫` から見る
-     'unchk'   … 棚卸済ではないもの（未確認・差異・まだ棚卸していないもの）
-     'all'     … すべて（売却済・廃棄も出す）
-
-   判定は**画面の「棚卸」欄とまったく同じ checkTag()** を通す。
-   別々に判定すると「欄では棚卸済なのに一覧に出ない」というズレが起きるため。
-
-   在庫差異・売価未登録・状態で売却済／廃棄を選んだとき・棚卸の絞り込みを
-   掛けているときは、その絞り込みが見たいものを隠さないよう母集団を広げる。 */
-function scopeHit(i, idx) {
-  if (ui.fScope === 'all' || ui.fDiff || ui.fNoPrice || ui.fCheck) return true;
-  if (ui.fSt && GONE.includes(ui.fSt)) return true;
-  if (GONE.includes(i.status)) return false;       // 売却済・廃棄は在庫一覧に出さない
-  const done = checkTag(i, idx).kind === 'done';
-  return ui.fScope === 'unchk' ? !done : done;
-}
-
-/* 既定の母集団から外している数。黙って消さず、その場で出せるようにする。
-   個体（台）と数量管理の品目をまとめて数えるので、単位は「件」にしてある */
-function scopeHidden() {
-  const idx = stocktakeIndex();
-  const units = db.items.filter(i => !GONE.includes(i.status)
-    && checkTag(i, idx).kind !== 'done').length;
-  const qty = db.masters.filter(p => p.kind !== 'individual'
-    && checkTag(qtyRow(p), idx).kind !== 'done').length;
-  return units + qty;
-}
-/* いま何を基準にしているか。実施中の棚卸があればそれ、無ければ直近の完了済み */
-function scopeBasis() {
-  if (db.stocktake) return '実施中の棚卸';
-  if (db.stDone) return `直近の棚卸（${db.stDone.st.closed_at ? fmtD(db.stDone.st.closed_at) + '完了' : '完了済み'}）`;
-  return null;
-}
-function scopeBar() {
-  const n = scopeHidden();
-  const basis = scopeBasis();
-  if (ui.fScope === 'all')
-    return `<div class="diffbar on"><span class="ms">visibility</span>
-      <div class="bx"><div class="bt">棚卸の範囲：すべて</div>
-        <div class="meta">売却済・廃棄や、棚卸で確認できていないものも出しています。</div></div>
-      <button class="btn sm ghost" onclick="setScope('')">棚卸済だけ</button></div>`;
-  if (ui.fScope === 'unchk')
-    return `<div class="diffbar on"><span class="ms">filter_alt</span>
-      <div class="bx"><div class="bt">棚卸で未確認 ${n}件</div>
-        <div class="meta">${esc(basis || '棚卸')}で現物を確認できていないものだけを出しています
-          （未確認・差異と、棚卸のあとに入ってきたもの）。</div></div>
-      <button class="btn sm ghost" onclick="setScope('')">棚卸済だけ</button></div>`;
-  if (!n) return '';
-  return `<div class="diffbar"><span class="ms">fact_check</span>
-    <div class="bx"><div class="bt">棚卸で確認できていない ${n}件を隠しています</div>
-      <div class="meta">在庫一覧は、${esc(basis || '棚卸')}で<strong>現物を確認できたものだけ</strong>を
-        出しています。棚卸のあとに入ってきたものと、棚卸の記録が無い数量管理もここに入ります。</div></div>
-    <button class="btn sm" onclick="setScope('unchk')">棚卸で未確認を見る</button>
-    <button class="btn sm ghost" onclick="setScope('all')">全在庫を見る</button></div>`;
-}
-function setScope(v) { ui.fScope = v || ''; go('list'); }
+/* 拠点・棚卸・出品はそれぞれ独立した条件。過去の状態を指定した検索も可能。 */
+function requiresPastInventory() { return ui.fDiff || ui.fNoPrice || GONE.includes(ui.fSt); }
+function scopeHit(i) { return !GONE.includes(i.status) || ui.fScope === 'all' || requiresPastInventory(); }
 
 /* 在庫一覧の上に出す棚卸の進み具合。棚卸画面と同じ数字 */
 function stocktakeBar() {
@@ -4285,13 +4235,9 @@ function receiptLink(b, label, cls) {
 }
 function importHistLine() {
   const last = db.imports.find(b => b.kind === 'purchase');
-  const history = '<button class="btn sm ghost" onclick="openImportHist()">取込履歴</button>';
-  if (!last) return `<div class="inventory-latest"><span>直近の取込に仕入れはありません。</span>${history}</div>`;
-  return `<section class="inventory-latest" aria-label="最新の仕入れ">
-    <div><h2>最新の仕入れ</h2><span>${esc(fmtDT(last.imported_at))} 取込</span>
-      <strong>${Number(last.product_count)}商品・${Number(last.item_count)}点</strong></div>
-    <div class="inventory-actions">${receiptLink(last, 'この仕入れを見る', 'btn sm pri')}${history}</div>
-  </section>`;
+  const history = '<button class="inventory-history-link" onclick="openImportHist()">取込履歴</button>';
+  const recent = last ? receiptLink(last, `最新の仕入れ　${esc(fmtDT(last.imported_at))}　<strong>${Number(last.product_count)}商品・${Number(last.item_count)}点</strong>`, 'inventory-receipt-link') : '';
+  return `<div class="inventory-latest">${recent}${history}</div>`;
 }
 function openImportHist() {
   openModal('CSV取込履歴', db.imports.length ? `
@@ -4319,7 +4265,7 @@ function showBatch(id, justNow) {
   ui.batchLoadError = false;
   go('list', id);
 }
-function batchOf(id) { return db.imports.find(r => r.id === id) || null; }
+function batchOf(id) { return db.imports.find(r => String(r.id) === String(id)) || null; }
 
 function receiptItems(b) {
   if (!b || !canAdmin()) return [];
@@ -4341,7 +4287,7 @@ function viewReceipt() {
     : '<p>指定した取込履歴が見つかりません。</p><button class="btn sm" onclick="openImportHist()">取込履歴を見る</button>');
   return `${back}<div class="inventory-head">
     <h1>${b.kind === 'purchase' ? '仕入明細' : '取込明細'}</h1>
-    <div class="inventory-actions">${batchQrBtn(b, ui.doneBatch === b.id ? 'sm lime' : 'sm')}
+    <div class="inventory-actions">${batchQrBtn(b, String(ui.doneBatch) === String(b.id) ? 'sm lime' : 'sm')}
       <button class="btn sm ghost" onclick="openImportHist()">取込履歴</button></div>
     </div>
     <div class="inventory-receipt-meta">
@@ -7165,7 +7111,7 @@ async function doSellWarehouse(id) {
     <p class="meta" style="margin-top:12px"><strong>発送はこのあとです。</strong>
       発送したら、この個体の画面か「販売・発送」の未発送から［発送済みにする］を押してください。<br>
       続けて別の商品を登録するときは［次のQRを読む］を押してください。</p>
-  `, [['在庫一覧へ', "closeModal();go('list')", 'btn ghost'],
+  `, [['在庫一覧へ', "closeModal();openMenuScreen('list')", 'btn ghost'],
       ['次のQRを読む', "closeModal();openScan('lookup')", 'btn pri']]);
 }
 
