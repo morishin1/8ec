@@ -879,7 +879,7 @@ table.t.unittbl td.col-check .meta{white-space:normal}
   table.t.unittbl thead,table.t.unittbl thead tr{display:block;border:none;padding:0;margin:0;background:none}
   table.t.unittbl thead th{display:none}
   table.t.unittbl thead th.ck{display:flex;align-items:center;gap:9px;padding:0 0 10px;width:auto}
-  table.t.unittbl thead th.ck::after{content:"表示中をすべて選ぶ";font-size:12px;
+  table.t.unittbl thead th.ck::after{content:"このページの個体を選択";font-size:12px;
     color:var(--n600);letter-spacing:0;text-transform:none;font-weight:400}
   table.t.unittbl tr{border:1px solid var(--line);border-radius:var(--r2);
     padding:10px 12px;margin-bottom:10px;background:#fff}
@@ -1081,9 +1081,7 @@ table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border
 .receipt-subhead{font-size:16px;font-weight:700;margin:0}
 .inventory-receipt-meta span{font-size:13px}
 .inventory-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0}
-.inventory-keyword{position:relative}
-.inventory-keyword .ms{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--n600);pointer-events:none}
-.inventory-keyword input{padding-left:40px}
+.inventory-search input{min-width:0}
 .inventory-search .btn{min-width:76px;justify-content:center}
 .inventory-fold{border-bottom:1px solid var(--line)}
 .inventory-fold>summary,.inventory-stats>summary{padding:12px 3px;cursor:pointer;font-weight:600}

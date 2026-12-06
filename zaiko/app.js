@@ -1535,10 +1535,9 @@ function viewList() {
     </div>
     ${canAdmin() ? importHistLine() : ''}
     <form class="inventory-search" role="search" aria-label="在庫検索" onsubmit="event.preventDefault();onFilter()">
-      <label class="inventory-keyword"><span class="ms" aria-hidden="true">search</span>
-        <input class="input" type="search" id="f-q" value="${esc(ui.q)}" oninput="if(!event.isComposing) queueInventorySearch(this)"
+      <input class="input" type="search" id="f-q" value="${esc(ui.q)}" oninput="if(!event.isComposing) queueInventorySearch(this)"
           oncompositionstart="clearTimeout(inventorySearchTimer)" oncompositionend="queueInventorySearch(this)"
-          aria-label="在庫を検索" placeholder="管理番号・型番・商品名・S/N"></label>
+          aria-label="在庫を検索" placeholder="管理番号・型番・商品名・S/N">
       <button type="submit" class="btn pri">検索</button>
     </form>
     <details class="inventory-fold" ${ui.listFiltersOpen ? 'open' : ''} ontoggle="toggleListFilters(this)">
