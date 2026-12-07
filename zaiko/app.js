@@ -78,6 +78,8 @@ function priceCell(i) {
   const cost = Number(costOf(i));
   return row('楽天', chPrice(i, 'rakuten'), '楽天での販売価格（出品情報の価格）')
        + row('Amazon', chPrice(i, 'amazon'), 'Amazonでの販売価格（出品情報の価格）')
+       + row('仕入れ価格', i.price > 0 ? Number(i.price) : null, '仕入手数料を含まない価格')
+       + itemEconomics(i)
        + row('原価', cost > 0 ? cost : null, '仕入価格＋手数料（inventory_items.cost）')
        + priceCheckTag(i);        // 管理者だけ。列は増やさない
 }
@@ -1586,12 +1588,7 @@ function viewList() {
             <option value="no"${ui.fQr === 'no' ? ' selected' : ''}>未印刷だけ</option>
             <option value="yes"${ui.fQr === 'yes' ? ' selected' : ''}>QR印刷済みだけ</option>
           </select></label>
-          <label>並び順<select class="input" id="f-sort" onchange="setSort(this.value)"
-                  title="在庫DBへ登録された日時（created_at）で並べます">
-            <option value="new"${ui.sort === 'new' ? ' selected' : ''}>登録が新しい順</option>
-            <option value="old"${ui.sort === 'old' ? ' selected' : ''}>登録が古い順</option>
-            <option value="id"${ui.sort === 'id' ? ' selected' : ''}>管理番号順</option>
-          </select></label>`
+`
         : `<label>在庫状態<select class="input" id="f-stock" onchange="onFilter()">
             <option value="">全在庫状態</option>
             ${STOCK_LABELS.map(s => `<option${ui.fStock === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}
@@ -2151,6 +2148,14 @@ function unitsFiltered(ignoreTab, ignoreList) {
 function sortUnits(rows) {
   const regAt = (r) => String((r.kind === 'item' ? r.i.created_at : r.m.created_at) || '');
   const byId = (a, b) => String(a.i.id).localeCompare(String(b.i.id), 'ja');
+  if (canAdmin() && ['high','low'].includes(ui.sort)) {
+    const prices = new Map(rows.map(row => [row, listSalePrice(row)]));
+    return rows.sort((a,b) => {
+      const x = prices.get(a), y = prices.get(b);
+      if (x == null || y == null) return Number(x == null) - Number(y == null) || byId(a,b);
+      return (ui.sort === 'high' ? y-x : x-y) || byId(a,b);
+    });
+  }
   if (ui.sort === 'id') return rows.sort(byId);
   const dir = ui.sort === 'old' ? 1 : -1;
   return rows.sort((a, b) => {
@@ -2454,7 +2459,7 @@ function unitsBodyHtml() {
   const pick = canEdit(), full = canAdmin();
   const ckIdx = stocktakeIndex();
   const heading = listFilterLabels().length ? '検索結果' : (ui.fScope === 'all' ? '全在庫' : '全拠点の現在庫');
-  return `<div class="inventory-results"><h2 id="inventory-results-title" tabindex="-1">${heading} <span>${rows.length.toLocaleString('ja-JP')}件</span></h2>${pager}</div>
+  return `<div class="inventory-results"><h2 id="inventory-results-title" tabindex="-1">${heading} <span>${rows.length.toLocaleString('ja-JP')}件</span></h2><div class="inventory-pager">${inventorySortControl()}${pager}</div></div>
     <div class="table-wrap"><table class="t unittbl">
     <colgroup>${(full ? (pick ? UNIT_COLS_PICK : UNIT_COLS)
                        : (pick ? WARE_COLS_PICK : WARE_COLS)).map(w => `<col style="width:${w}">`).join('')}</colgroup>
@@ -7620,6 +7625,8 @@ function priceBox(it) {
   return `<div class="prices">
     ${cel('原価', cost ? yen(cost) : '—')}
     ${cel('販売予定価格', plan == null ? '—' : yen(plan))}
+    ${cel('仕入れ価格', it.price > 0 ? yen(it.price) : '—')}
+    ${itemEconomics(it)}
     ${cel('実際の販売価格', sold == null ? '—' : yen(sold))}
     ${cel(sold != null ? '利益' : '想定利益',
           gain == null || !cost ? '—' : yen(gain),

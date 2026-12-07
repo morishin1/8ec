@@ -12,6 +12,7 @@ function inventory(role = 'admin') {
     window: { addEventListener() {} }, document: { addEventListener() {}, getElementById() { return { style: {} }; } },
     location: { pathname: '/zaiko/list', search: '?view=individual' }, URLSearchParams
   });
+  vm.runInContext(readFileSync(path.join(__dirname, '../zaiko/inventory-economics.js'), 'utf8'), app);
   vm.runInContext(source, app);
   const { db, me, ui, shownItemIds } = vm.runInContext('({ db, me, ui, shownItemIds })', app);
   me.role = role;
@@ -99,4 +100,14 @@ test('600件目より後も最終ページまで到達でき、全選択は表�
   db.items[0].serial = '時短';
   assert.deepEqual(Array.from(shownItemIds()), ['001']);
   assert.equal(ui.listPage, 1);
+});
+
+test('損益分岐と成約価格別利益・価格未設定の扱い', () => {
+  const {app} = inventory();
+  const st = {fee_rate:0.1,fixed_cost:0,shipping_cost:800};
+  assert.equal(app.minimumSalePrice(10000,st),12000);
+  assert.ok(app.profitAt(11999,10000,st).profit < 0);
+  assert.equal(app.profitAt(15000,10000,st).profit,2700);
+  assert.equal(app.profitAt(14000,10000,st).profit,1800);
+  assert.equal(app.minimumSalePrice(10000,{...st,shipping_cost:null}),null);
 });
