@@ -1525,6 +1525,7 @@ function viewList() {
     <div class="inventory-head">
       <h1>在庫一覧</h1>
       ${canAdmin() ? `<div class="inventory-actions">
+        ${salesReviewButton()}
         <button class="btn sm lime" onclick="openImport()"><span class="ms">upload_file</span>商品取込</button>
         <details class="inventory-more"><summary class="btn sm ghost">その他の操作</summary>
           <div>
@@ -7466,6 +7467,7 @@ function viewItem() {
       </div>
       ${itemNotesHtml(it, m)}
       ${priceBox(it)}
+      ${salesReviewButton(it.product_code)}
       ${guardNote()}
       <div class="ops">
         ${op('assignment_ind', '貸出', `sheetLoan('${esc(it.id)}')`, true, it.status === '在庫')}
@@ -7727,6 +7729,7 @@ function viewProd() {
     `<button class="${ui.tab === k ? 'on' : ''}" onclick="setTab('${k}')"><span class="ms">${ic}</span>${lb}${
       k === 'units' && ind ? `<span class="n">${s.total}</span>` : ''}${
       k === 'sales' ? `<span class="n">${prodLiveOn(p).length}</span>` : ''}</button>`).join('')}</div>
+  ${salesReviewButton(p.code)}
   <div id="tabBody">${body(p)}</div>`;
 }
 

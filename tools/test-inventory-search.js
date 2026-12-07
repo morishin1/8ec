@@ -111,3 +111,26 @@ test('損益分岐と成約価格別利益・価格未設定の扱い', () => {
   assert.equal(app.profitAt(14000,10000,st).profit,1800);
   assert.equal(app.minimumSalePrice(10000,{...st,shipping_cost:null}),null);
 });
+
+test('成約集計は同一商品・販路・期間の実売だけを使う', () => {
+  const {app,db} = inventory();
+  const now=Date.parse('2026-12-08T12:00Z');
+  db.items = ['a','b','unknown','unsold','old'].map((id,n)=>({id,product_code:'P',
+    sold_channel:'amazon',sold_price:(n+1)*100,status:id==='unsold'?'在庫':'売却済'}));
+  db.soldAt={a:'2026-12-02',b:'2026-12-03',old:'2025-12-01'};
+  const groups=app.salesGroupsFor(['P'],7,now);
+  assert.equal(groups.length,1);
+  assert.equal(groups[0].rows.length,2);
+  assert.equal(groups[0].median,150);
+});
+
+test('価格順は全結果に適用し、どちらの方向でも未設定を末尾にする', () => {
+  const {app,ui} = inventory();
+  const rows=Array.from({length:63},(_,n)=>({kind:'qty',m:{unit_price:n||null},i:{id:String(n)}}));
+  ui.sort='high';
+  assert.equal(app.sortUnits(rows)[0].m.unit_price,62);
+  assert.equal(rows.at(-1).m.unit_price,null);
+  ui.sort='low';
+  assert.equal(app.sortUnits(rows)[0].m.unit_price,1);
+  assert.equal(rows.at(-1).m.unit_price,null);
+});
