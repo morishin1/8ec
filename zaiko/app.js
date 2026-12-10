@@ -9047,7 +9047,7 @@ function monthlyStocktakeTable(rows) {
       <td>${stockDateFormat.format(new Date(st.started_at))}</td><td>${esc(st.scope_location_id ? locPath(st.scope_location_id) : '全拠点')}</td>
       <td>${st.status === 'open' ? '実施中' : '締め済み'}</td><td>${counts ? `<details><summary>${Number(counts.checked_count) + Number(counts.missing_count)}／${counts.book_count}台</summary>
         <div class="meta">現物確認済み ${counts.checked_count}台 · 差異確定 ${counts.missing_count}台 · 未確認 ${counts.unchecked_count}台 · 帳簿外現物 ${counts.extra_count}台</div></details>` : '集計未取得'}</td>
-      <td>${esc(st.actor || '—')}</td></tr>`).join('')}</tbody></table></div>`;
+      <td>${esc(st.actor || '—')} ${typeof discoveryHistoryButton==='function' ? discoveryHistoryButton(st.id) : ''}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function viewStock() {
