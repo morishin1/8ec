@@ -9152,6 +9152,7 @@ function viewStock() {
         <span class="ms">qr_code_scanner</span>${month}分の棚卸を続ける（QR読取）</button>
       <button class="btn" onclick="openCloseStocktake()" ${dis()}>${month}分の結果を確認して締める</button>
     </div>
+    ${typeof stockFinder === "function" ? stockFinder() : ""}
     ${history}
     <p class="meta">現物があれば一覧の［確認］でも記録できます。現物がないと確定した場合は［見つからない］を選んでください。</p>
     ${p.done ? `<button class="btn sm ghost" onclick="printCheckedLabels()">
