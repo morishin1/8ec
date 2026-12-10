@@ -216,7 +216,7 @@ const ui = {
   screen: 'dash', itemId: null, prodId: null, locId: null,
   ...DEFAULT_LIST_FILTERS, listPage: 1,
   fAction: '', hq: '', regKind: 'ind', made: null, tab: 'info',
-  drafts: {}, labelSel: {}, stScope: '', loaded: false, sel: {}, selItems: {}, fBatch: null, doneBatch: null,
+  drafts: {}, labelSel: {}, stScope: '', stMonth: '', loaded: false, sel: {}, selItems: {}, fBatch: null, doneBatch: null,
   listFiltersOpen: false, listStatsOpen: false, batchLoadError: false,
   locScoped: false,          // 棚卸画面の初期拠点を設定したか
   saleTab: 'todo',           // 販売一覧のタブ。'todo' 未発送 / 'done' 発送済み
@@ -709,12 +709,13 @@ const WARE_TX_COLS = ['id', 'actor', 'action', 'occurred_at'].join(',');
 
 
 // 1応答の上限を超えた個体と型番も、主キー順に続きから読む。
-async function loadInventoryRows(table, columns, key) {
+async function loadInventoryRows(table, columns, key, match) {
   const rows = [];
   const pageSize = 500;
   let cursor = null;
   for (;;) {
     let query = sb.from(table).select(columns).order(key).limit(pageSize);
+    if (match) query = query.match(match);
     if (cursor !== null) query = query.gt(key, cursor);
     const { data, error } = await query;
     if (error) return { error };
@@ -737,8 +738,8 @@ async function loadAll() {
     loadInventoryRows('inventory_products', full ? '*' : WARE_PROD_COLS, 'code'),
     sb.from('inventory_transactions').select(full ? '*' : WARE_TX_COLS)
       .order('occurred_at', { ascending: false }).limit(300),
-    sb.from('inventory_stocktakes').select('*').order('started_at', { ascending: false }).limit(20),
-    sb.from('inv_stocktake_summary').select('*').order('started_at', { ascending: false }).limit(24)
+    loadInventoryRows('inventory_stocktakes', '*', 'id'),
+    loadInventoryRows('inv_stocktake_summary', '*', 'stocktake_id')
   ];
   /* ここから下は管理者だけ。**倉庫メンバーのときは問い合わせ自体を作らない。** */
   const admQ = !full ? [] : [
@@ -805,7 +806,7 @@ async function loadAll() {
   db.channels = (ch.error ? [] : (ch.data || [])).concat(cl.error ? [] : (cl.data || []));
   reindexChannels();
   db.tx = t.data || [];
-  const sts = s.data || [];
+  const sts = (s.data || []).sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
   db.stocktake = sts.find(x => x.status === 'open') || null;
   db.stPast = sts.filter(x => x.status !== 'open');
   await loadStocktakeItems();
@@ -819,8 +820,10 @@ async function loadAll() {
 async function loadStocktakeItems() {
   db.stChecked = [];
   if (!db.stocktake) return;
-  const { data, error } = await sb.from('inventory_stocktake_items')
-    .select('*').eq('stocktake_id', db.stocktake.id).limit(LOAD_LIMIT);
+  const id = db.stocktake.id;
+  const { data, error } = await loadInventoryRows('inventory_stocktake_items', '*', 'item_id', { stocktake_id: id });
+  if (!db.stocktake || id !== db.stocktake.id) return;
+  db.stCheckError = !!error;
   if (!error) db.stChecked = data || [];
 }
 
@@ -1000,6 +1003,7 @@ function applyRoute(r) {
     ui.sel = {}; ui.selItems = {};
     ui.fBatch = batchId;
   }
+  if (r.screen === 'stock') ui.stMonth = '';
   ui.screen = r.screen;
   ui.itemId = r.itemId || null;
   ui.prodId = r.prodId || null;
@@ -2938,7 +2942,7 @@ function stocktakeBar() {
   return `<div class="stbar">
     <span class="ms">fact_check</span>
     <div class="bx">
-      <div class="t">棚卸実施中　帳簿在庫 ${p.total}　現物確認済み ${p.done}　差異確定 ${p.missing}　未確認 ${p.left}${
+      <div class="t">${stocktakeMonth(db.stocktake.started_at)}分の棚卸を実施中　帳簿在庫 ${p.total}　現物確認済み ${p.done}　差異確定 ${p.missing}　未確認 ${p.left}${
         p.extra ? `　帳簿外現物 ${p.extra}` : ''}　処理済み ${p.handled} / ${p.total}</div>
       <div class="prog" style="margin-top:6px"><i style="width:${p.pct}%"></i></div>
     </div>
@@ -3527,7 +3531,7 @@ function prodLiveOn(p) {
 function statusTag(s, big, stale) {
   const red = stale === true;
   const title = stale == null ? ''
-    : ` title="今月の棚卸：${red ? '未確認' : '確認済'}"`;
+    : ` title="対象の棚卸：${red ? '未確認' : '確認済'}"`;
   return `<span class="tag st-${esc(s)}${big ? ' big' : ''}${red ? ' stale' : ''}"${title}><span class="ms">${
     STATUS_ICON[s] || 'inventory_2'}</span>${esc(s)}</span>`;
 }
@@ -8970,71 +8974,136 @@ function stRow(itemId, note, acts) {
   </div>`;
 }
 
-/* これまでの棚卸。数えるのはDB側（inv_stocktake_summary）。
-   ブラウザで stocktake_items を何千行も読んで数えたりはしない */
-function pastStocktakeTable() {
-  const rows = (db.stSummary || []).filter(x => x.status !== 'open');
-  if (!rows.length) {
-    return db.stPast.length
-      ? `<div class="empty">集計（inv_stocktake_summary）がまだ読めません。migrationの適用後に出ます。</div>`
-      : '<div class="empty">まだ実施していません。</div>';
-  }
-  return `<div class="table-wrap"><table class="t">
-    <thead><tr><th>実施</th><th>範囲</th><th>担当</th>
-      <th class="r num">帳簿在庫</th><th class="r num">現物確認済み</th><th class="r num">差異確定</th>
-      <th class="r num">未確認</th><th class="r num">帳簿外現物</th></tr></thead>
-    <tbody>${rows.map(s => `<tr>
-      <td class="nowrap meta">${fmtDT(s.started_at)}</td>
-      <td>${esc(s.scope_location_id ? locPath(s.scope_location_id) : 'すべて')}</td>
-      <td class="meta">${esc(s.actor || '')}</td>
-      <td class="r num">${s.book_count}</td>
-      <td class="r num">${s.checked_count}</td>
-      <td class="r num${s.missing_count ? ' minus' : ''}">${s.missing_count}</td>
-      <td class="r num${s.unchecked_count ? ' minus' : ''}">${s.unchecked_count}</td>
-      <td class="r num">${s.extra_count}</td></tr>`).join('')}</tbody></table></div>
-    <p class="meta" style="margin:8px 0 0">「差異確定」は、その棚卸で現物が無いことを人が確認した台数です
-      （<code>missing_at</code> から数えています。履歴を期間で切った推測ではありません）。
-      「未確認」が0なら、帳簿在庫の全台が現物ありか現物なし確認済みのどちらかに確定しています。</p>`;
+// 棚卸の対象月は、締めた日や端末のタイムゾーンにかかわらず、日本で開始した月。
+const stockMonthFormat = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long'
+});
+const stockDateFormat = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', dateStyle: 'short', timeStyle: 'short'
+});
+function stocktakeMonth(value = Date.now()) {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? stockMonthFormat.format(date) : '';
+}
+// 閉じた回は保存済みの集計、進行中の回は直近のQR・手動確認を反映した件数を使う。
+function monthlyStocktakeRows() {
+  const summaries = new Map(db.stSummary.map(s => [String(s.stocktake_id), s]));
+  const sessions = db.stocktake ? [db.stocktake, ...db.stPast] : db.stPast;
+  return sessions.map(st => {
+    let counts = summaries.get(String(st.id));
+    if (st.status === 'open' && !db.stCheckError) {
+      const p = stocktakeProgress();
+      counts = { book_count: p.total, checked_count: p.done, missing_count: p.missing,
+        unchecked_count: p.left, extra_count: p.extra };
+    }
+    return { st, month: stocktakeMonth(st.started_at), counts };
+  });
+}
+
+function stockMonthPicker(rows, selected, current) {
+  // 未実施月も選べる。過去12か月と、それ以前の最初の棚卸までを並べる。
+  const cursor = new Date(Date.now() + 9 * 3600000);
+  cursor.setUTCDate(1);
+  cursor.setUTCHours(0, 0, 0, 0);
+  const oldest = new Date(cursor);
+  oldest.setUTCMonth(oldest.getUTCMonth() - 11);
+  const stop = rows.reduce((earliest, r) => Math.min(earliest, Date.parse(r.st.started_at)), oldest.getTime());
+  const months = [];
+  do {
+    const month = stocktakeMonth(cursor);
+    months.push(`<option value="${month}"${selected === month ? ' selected' : ''}>${month}${month === current ? '（今月）' : ''}</option>`);
+    cursor.setUTCMonth(cursor.getUTCMonth() - 1);
+  } while (stocktakeMonth(cursor) === stocktakeMonth(stop) || cursor.getTime() >= stop);
+  return `<label class="stock-month-picker">対象月 <select class="input" onchange="setStockMonth(this.value)">${months.join('')}</select></label>`;
+}
+function setStockMonth(month) {
+  ui.stMonth = month === stocktakeMonth() ? '' : month;
+  ui.stTab = 'todo';
+  render();
+}
+
+function monthlyStocktakeOverview(rows) {
+  if (!rows.length) return '<p class="lead">未開始 · 実施 0回</p>';
+  const complete = rows.every(r => r.counts);
+  const sum = key => rows.reduce((n, r) => n + Number(r.counts[key]), 0);
+  const state = rows.some(r => r.st.status === 'open') ? '実施中' : '締め済み';
+  const status = `<p class="lead">${state} · 実施 ${rows.length}回</p>`;
+  if (!complete) return status + '<p class="sub">台数を取得できませんでした。画面を再読み込みしてください。</p>';
+  const total = sum('book_count'), done = sum('checked_count'), missing = sum('missing_count');
+  const handled = done + missing;
+  const rate = total ? (handled === total ? 100 : Math.min(99.9, Math.round(handled * 1000 / total) / 10)) : 0;
+  return status + `<div class="stock-progress"><strong>棚卸進捗 ${rate}%</strong>　処理済み ${handled}台 ／ 対象 ${total}台
+      <div class="prog"><i style="width:${rate}%"></i></div></div>
+    <div class="stock-counts"><span>現物確認済み <b>${done}台</b></span><span>未確認 <b>${sum('unchecked_count')}台</b></span>
+      <span>差異確定 <b>${missing}台</b></span><span>帳簿外現物 <b>${sum('extra_count')}台</b></span></div>
+    ${rows.length > 1 ? '<p class="meta">台数は各回の延べ台数です。同じ個体を別の回で確認した場合は各回に数えます。</p>' : ''}`;
+}
+
+function monthlyStocktakeTable(rows) {
+  if (!rows.length) return '';
+  return `<div class="sec">この月の実施一覧</div>
+    <div class="table-wrap"><table class="t"><thead><tr><th>開始日時</th><th>対象拠点</th><th>状態</th><th>処理済み／対象</th><th>担当</th></tr></thead>
+    <tbody>${rows.map(({ st, counts }) => `<tr>
+      <td>${stockDateFormat.format(new Date(st.started_at))}</td><td>${esc(st.scope_location_id ? locPath(st.scope_location_id) : '全拠点')}</td>
+      <td>${st.status === 'open' ? '実施中' : '締め済み'}</td><td>${counts ? `<details><summary>${Number(counts.checked_count) + Number(counts.missing_count)}／${counts.book_count}台</summary>
+        <div class="meta">現物確認済み ${counts.checked_count}台 · 差異確定 ${counts.missing_count}台 · 未確認 ${counts.unchecked_count}台 · 帳簿外現物 ${counts.extra_count}台</div></details>` : '集計未取得'}</td>
+      <td>${esc(st.actor || '—')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function viewStock() {
-  if (!db.stocktake) {
+  const current = stocktakeMonth();
+  const selected = ui.stMonth || current;
+  const all = monthlyStocktakeRows();
+  const rows = all.filter(r => r.month === selected);
+  const top = `<div class="stock-month-head"><h1>${selected}分の棚卸</h1>${stockMonthPicker(all, selected, current)}</div>
+    ${monthlyStocktakeOverview(rows)}`;
+  const history = monthlyStocktakeTable(rows);
+  const st = db.stocktake;
+  const month = st && stocktakeMonth(st.started_at);
+  if (selected !== current && selected !== month) {
+    return top + (history || '<p class="sub">この月に開始した棚卸はありません。</p>');
+  }
+  if (st && selected !== month) {
+    return `${top}<div class="warnbox"><span class="ms">event</span><div>
+      <strong>${month}分の棚卸を実施中です。</strong><br>QR読取・一覧での確認は${month}分に記録されます。
+      ${current}分を始めるには、先に${month}分の結果を確認して締めてください。</div></div>
+      <div class="stock-month-actions">
+        <button class="btn" onclick="setStockMonth('${month}')">${month}分の棚卸を続ける</button>
+        <button class="btn lime" onclick="openCloseStocktake()" ${dis()}>${month}分の結果を確認して締める</button>
+      </div>${history}`;
+  }
+  if (!st) {
     const scope = ui.stScope;
     // 対象は帳簿在庫（在庫・出品中）。貸出中・予約中・販売予約・売却済・廃棄は
     // そもそも現物を確認しに行けないので数えない（inv_start_stocktake と同じ条件）
     const n = db.items.filter(i => IN_STOCK.includes(i.status)
       && (!scope || locTree(scope).includes(i.location_id))).length;
-    return `<h1>棚卸</h1>
-      <p class="lead">登録されている在庫と実際の現物を照合します</p>
-      <p class="sub" style="margin:4px 0 18px">帳簿の在庫（<strong>在庫・出品中</strong>）が
-        本当に手元にあるかを照合します。始めると、その範囲が「未確認」に並びます。
-        QRを連続で読み取るか、［確認］を押して潰していきます。</p>
+    const closed = rows.length > 0;
+    const last = db.stPast[0];
+    return `${top}
+      ${!closed && last ? `<p class="sub">前回は${stocktakeMonth(last.started_at)}分の棚卸を締めました。</p>` : ''}
       ${guardNote()}
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;max-width:620px">
-        <select class="input" style="flex:1 1 220px" onchange="ui.stScope=this.value;render()">
-          <option value="">すべて</option>
-          ${locsOrdered().filter(l => locLive(l) || scope === l.id)
-              .map(l => `<option value="${esc(l.id)}"${scope === l.id ? ' selected' : ''}>${esc(locLabel(l.id))}</option>`).join('')}
-        </select>
+      <div class="stock-month-actions">
+        <label>対象拠点
+          <select class="input" onchange="ui.stScope=this.value;render()">
+            <option value="">全拠点</option>
+            ${locsOrdered().filter(l => locLive(l) || scope === l.id)
+                .map(l => `<option value="${esc(l.id)}"${scope === l.id ? ' selected' : ''}>${esc(locLabel(l.id))}</option>`).join('')}
+          </select>
+        </label>
+        <button class="btn ${closed ? 'ghost' : 'lime'}" onclick="startStocktake('${current}')" ${dis()}>
+          <span class="ms">play_circle</span>${current}分の棚卸を${closed ? '追加で' : ''}開始</button>
       </div>
-      <button class="btn lime" style="min-height:56px;margin-top:12px" onclick="startStocktake()" ${dis()}>
-        <span class="ms">play_circle</span>棚卸開始（帳簿在庫 ${n}台）</button>
-      <p class="meta" style="margin:8px 0 0">${scope
-        ? `いまの範囲は <strong>${esc(locLabel(scope))}</strong> です。
-           ほかの拠点も数えるときは「すべて」に変えてください。<br>`
-        : ''}貸出中・予約中・販売予約・売却済・廃棄は対象に入りません
-        （現物を確認しに行けないため）。未確認の数にも混ざりません。</p>
+      <p class="meta">対象は「在庫」「出品中」の ${n}台です。開始後、現物のQRを読むか、一覧の［確認］を押してください。</p>
 
-      <div class="sec">これまでの棚卸</div>
-      ${pastStocktakeTable()}`;
+      ${history}`;
   }
 
-  const st = db.stocktake;
+  if (db.stCheckError) return top + history + '<p class="warnbox">現物の一覧を取得できませんでした。画面を再読み込みしてください。</p>';
   // 数え方も一覧の仕分けも stocktakeBuckets / stocktakeProgress 1本に通す
   const p = stocktakeProgress();
   const b = stocktakeBuckets();
   const tab = ['done', 'missing', 'extra'].includes(ui.stTab) ? ui.stTab : 'todo';
-  const when = new Date(st.started_at);
 
   const list = tab === 'todo'
     ? (b.todo.length ? `<div class="stlist">${b.todo.map(x => {
@@ -9046,7 +9115,7 @@ function viewStock() {
       }).join('')}</div>`
       : `<div class="empty">未確認は0台です。帳簿在庫 ${p.total}台すべてについて、
           現物があったか、現物が無いことを確認したかのどちらかに確定しました。
-          「棚卸を終了」を押してください。</div>`)
+          ［結果を確認して締める］へ進んでください。</div>`)
     : tab === 'done'
     ? (b.done.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
         <button class="btn sm" onclick="printCheckedLabels()">
@@ -9075,32 +9144,18 @@ function viewStock() {
       )).join('')}</div>`
       : '<div class="empty">ありません。</div>');
 
-  return `<h1>${when.getMonth() + 1}月の棚卸</h1>
-    <div class="sum" style="margin:14px 0 10px">
-      <div><div class="lbl">帳簿在庫</div><div class="v">${p.total}<span class="u">台</span></div></div>
-      <div><div class="lbl">現物確認済み</div><div class="v add">${p.done}<span class="u">台</span></div></div>
-      <div><div class="lbl">差異確定</div><div class="v${p.missing ? ' minus' : ''}">${p.missing}<span class="u">台</span></div></div>
-      <div><div class="lbl">未確認</div><div class="v${p.left ? ' err' : ''}">${p.left}<span class="u">台</span></div></div>
-      <div><div class="lbl">帳簿外現物</div><div class="v">${p.extra}<span class="u">台</span></div></div>
-    </div>
-    <div class="prog"><i style="width:${p.pct}%"></i></div>
-    <div class="meta" style="margin:6px 0 2px">
-      <strong>棚卸処理済み ${p.handled} / ${p.total}（${p.rate}%）</strong>　
-      ${esc(st.scope_location_id ? locPath(st.scope_location_id) : 'すべて')}　開始 ${fmtDT(st.started_at)}<br>
-      残り <strong>${p.left}台</strong>。未確認は「まだ現物を確認できていない帳簿在庫」で、紛失という意味ではありません。
-      現物が無いと確定したものは［見つからない］で差異確定にしてください（自動では不明にしません）。</div>
+  return `${top}
+    ${month !== current ? `<p class="sub">QR読取・一覧での確認は${month}分に記録されます。</p>` : ''}
     ${guardNote()}
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn lime" style="min-height:56px;flex:1 1 220px" onclick="openScan('stocktake')" ${dis()}>
-        <span class="ms">qr_code_scanner</span>連続読取</button>
-      <button class="btn" style="min-height:56px" onclick="printCheckedLabels()" ${p.done ? '' : 'disabled'}
-        title="${p.done ? '今回の棚卸で確認済みになった帳簿在庫だけをQRラベル画面へ渡します' : 'まだ確認済みの個体がありません'}">
-        <span class="ms">qr_code_2</span>確認済み${p.done}台のQRを印刷</button>
-      <button class="btn" style="min-height:56px" onclick="openCloseStocktake()" ${dis()}>棚卸を終了</button>
+    <div class="stock-month-actions">
+      <button class="btn lime" onclick="openScan('stocktake')" ${dis()}>
+        <span class="ms">qr_code_scanner</span>${month}分の棚卸を続ける（QR読取）</button>
+      <button class="btn" onclick="openCloseStocktake()" ${dis()}>${month}分の結果を確認して締める</button>
     </div>
-    <p class="meta" style="margin:8px 0 0">QRは<strong>新しく発行しません</strong>。
-      いまの管理番号のラベルをもう一度出すだけで、管理番号もQRのURLも変わりません。
-      棚卸は<strong>現物を確認した記録</strong>なので、在庫の状態・在庫数・出品状態・8RENTは変わりません。</p>
+    ${history}
+    <p class="meta">現物があれば一覧の［確認］でも記録できます。現物がないと確定した場合は［見つからない］を選んでください。</p>
+    ${p.done ? `<button class="btn sm ghost" onclick="printCheckedLabels()">
+      <span class="ms">qr_code_2</span>確認済み${p.done}台のQRを印刷</button>` : ''}
 
     <div class="tabs2 sttabs" style="margin-top:22px">
       <button class="${tab === 'todo' ? 'on' : ''}" onclick="setStTab('todo')">
@@ -9121,8 +9176,11 @@ function setStTab(k) { ui.stTab = k; render(); }
 function openCloseStocktake() {
   const p = stocktakeProgress();
   if (!p.open) return;
+  if (db.stCheckError) { toast('現物の一覧を再読み込みしてから締めてください'); return; }
   const todo = stocktakeBuckets().todo;
-  openModal('棚卸を終了しますか', `
+  const st = db.stocktake;
+  const month = stocktakeMonth(st.started_at);
+  openModal(`${month}分の棚卸を締めますか？`, `
     <div class="sum" style="margin-bottom:12px">
       <div><div class="lbl">帳簿在庫</div><div class="v">${p.total}<span class="u">台</span></div></div>
       <div><div class="lbl">現物確認済み</div><div class="v add">${p.done}<span class="u">台</span></div></div>
@@ -9152,36 +9210,46 @@ function openCloseStocktake() {
   `, [
     ['やめる', 'closeModal()', 'btn ghost'],
     ...(p.done ? [['確認済みのQRを印刷', 'closeModal();printCheckedLabels()', 'btn ghost']] : []),
-    [p.left ? `未確認 ${p.left}台を残して終了する` : '棚卸を終了する',
-     'closeModal();closeStocktake(true)', p.left ? 'btn danger' : 'btn lime']
+    [p.left ? `未確認 ${p.left}台を残して${month}分を締める` : `${month}分を締める`,
+     `closeModal();closeStocktake(${Number(st.id)})`, p.left ? 'btn danger' : 'btn lime']
   ]);
 }
 
-async function startStocktake() {
+async function startStocktake(displayedMonth) {
+  if (db.stocktake || !canEdit()) return;
+  if (displayedMonth !== stocktakeMonth()) {
+    render();
+    toast('月が変わりました。対象月を確認して開始してください');
+    return;
+  }
   const { data, error } = await sb.rpc('inv_start_stocktake', { p_scope: ui.stScope || null });
   if (error) { toast('棚卸を開始できませんでした：' + error.message); return; }
   db.stocktake = data;
   ui.stTab = 'todo';                 // 始めたら必ず「未確認」から
   await loadStocktakeItems();
   render();
-  toast('棚卸を開始しました');
+  toast(stocktakeMonth(data.started_at) + '分の棚卸を開始しました');
 }
-async function closeStocktake(confirmed) {
-  if (!db.stocktake) return;
-  const left = stocktakeProgress().left;   // 数え方は1本に統一（差異確定は未確認に入れない）
-  // 確認のモーダル（openCloseStocktake）を通っていれば、そこで見せているので聞き直さない
-  if (!confirmed && left && !confirm(`未確認が ${left} 件あります。このまま終了しますか？`)) return;
-  const { error } = await sb.rpc('inv_close_stocktake', { p_id: db.stocktake.id });
+async function closeStocktake(id) {
+  if (!canEdit() || !db.stocktake || Number(db.stocktake.id) !== id) return;
+  const month = stocktakeMonth(db.stocktake.started_at);
+  const { data, error } = await sb.rpc('inv_close_stocktake', { p_id: id });
   if (error) { toast('終了できませんでした：' + error.message); return; }
+  ui.stMonth = '';
   db.stocktake = null; db.stChecked = [];
-  const s = await sb.from('inventory_stocktakes').select('*').order('started_at', { ascending: false }).limit(20);
-  if (!s.error) { db.stPast = (s.data || []).filter(x => x.status !== 'open'); }
+  if (data) db.stPast = [data, ...db.stPast.filter(x => x.id !== data.id)];
+  const s = await loadInventoryRows('inventory_stocktakes', '*', 'id');
+  if (!s.error) {
+    db.stPast = (s.data || []).filter(x => x.status !== 'open').sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
+    db.stocktake = (s.data || []).find(x => x.status === 'open') || null;
+    if (db.stocktake) await loadStocktakeItems();
+  }
   // 「これまでの棚卸」に今回の結果を出す。数えるのはDB側（inv_stocktake_summary）
-  const sm = await sb.from('inv_stocktake_summary').select('*')
-    .order('started_at', { ascending: false }).limit(24);
+  const sm = await loadInventoryRows('inv_stocktake_summary', '*', 'stocktake_id');
   if (!sm.error) db.stSummary = sm.data || [];
+  await loadDoneStocktake();
   render();
-  toast('棚卸を終了しました');
+  toast(month + '分の棚卸を締めました');
 }
 
 /* ===== 9. 保管場所 ===== */
@@ -12716,7 +12784,7 @@ async function unmarkMissing(id) {
 /* ---------------------------------------------------------------- QRスキャナ */
 let scan = { on: false, mode: 'lookup', stream: null, raf: null, last: {}, canvas: null, done: 0 };
 
-const SCAN_TITLE = { stocktake: '棚卸：連続読取', in: '入庫：QRを読む', out: '出庫：QRを読む' };
+const SCAN_TITLE = { in: '入庫：QRを読む', out: '出庫：QRを読む' };
 
 function openScan(mode) {
   scan.mode = mode || 'lookup';
@@ -12724,7 +12792,9 @@ function openScan(mode) {
   scan.last = {};
   scan.done = 0;
   $('scan').classList.add('on');
-  $('scanTitle').textContent = SCAN_TITLE[scan.mode] || 'QRコードを読み取る';
+  $('scanTitle').textContent = scan.mode === 'stocktake' && db.stocktake
+    ? `${stocktakeMonth(db.stocktake.started_at)}分の棚卸：連続読取`
+    : SCAN_TITLE[scan.mode] || 'QRコードを読み取る';
   updateScanCount();
   renderScanSim();
   $('scanNoCam').style.display = 'none';

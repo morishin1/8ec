@@ -312,6 +312,14 @@ table.t tr.clk:hover td{background:var(--n100)}
 /* 棚卸の一覧（未確認／確認済み／帳簿外現物）。
    現場ではスマホで見るので、表ではなく1件1行のカードにする。
    241台ぶん縦に並ぶので、1行は低く、横スクロールは出さない。 */
+.stock-month-head,.stock-month-picker,.stock-counts{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stock-month-head{justify-content:space-between;margin-bottom:12px}
+.stock-month-picker{font-weight:700}.stock-month-picker select{width:auto}
+.stock-progress{margin:12px 0}.stock-progress .prog{margin-top:6px}
+.stock-counts{gap:8px 20px;margin:10px 0 14px}
+.stock-month-actions{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stock-month-actions label{display:grid;gap:4px;font-weight:700}
+.stock-month-actions .btn{min-height:44px;white-space:normal}
 .stlist{display:grid;gap:8px}
 .stlist .r{background:var(--l100);border-radius:var(--r2);padding:10px 12px;
   display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1243,6 +1251,6 @@ table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border
 <script src="/zaiko/sns.js"></script>
 <script src="/zaiko/sales-quantity.js?v=20261206-sales"></script>
 <script src="/zaiko/inventory-economics.js?v=2"></script>
-<script src="/zaiko/app.js?v=20261208-sales-history"></script>
+<script src="/zaiko/app.js?v=20261210-monthly-stocktake"></script>
 </body>
 </html>
