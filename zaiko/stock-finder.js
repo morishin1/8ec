@@ -27,6 +27,7 @@ function stockFinder() {
     <option value="">${title}（すべて）</option>${[...new Set([...rows.map(r=>r[field]),f[field]].filter(Boolean))].sort().map(v=>`<option ${v===f[field]?'selected':''} value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`;
   return `<details class="card" ${f.active?'open':''} ontoggle="if(this.isConnected)finderState.active=this.open">
     <summary style="cursor:pointer;font-weight:bold">棚卸モード　現物から探す</summary>
+    ${canEdit() && typeof discoveryEdit==="function" ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn" onclick="discoveryEdit(${Number(f.run)})">未登録商品を発見</button>${discoveryHistoryButton(f.run)}</div>` : ''}
     <p class="meta">現物と管理番号・シリアルを照合して、1台ずつ記録してください。</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px">
       <input type="search" class="input" id="finder-input" style="flex:1;min-width:150px" aria-label="棚卸検索" placeholder="型番・商品名・部品番号・S/N" value="${esc(f.q)}" oninput="finderFilter('q',this.value)">
