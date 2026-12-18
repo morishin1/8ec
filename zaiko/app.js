@@ -748,7 +748,7 @@ async function loadAll() {
     sb.from('inventory_channel_settings').select('*'),
     sb.from('inventory_imports').select('*').order('imported_at', { ascending: false }).limit(100),
     sb.from('inventory_rental_requests').select('*').order('created_at', { ascending: false }).limit(500),
-    sb.rpc('inv_dashboard_stats'),
+    sb.rpc('inv_dashboard_period_stats'),
     sb.from('inventory_deals').select('*').order('created_at', { ascending: false }).limit(300),
     sb.from('inventory_quotes').select('*').order('id', { ascending: false }).limit(500),
     sb.from('inventory_quote_items').select('*').limit(LOAD_LIMIT),
@@ -897,8 +897,8 @@ async function loadSoldAt() {
    管理者以外はそもそも持っていないので、何もしない。 */
 async function refreshStats() {
   if (!canAdmin()) return;
-  const { data, error } = await sb.rpc('inv_dashboard_stats');
-  if (!error) db.stats = data || null;
+  const { data, error } = await sb.rpc('inv_dashboard_period_stats');
+  db.stats = error ? null : data;
 }
 
 async function refreshTx() {
@@ -1199,15 +1199,25 @@ const dis = () => canEdit() ? '' : 'disabled';
    数はすべてサーバー側（inv_dashboard_stats）が実データから数えたもので、
    画面では計算し直さない（履歴の読み込み上限に左右されないため）。
    並びは 売上 → 粗利 → 粗利率 → 販売 → 仕入 → 在庫 の順。 */
+function salesCard(label, start, end, sales, count, missing) {
+  const shortDate = value => value.slice(5).replace('-', '/');
+  const period = start.slice(0, 4) === end.slice(0, 4)
+    ? `${shortDate(start)}〜${shortDate(end)}`
+    : `${start.replaceAll('-', '/')}〜${end.replaceAll('-', '/')}`;
+  return `<section class="dash-sales-card"><h2>${label}</h2>
+    <div class="sales-amount num">${yen(sales)}</div>
+    <div class="sales-meta"><span>${esc(period)}</span><span>販売 ${Number(count)}台</span></div>
+    ${missing ? `<small>売価未登録 ${Number(missing)}台を金額から除外</small>` : ''}</section>`;
+}
+
 function plBlock() {
   const st = db.stats;
   const kpi = (label, v, note, cls) =>
     `<div class="kpi ${cls || ''}"><div class="lbl">${esc(label)}</div><div class="v num${
       cls && cls.indexOf('na') >= 0 ? ' na' : ''}">${v}</div><div class="n">${note || ''}</div></div>`;
-  if (!st) {
-    return `<div class="sec">今月の経営状況</div>
-      <div class="card" style="margin-bottom:22px">まだ集計できていません。
-        <span class="meta">migration <code>2026-09-19-dashboard-pl.sql</code> を実行すると出ます。</span></div>`;
+  if (!st?.week) {
+    return `<div class="card">売上を取得できませんでした。
+      <button class="btn sm" onclick="refreshStats().then(render)">再読み込み</button></div>`;
   }
   const n = (v) => Number(v || 0);
   const gp = n(st.gross_profit);
@@ -1218,13 +1228,13 @@ function plBlock() {
   // 粗利を出せた台数。原価か売価が入っていない個体は入らない
   const base = st.profit_count == null ? n(st.sold_count) - miss : n(st.profit_count);
   return `
+    <div class="dash-sales">
+      ${salesCard('今週の売上', st.week.start_date, st.week.end_date, st.week.sales, st.week.count, st.week.missing_price)}
+      ${salesCard('今月の売上', st.month_start, st.month_end, st.sales_sale, st.sold_count, noPriceM)}
+    </div>
+    <p class="dash-sales-note">商品販売の実売額を日本時間の販売日で集計しています。</p>
     <div class="sec">今月の経営状況<span class="secn">${esc(st.month || '')}</span></div>
     <div class="kpis pl">
-      ${kpi('今月売上', yen(n(st.sales_total)), noPriceM
-          ? `売価未登録 ${noPriceM}台は入っていません`
-          : (st.rental_available
-              ? `販売 ${yen(n(st.sales_sale))}／レンタル ${yen(n(st.sales_rental))}`
-              : '販売のみ（レンタル売上は未集計）'), 'lead')}
       ${kpi('今月粗利', yen(gp), miss ? `原価未登録 ${miss}台は除く` : '実売価格 − 原価',
           'lead' + (gp < 0 ? ' minus' : ''))}
       ${kpi('粗利率', margin == null ? '—' : margin + '%',
@@ -1233,7 +1243,6 @@ function plBlock() {
                 ? `${noPriceM ? '原価・売価が登録済み' : '原価登録済み'} ${base}台を対象`
                 : '粗利 ÷ 売上'),
           margin == null ? 'na' : '')}
-      ${kpi('今月販売台数', n(st.sold_count) + '台', miss ? `うち原価未登録 ${miss}台` : '')}
       ${kpi('今月仕入額', yen(n(st.purchase_amount)), '仕入価格＋諸費用')}
       ${kpi('今月仕入台数', n(st.purchase_count) + '台', '仕入日で集計')}
       ${kpi('現在庫原価', yen(n(st.stock_cost)), `${n(st.stock_count)}台（売却済・廃棄を除く）`)}
@@ -1756,6 +1765,11 @@ function paintSalesBadge() {
 }
 function setSaleTab(k) { ui.saleTab = (k === 'done') ? 'done' : 'todo'; render(); }
 
+const saleMonthFormat = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit' });
+const saleDateFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', dateStyle: 'short', timeStyle: 'short' });
+function saleMonthKey(at) { return at ? saleMonthFormat.format(new Date(at)) : ''; }
+function saleDateTime(at) { return at ? saleDateFormat.format(new Date(at)) : '—'; }
+
 function soldRows(tab) {
   const q = (ui.sq || '').trim().toLowerCase();
   const full = canAdmin();
@@ -1775,7 +1789,7 @@ function soldRows(tab) {
     // 未発送のタブには未発送だけ、発送済みのタブには発送済みだけ。混ぜない
     if (want === 'done' ? !r.shippedAt : !!r.shippedAt) return false;
     if (ui.fSoldCh && r.ch !== ui.fSoldCh) return false;
-    if (ui.fSold && String(r.at || '').slice(0, 7) !== ui.fSold) return false;
+    if (ui.fSold && saleMonthKey(r.at) !== ui.fSold) return false;
     if (q) {
       const hay = [r.i.id, r.i.serial, r.model, r.name, r.maker].filter(Boolean).join(' ').toLowerCase();
       if (hay.indexOf(q) < 0) return false;
@@ -1843,7 +1857,7 @@ function salesBodyHtml() {
         <td class="col-model" data-label="型番"><div class="mdl">${esc(r.model)}</div>
           ${r.maker ? `<div class="meta">${esc(r.maker)}</div>` : ''}</td>
         <td class="col-when" data-label="販売日時">${r.at
-          ? `<div class="nowrap">${esc(fmtDT(r.at))}</div>`
+          ? `<div class="nowrap">${esc(saleDateTime(r.at))}</div>`
           : '<span class="meta" title="売却の履歴が残っていません">—</span>'}</td>
         <td class="col-ch" data-label="販売先">${r.ch
           ? `<span class="tag act">${esc(chanLabel(r.ch) || r.ch)}</span>`
@@ -1880,7 +1894,7 @@ function salesBodyHtml() {
 function viewSales() {
   // 売れた月。履歴から取れたものだけ並べる
   const months = [...new Set(db.items.filter(i => i.status === '売却済')
-    .map(i => String((db.soldAt || {})[i.id] || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+    .map(i => saleMonthKey((db.soldAt || {})[i.id])).filter(Boolean))].sort().reverse();
   const chans = [...new Set(db.items.filter(i => i.status === '売却済')
     .map(i => i.sold_channel).filter(Boolean))];
   /* タブの件数は絞り込みに関係なく「いま何台あるか」を出す
@@ -7159,7 +7173,7 @@ function sheetSaleEdit(id) {
     <div class="winfo">
       <div class="wrow"><span class="k">管理番号</span><b class="num">${esc(it.id)}</b></div>
       <div class="wrow"><span class="k">販売日時</span><b>${
-        esc(fmtDT((db.soldAt || {})[it.id] || ''))}</b></div>
+        esc(saleDateTime((db.soldAt || {})[it.id]))}</b></div>
     </div>
     <label class="field" style="margin-top:14px"><span>販売先</span>
       <select class="input" id="saleEditCh" onchange="saleEditTyped()">
