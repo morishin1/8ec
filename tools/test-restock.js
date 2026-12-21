@@ -149,3 +149,40 @@ test('上段は主要操作のみ。その他を含め、権限のある各項�
     else assert.doesNotMatch(html,/仕入れ|商品登録|営業・販促|管理設定/);
   }
 });
+
+test('期間別の粗利合計・台あたり・粗利率は売価と原価の揃った個体から計算する',()=>{
+  const c=app();
+  const items=[sold('1'),sold('2',{sold_price:30000}),sold('3',{price:0}),sold('4',{purchased_on:'2026-10-01'})];
+  const [g]=c.restockGroups(items,[master],[],[],[sale('1'),sale('2'),sale('3'),sale('4','2026-11-22')],now);
+  const m=c.restockMetrics(g,30);
+  assert.equal(m.sold,3);
+  assert.equal(m.known,2);
+  assert.equal(m.total,28000);
+  assert.equal(m.unit,14000);
+  assert.equal(m.margin,56);
+  assert.equal(m.days,6);
+  assert.equal(c.restockMetrics(g,90).total,37000);
+  assert.equal(c.restockMetrics({sales:[g.sales.at(-1)]},30),null);
+  assert.equal(c.restockMetrics({sales:[g.sales[2]]},90).total,null);
+});
+
+test('各指標は補充判定をまたいで並び、同値は同順位。欠損は赤字より後ろで順位なし',()=>{
+  const c=app();
+  const data=[
+    {group:0, metrics:{sold:2,total:150,unit:75,margin:25,days:7,latest:1}},
+    {group:1, metrics:{sold:2,total:null,unit:null,margin:null,days:null,latest:4}},
+    {group:2, metrics:{sold:6,total:180,unit:30,margin:30,days:10,latest:2}},
+    {group:2, metrics:{sold:1,total:-30,unit:-30,margin:-5,days:0,latest:3}}
+  ];
+  const order=key=>c.restockOrder(data,key);
+  assert.equal(order('recommend')[0].group,0);
+  assert.deepEqual(Array.from(order('sold'),g=>g.rank),[1,2,2,4]);
+  assert.deepEqual(Array.from(order('total'),g=>g.metrics.total),[180,150,-30,null]);
+  assert.equal(order('total').at(-1).rank,null);
+  assert.equal(order('unit')[0].metrics.unit,75);
+  assert.equal(order('margin')[0].metrics.margin,30);
+  assert.equal(order('days')[0].metrics.days,0);
+  assert.equal(order('days').at(-1).rank,null);
+  assert.equal(order('latest')[0].metrics.latest,4);
+  assert.equal(data[0].group,0);
+});
