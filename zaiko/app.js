@@ -1338,6 +1338,7 @@ function viewDash() {
   return `
     <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:26px">
       <h1>ダッシュボード</h1>
+      ${typeof restockButton === 'function' ? restockButton('pri') : ''}
       <span class="meta">${fmtDT(new Date().toISOString())}　${esc(me.name)}</span>
     </div>
     ${plBlock()}
@@ -10043,6 +10044,7 @@ function regCsvMain() {
         <h2>仕入CSVでまとめて登録</h2>
         <p>毎週の仕入CSVをアップロードすると、商品・個体・仕入価格をまとめて登録できます</p>
       </div>
+      ${typeof restockButton === 'function' ? restockButton('') : ''}
       <button class="btn lime rmbtn" onclick="openImport()" ${canAdmin() ? '' : 'disabled'}>
         <span class="ms">upload_file</span>仕入CSVを取り込む</button>
     </div>

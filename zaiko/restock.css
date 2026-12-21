@@ -1,0 +1,46 @@
+#modal .mbox:has(#restock){width:min(940px,100%)}
+#restock{color:var(--ink);font-variant-numeric:tabular-nums}
+.rs-period,.rs-note,.rs-help,.rs-why,.rs-detail{font-size:13px;color:var(--n700)}
+.rs-controls,.rs-fields{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}
+.rs-controls label,.rs-fields label{font-size:12px;font-weight:500;min-width:0}
+.rs-controls label:first-child,.rs-fields label{flex:1 1 190px}
+.rs-controls label:last-child{display:flex;align-items:center;gap:6px;min-height:40px;font-size:14px}
+.rs-controls input[type=checkbox]{accent-color:var(--ink);width:17px;height:17px}
+#restock .input{display:block;width:100%;height:40px;font-size:15px;padding:6px 9px;margin-top:4px}
+.rs-note{background:var(--panel);padding:9px 12px}
+#restock summary{cursor:pointer;color:var(--i500);padding:9px 0;font-weight:500}
+.rs-help p{margin-bottom:8px}
+.rs-tabs{display:flex;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.rs-tabs button{background:none;border:0;cursor:pointer;padding:8px 0;color:var(--n600);border-bottom:3px solid transparent}
+.rs-tabs button[aria-pressed=true]{font-weight:700;color:var(--ink);border-color:var(--ink)}
+.rs-card{margin-top:14px;padding:15px 17px 4px;border:1px solid var(--line);border-radius:var(--r4);overflow-wrap:anywhere}
+.rs-card.rs-0{border-color:var(--i400)}
+.rs-top,.rs-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rs-top{justify-content:space-between}
+.rs-tags{color:var(--n700);font-size:12px}
+.rs-tags b,.rs-tags .rs-fba{background:var(--panel);padding:3px 7px;border-radius:var(--r2)}
+.rs-0 .rs-tags b{background:var(--lime);color:var(--ink)}
+.rs-1 .rs-tags b{background:#fff2d5;color:#74420a}
+.rs-tags .rs-fba{background:var(--i100);color:var(--i500);font-weight:700}
+.rs-top h3{font-size:18px;margin-top:5px}
+.rs-top em{font-size:26px;font-style:normal}
+.rs-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0 5px}
+.rs-stats dt{color:var(--n700);font-size:12px}
+.rs-stats dd{font-weight:700;font-size:17px}
+.rs-why{margin-top:8px}
+.rs-detail{padding:8px 0;border-top:1px solid var(--rule);line-height:1.8}
+.rs-estimate{background:var(--i100);padding:12px;margin-top:10px}
+.rs-estimate output{font-weight:700;color:var(--ink);font-size:15px}
+.rs-empty{padding:22px 0}
+@media(max-width:760px){
+  .rs-stats{grid-template-columns:repeat(3,1fr)}
+  .rs-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .rs-controls label:first-child,.rs-controls label:last-child{grid-column:1/-1}
+  .rs-tabs{font-size:13px;justify-content:space-between;gap:4px}
+  .rs-card{padding:12px 10px 3px}
+  .rs-stats dt{font-size:11px}
+  .rs-stats dd{font-size:15px}
+  #modal .mc:has(#restock){padding:12px}
+  #restock .input{font-size:16px}
+}
+@media(max-width:370px){.rs-stats{grid-template-columns:repeat(2,1fr)}}
