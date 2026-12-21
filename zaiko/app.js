@@ -167,6 +167,7 @@ const MENU = [
   ['dash', 'space_dashboard', 'ホーム', '', 'ware'],
   ['list', 'list_alt', '在庫一覧', '/list', 'ware'],
   ['sales', 'point_of_sale', '販売・発送', '/sales', 'ware'],
+  ['restock', 'shopping_cart', '仕入れ', null],  // 現在の画面を維持したまま候補を開く
   ['in', 'login', '入荷', '/in', 'ware'],
   /* 出庫（数量管理品を減らす）は**倉庫メンバーのナビから外した**。
      個体の販売・貸出・移動は個体詳細からやるもので、トップに要らない。
@@ -1117,6 +1118,12 @@ function screenLabel() {
   return ({ item: '個体の詳細', loc: '保管場所' })[ui.screen] || SCREEN_NAME[ui.screen] || '備品在庫管理';
 }
 function openMenuScreen(key) {
+  if (key === 'restock') {
+    if (!canAdmin()) return;
+    toggleDrawer(false);
+    if (typeof openRestock !== 'function') return toast('仕入れ候補を読み込めませんでした。再読み込みしてください。');
+    return openRestock();
+  }
   if (key === 'list') {
     ui.listMode = 'unit';
     ui.listFiltersOpen = false;
@@ -1124,28 +1131,35 @@ function openMenuScreen(key) {
     resetListFilters();
   } else go(key);
 }
-function renderMenu() {
+// 権限で絞り込んだ後で分類する。未分類の機能も「その他」から開けるようにする。
+function inventoryMenuHtml() {
+  const main = ['dash','list','sales','restock','in','stock'];
   const mine = myMenu();
-  /* 販売一覧にだけ「まだ発送していない件数」の入れ物を置く。
-     数字を入れるのは paintSalesBadge() の1か所だけで、描くたびに入れ直す
-     （0件のときは出さない）。ほかの項目には何も付けない */
-  const badge = (key) => key === 'sales' ? '<span class="navbadge" aria-live="polite"></span>' : '';
-  // PC：これまでどおりのアイコンナビ（並びも見た目も変えない。販売一覧が増えただけ）
-  $('menu').innerHTML = mine.map(([key, icon, label]) =>
-    `<button class="${ui.screen === key ? 'on' : ''}" onclick="openMenuScreen('${key}')"><span class="ms">${icon}</span>${esc(label)}${badge(key)}</button>`
-  ).join('');
-  // スマホ：同じ並びをハンバーガーのドロワーに入れる。**出し分けは myMenu() 1か所だけ**で、
-  // 権限の判定（canAdmin）を2通り書かない
+  const button = ([key,icon,label]) => {
+    const badge = key === 'sales' ? '<span class="navbadge" aria-live="polite"></span>' : '';
+    const active = ui.screen === key ? 'class="on" aria-current="page"' : '';
+    return `<button ${active} onclick="openMenuScreen('${key}')"><span class="ms" aria-hidden="true">${icon}</span>${esc(label)}${badge}</button>`;
+  };
+  const primary = mine.filter(([key]) => main.includes(key)).map(button).join('');
+  const extra = mine.filter(([key]) => !main.includes(key));
+  if (!extra.length) return primary;
+  const group = key => ['deals','rental','sns'].includes(key) ? '営業・販促'
+    : ['master','members'].includes(key) ? '管理設定' : '商品・在庫';
+  const sections = ['商品・在庫','営業・販促','管理設定'].map(label => {
+    const links = extra.filter(([key]) => group(key) === label);
+    return links.length ? `<section><h3>${label}</h3>${links.map(button).join('')}</section>` : '';
+  }).join('');
+  const selected = extra.some(([key]) => ui.screen === key);
+  return primary + `<details class="nav-more">
+    <summary class="${selected ? 'on' : ''}"><span class="ms" aria-hidden="true">more_horiz</span>その他</summary>
+    <div class="nav-extra">${sections}</div></details>`;
+}
+
+function renderMenu() {
+  const html = inventoryMenuHtml();
+  $('menu').innerHTML = html;
   const dm = $('drawerMenu');
-  if (dm) {
-    let adminSeen = false;
-    dm.innerHTML = mine.map(([key, icon, label, , need]) => {
-      const sep = (need === 'admin' && !adminSeen) ? '<div class="dsep"></div>' : '';
-      if (need === 'admin') adminSeen = true;
-      return `${sep}<button class="${ui.screen === key ? 'on' : ''}" onclick="openMenuScreen('${key}')">
-        <span class="ms">${icon}</span>${esc(label)}${badge(key)}</button>`;
-    }).join('');
-  }
+  if (dm) dm.innerHTML = html;
   paintSalesBadge();
   const sn = $('scrName'); if (sn) sn.textContent = screenLabel();
   $('siteName').textContent = db.locs.length ? (locsOrdered().find(l => l.kind === 'site') || {}).name || '' : '';
@@ -1160,6 +1174,11 @@ function toggleDrawer(on) {
   if (b) b.classList.toggle('on', ui.drawer);
   if (t) t.setAttribute('aria-expanded', ui.drawer ? 'true' : 'false');
   document.body.classList.toggle('drawer-on', ui.drawer);
+  if (d) d.inert = !ui.drawer;
+  if (!ui.drawer) {
+    const more = d?.querySelector?.('.nav-more');
+    if (more) more.open = false;
+  }
 }
 
 /* ---------------------------------------------------------------- 描画 */
@@ -1338,6 +1357,7 @@ function viewDash() {
   return `
     <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:26px">
       <h1>ダッシュボード</h1>
+      ${typeof restockButton === 'function' ? restockButton('pri') : ''}
       <span class="meta">${fmtDT(new Date().toISOString())}　${esc(me.name)}</span>
     </div>
     ${plBlock()}
@@ -10043,6 +10063,7 @@ function regCsvMain() {
         <h2>仕入CSVでまとめて登録</h2>
         <p>毎週の仕入CSVをアップロードすると、商品・個体・仕入価格をまとめて登録できます</p>
       </div>
+      ${typeof restockButton === 'function' ? restockButton('') : ''}
       <button class="btn lime rmbtn" onclick="openImport()" ${canAdmin() ? '' : 'disabled'}>
         <span class="ms">upload_file</span>仕入CSVを取り込む</button>
     </div>
@@ -13191,7 +13212,11 @@ async function doRentalAllocate(id) {
 let lastLoadAt = Date.now();
 /* 一括操作バーのメニューは、外を押したら閉じる
    （開くボタンとメニューの中は stopPropagation しているので、ここへは来ない） */
-document.addEventListener('click', () => closeSelMenus());
+document.addEventListener('click', e => {
+  closeSelMenus();
+  const more = document.querySelector('#menu .nav-more[open]');
+  if (more && !more.contains(e.target)) more.open = false;
+});
 
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || sheetState || scan.on) return;
@@ -13203,6 +13228,9 @@ document.addEventListener('visibilitychange', async () => {
 /* Escapeで、開いているものを手前から順に閉じる */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  const more = document.querySelector('.nav-more[open]');
+  if (more) { more.open = false; more.querySelector('summary').focus(); return; }
+  if (ui.drawer) { toggleDrawer(false); $('hbBtn').focus(); return; }
   if (document.querySelector('#selbar .selmenu.on')) { closeSelMenus(); return; }
   if ($('modal').classList.contains('on')) { closeModal(); return; }
   if ($('sheet').classList.contains('on')) { closeSheet(); return; }
