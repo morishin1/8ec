@@ -104,7 +104,14 @@ header.bar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1
 #drawer #drawerMenu button .ms{font-size:22px;color:var(--n600)}
 #drawer #drawerMenu button.on{background:var(--i100);font-weight:700}
 #drawer #drawerMenu button.on .ms{color:var(--ink)}
-#drawer .dsep{height:1px;background:var(--line);margin:8px 10px}
+#drawer .nav-more summary{display:flex;align-items:center;gap:11px;min-height:48px;padding:0 10px;cursor:pointer}
+#drawer .nav-more summary::after{content:"＋";margin-left:auto}
+#drawer .nav-more[open] summary::after{content:"−"}
+#drawer .nav-more summary.on{background:var(--i100)}
+#drawer .nav-extra{padding-left:12px}
+.nav-more summary::-webkit-details-marker{display:none}
+.nav-extra h3{font-size:12px;color:var(--n600);font-weight:500;padding:10px 10px 5px}
+.nav-extra section+section{margin-top:6px;border-top:1px solid var(--rule)}
 /* ドロワーを開いている間は後ろのページを動かさない */
 body.drawer-on{overflow:hidden}
 @media(max-width:700px){
@@ -114,17 +121,36 @@ body.drawer-on{overflow:hidden}
   header.bar .menu{display:none}      /* アイコンナビはドロワーへ畳む */
   #drawer{display:flex}
 }
-.scanbtn{width:100%;min-height:62px;font-size:19px;font-weight:700;background:var(--lime);color:#111;border:none;
-  border-radius:var(--r4);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}
+@media(min-width:701px){
+  header.bar .wrap{display:flex;gap:6px;align-items:stretch}
+  .btn.restock-shortcut{display:none}
+}
+.menu{display:flex;flex:1;gap:6px;min-width:0}
+.menu>button,.menu>.nav-more,.scanbtn{flex:1 1 0;min-width:0}
+.menu>button,.menu summary,.scanbtn{position:relative;min-height:58px;padding:7px 2px;border:1px solid var(--line);
+  border-radius:var(--r4);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;font-size:13px;line-height:1.2}
+.menu .ms,.scanbtn .ms{font-size:22px}
+.menu>button:hover,.menu summary:hover,.menu .nav-extra button:hover{background:var(--i100)}
+.menu>button.on,.menu summary.on,.menu .nav-more[open] summary{color:#fff;background:var(--ink);border-color:var(--ink)}
+.scanbtn{flex:0 0 12%;background:var(--lime);font-weight:700;border-color:transparent}
 .scanbtn:hover{background:var(--lime-press)}
-.scanbtn .ms{font-size:30px}
-.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
-.menu button{position:relative;min-height:66px;padding:10px 6px 9px;border:1px solid var(--line);background:var(--n100);
-  border-radius:var(--r2);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  font-size:12.5px;line-height:1.25;text-align:center}
-.menu button .ms{font-size:24px}
-.menu button:hover{background:var(--i100);border-color:var(--i300)}
-.menu button.on{background:var(--i100);border:1px solid var(--ink);border-bottom-width:3px}
+.menu .nav-more{position:relative}
+.menu summary{height:100%}
+.menu .nav-extra{position:absolute;right:0;top:calc(100% + 6px);width:390px;background:var(--bg);
+  border-radius:var(--r4);border:1px solid var(--line);box-shadow:var(--sh-md);padding:6px 12px 12px;
+  max-height:calc(100dvh - 154px);overflow:auto;z-index:1}
+.menu .nav-extra section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+.menu .nav-extra h3{grid-column:1/-1}
+.menu .nav-extra button{display:flex;align-items:center;gap:8px;border:0;background:white;color:var(--ink);
+  min-height:42px;padding:6px 10px;cursor:pointer;font-size:14px;border-radius:var(--r4)}
+.menu .nav-extra button.on{font-weight:700;background:var(--i100)}
+.menu .nav-extra .ms{font-size:19px}
+@media(min-width:701px) and (max-width:900px){
+  .menu>button,.menu summary,.scanbtn{font-size:12px}
+  header.bar .wrap,.menu{gap:4px}
+  .menu>button .navbadge.on{right:1px;top:2px;padding:0 3px;font-size:10px}
+}
 
 /* ---- 汎用 ---- */
 .btn{min-height:44px;padding:10px 16px;border:1px solid var(--ink);background:#fff;color:var(--ink);
@@ -1185,16 +1211,16 @@ table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border
       <button class="mqr" onclick="openScan('lookup')" aria-label="QRコードを読み取る">
         <span class="ms">qr_code_scanner</span>QR</button>
     </div>
-    <button class="scanbtn" onclick="openScan('lookup')"><span class="ms">qr_code_scanner</span>QRコードを読み取る</button>
-    <nav class="menu" id="menu"></nav>
+    <nav class="menu" id="menu" aria-label="メインメニュー"></nav>
+    <button class="scanbtn" onclick="openScan('lookup')" aria-label="QRコードを読み取る"><span class="ms" aria-hidden="true">qr_code_scanner</span>QR読取</button>
   </div></header>
 
   <!-- スマホのハンバーガーメニュー。中身は renderMenu() が PC のナビと同じ並びで入れる -->
   <div id="drawerBg" data-noprint onclick="toggleDrawer(false)"></div>
-  <nav id="drawer" data-noprint aria-label="メニュー">
+  <nav id="drawer" inert data-noprint aria-label="メニュー">
     <div class="dh"><span>メニュー</span>
       <button class="x" onclick="toggleDrawer(false)" aria-label="閉じる"><span class="ms">close</span></button></div>
-    <button class="dqr" onclick="openScan('lookup')"><span class="ms">qr_code_scanner</span>QRコードを読み取る</button>
+    <button class="dqr" onclick="toggleDrawer(false);openScan('lookup')"><span class="ms">qr_code_scanner</span>QRコードを読み取る</button>
     <div id="drawerMenu"></div>
   </nav>
 
@@ -1265,7 +1291,7 @@ table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border
 <script src="/zaiko/inventory-economics.js?v=2"></script>
 <script src="/zaiko/discoveries.js?v=1"></script>
 <script src="/zaiko/stock-finder.js?v=20261210-2"></script>
-<script src="/zaiko/restock.js?v=1"></script>
-<script src="/zaiko/app.js?v=20261222-restock"></script>
+<script src="/zaiko/restock.js?v=3"></script>
+<script src="/zaiko/app.js?v=20261222-compact"></script>
 </body>
 </html>

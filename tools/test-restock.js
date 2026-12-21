@@ -93,7 +93,7 @@ test('管理者限定。取得失敗時や閉じた後の応答で別の画面�
   await c.openRestock();
   assert.equal(opened,0);
   vm.runInContext("me.role='admin'; ui.loaded=true",c);
-  assert.match(c.restockButton('pri'),/仕入れ候補を見る/);
+  assert.match(c.restockButton('pri'),/onclick="openRestock\(\)">仕入れ<\/button>/);
   let on=true;
   const box={innerHTML:''};
   c.document.getElementById=id=>id==='modal'?{classList:{contains:()=>on}}:box;
@@ -117,4 +117,35 @@ test('500件を超える売却・取消履歴も続きから読む',async()=>{
   const events=await c.restockEvents(now);
   assert.equal(events.length,501);
   assert.equal(events.at(-1),500);
+});
+
+test('仕入れボタンは管理者だけに表示し、メニューを閉じて画面遷移せず候補を開く',()=>{
+  const c=app(), actions=[];
+  c.openRestock=()=>actions.push('open');
+  c.toggleDrawer=on=>actions.push(on);
+  const entry=()=>c.myMenu().find(([key])=>key==='restock');
+  assert.equal(entry(),undefined);
+  c.openMenuScreen('restock');
+  assert.deepEqual(actions,[]);
+  vm.runInContext("me.role='admin'",c);
+  assert.equal(entry()[2],'仕入れ');
+  c.openMenuScreen('restock');
+  assert.deepEqual(actions,[false,'open']);
+});
+
+test('上段は主要操作のみ。その他を含め、権限のある各項目を一度ずつ表示する',()=>{
+  const c=app();
+  for (const role of ['viewer','editor','admin']) {
+    vm.runInContext('me.role="'+role+'"',c);
+    const html=c.inventoryMenuHtml();
+    const [main,extra]=html.split('<details');
+    const keys=s=>Array.from(s.matchAll(/openMenuScreen\('([a-z]+)'\)/g),m=>m[1]);
+    assert.deepEqual(keys(main),role==='admin' ? ['dash','list','sales','restock','in','stock']
+      : ['dash','list','sales','in','stock']);
+    assert.deepEqual(keys(html).sort(),Array.from(c.myMenu(),row=>row[0]).sort());
+    assert.equal(html.match(/navbadge/g).length,1);
+    assert.match(extra,/その他/);
+    if (role==='admin') assert.match(extra,/商品登録.*営業・販促.*管理設定/s);
+    else assert.doesNotMatch(html,/仕入れ|商品登録|営業・販促|管理設定/);
+  }
 });

@@ -2,7 +2,7 @@
 
 // 管理者が開いた時だけ集計する。販売一覧の絞り込みや履歴のキャッシュは変更しない。
 function restockButton(style) {
-  return canAdmin() ? `<button class="btn ${style}" onclick="openRestock()">仕入れ候補を見る</button>` : '';
+  return canAdmin() ? `<button class="btn restock-shortcut ${style}" onclick="openRestock()">仕入れ</button>` : '';
 }
 
 const RESTOCK_DAY = 86400000;
