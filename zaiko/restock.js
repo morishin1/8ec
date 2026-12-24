@@ -128,8 +128,8 @@ function restockRank(groups, minGross, maxDays) {
     (a.median ?? Infinity)-(b.median ?? Infinity) || b.n-a.n || a.p.code.localeCompare(b.p.code));
 }
 
-async function restockEvents(now) {
-  const since = restockDate(now-89*RESTOCK_DAY)+'T00:00:00+09:00';
+async function restockEvents(now,allHistory=false) {
+  const since = allHistory ? '0001-01-01T00:00:00Z' : restockDate(now-89*RESTOCK_DAY)+'T00:00:00+09:00';
   const events = [];
   for (;;) {
     const {data,error} = await sb.from('inventory_transactions')
@@ -143,7 +143,8 @@ async function restockEvents(now) {
   }
 }
 
-async function openRestock() {
+async function openRestock(legacy=false) {
+  if (!legacy && typeof openPurchase==='function') return openPurchase();
   if (!canAdmin()) return;
   openModal('仕入れランキング','<div id="restock" role="region" aria-label="仕入れランキング"><p role="status">販売・在庫・FBA移動履歴を集計中…</p></div>',
     [['閉じる','closeModal()','btn ghost']]);
@@ -162,7 +163,7 @@ async function openRestock() {
     const groups = restockGroups(items.data,db.masters,db.locs,moves.data,events,now);
     showRestock(box,groups,now);
   } catch (e) {
-    if (active()) box.innerHTML = '<p role="alert">仕入れランキングを集計できませんでした。 <button class="btn sm" onclick="openRestock()">再読み込み</button></p>';
+    if (active()) box.innerHTML = '<p role="alert">仕入れランキングを集計できませんでした。 <button class="btn sm" onclick="openRestock(true)">再読み込み</button></p>';
   }
 }
 
