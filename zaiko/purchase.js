@@ -9,6 +9,28 @@ function purchasePeriod(today, period) {
   return [ago(period==='week'?mondayOffset:Number(period)-1),today];
 }
 
+const purchaseFields={channel_fee:'販売手数料',shipping:'送料',fba_fee:'FBA費用',other_fee:'その他（部品・整備等）'};
+function purchaseCosts(data,price){
+  const keys=Object.keys(purchaseFields);
+  const filled=x=>x!=null && String(x).trim()!=='';
+  const amount=x=>{
+    if(!filled(x))return null;
+    const n=purchaseNum(x);
+    if(!Number.isSafeInteger(n)||n>999999999999)throw Error('金額は0以上の整数で入力してください。');
+    return n;
+  };
+  const parts=Object.fromEntries(keys.map(k=>[k,amount(data[k])]));
+  const values=Object.values(parts);
+  let extra=amount(data.extra);
+  if(values.some(v=>v!=null)){
+    if(values.includes(null))throw Error('内訳は4項目すべて入力してください。費用なしは0円です。');
+    extra=amount(values.reduce((a,b)=>a+b,0));
+  }
+  const partial_refund=amount(data.partial_refund);
+  if(partial_refund>0 && (!price||partial_refund>=price))throw Error('部分返金は売価未満で入力してください。全額返品は売却取消で処理してください。');
+  return {...parts,extra,partial_refund};
+}
+
 function purchaseRows(items,products,events,facts,today) {
   const masters = new Map(products.map(p=>[p.code,p]));
   const latest = new Map(), notes = new Map(facts.map(f=>[f.fact_key,f]));
@@ -35,7 +57,8 @@ function purchaseRows(items,products,events,facts,today) {
     const valid=ready && ready<=(date||today) && (!i.purchased_on || ready>=i.purchased_on);
     const days=valid && (sold||stage==='販売可能') ? purchaseDays(date||today,ready):null;
     const cost=i.price>0 && purchaseNum(i.purchase_fee)!=null ? +i.price + +i.purchase_fee:null;
-    const price=sold && i.sold_price>0 ? +i.sold_price:null;
+    const refund=purchaseNum(f.partial_refund??0);
+    const price=sold && refund!=null && i.sold_price>refund ? i.sold_price-refund:null;
     const profit=price!=null && cost!=null && purchaseNum(f.extra)!=null ? price-cost-Number(f.extra):null;
     const model=normModel(f.model||p.model||i.model), spec=normModel(f.spec||
       ([p.cpu,p.memory_size,p.storage_capacity].every(Boolean)?[p.cpu,p.memory_size,p.storage_capacity].join('/'):p.spec));
@@ -133,11 +156,19 @@ async function openPurchase(){
     ${select('age','滞留日数',{7:'7日以上',14:'14日以上',30:'30日以上',60:'60日以上'})}</div>
     <div class="bar" id="pa-range">${input('from','開始',today,'date')}${input('to','終了',today,'date')}</div>
     ${input('find','絞り込み（型式・構成・管理番号・商品コード・販路）','','search')}
-    <details><summary>判定条件・試算設定（この画面のみ）</summary><div class="bar">
+    <details><summary>判定条件・試算設定（判定条件はこのブラウザでユーザー別に保存）</summary><div class="bar">
     ${input('target','目標利益 円/台')}${input('min','最小評価台数',3)}${input('hit','7日消化率 %',80)}${input('good','14日消化率 %',60)}${input('low','30日苦戦 未満 %',30)}</div>
-    目標未設定時は大ヒットを保留。販売可能日から各期間を経過した個体と早期販売分を評価します。利益は売価から仕入原価・確定追加費用を控除。費用欠損時は合計も未確定です。</details>
+    目標未設定時は大ヒットを保留。販売可能日から各期間を経過した個体と早期販売分を評価します。利益は部分返金控除後の売価から仕入原価・確定追加費用を控除。費用欠損時は合計も未確定です。</details>
     <section id="pa-out" aria-live="polite"></section>`;
     const out=q('#pa-out');
+    const prefs=['target','min','hit','good','low'];
+    const prefKey='8ec.purchase.v1.'+(sb.auth?.getSession ? (await sb.auth.getSession().catch(()=>null))?.data?.session?.user?.id||'' : '');
+    if(!active())return;
+    if(!prefKey.endsWith('.'))try{
+      const saved=JSON.parse(localStorage.getItem(prefKey)||'{}');
+      for(const k of prefs)if(purchaseNum(saved[k])!=null)q('#pa-'+k).value=saved[k];
+    }catch{}
+    
     function draw(){
       const period=val('period'), metric=val('sort'), sales=tab===1 && metric!=='rate';
       box.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tab===tab));
@@ -211,7 +242,7 @@ async function openPurchase(){
       const sold=group.filter(r=>r.date>=from), prices=sold.map(r=>r.price).filter(x=>x!=null);
       const stock=group.filter(r=>IN_STOCK.includes(r.i.status)).length;
       const price=restockMedian(prices);
-      panel.innerHTML=`全販路 ${sold.length}台 ／ 現在庫 ${stock}台 ／ 実売中央値 ${money(price)}（${prices.length}台）<div class="bar">
+      panel.innerHTML=`全販路 ${sold.length}台 ／ 現在庫 ${stock}台 ／ 返金控除後の売価中央値 ${money(price)}（${prices.length}台）<div class="bar">
         ${input('arrive','入荷予定 台')}${input('expected','想定売価 円',price??'')}${input('fees','販売・送料・FBA・整備・固定費合計 円')}${input('bid','落札手数料 %')}${input('goal','目標利益 円',c.target??'')}</div><output></output>`;
       function calc(){
         const [incoming,expected,fees,bid,target]=Array.from(panel.querySelectorAll('input'),e=>purchaseNum(e.value));
@@ -238,11 +269,14 @@ async function openPurchase(){
       d.innerHTML=`<b>${esc(i.id)} ・ ${esc(i.product_code)} ・ ${esc(r.stage)}</b> ${r.conflict?'取引要確認':''}<br>
         ${esc(r.model+' '+r.spec)} ${r.sold&&!r.f.spec?'（現行マスター参考）':''}<br>
         仕入 ${esc(r.bought||'不明')} ${money(r.cost)} ／ 販売可能 ${esc(r.ready||'不明')} ${r.days==null?'':r.days+'日'}<br>
-        ${r.sold?`売却 #${esc(r.saleId)} ${esc(r.date)} ${esc(i.sold_channel)} ${money(r.price)} ／ 利益 ${money(r.profit)}`:'予定価格 '+money(i.plan_price)+estimate(r)}
+        ${r.sold?`売却 #${esc(r.saleId)} ${esc(r.date)} ${esc(i.sold_channel)} 売価 ${money(i.sold_price)} ／ 部分返金 ${money(r.f.partial_refund??0)} ／ 純売上 ${money(r.price)} ／ 販売費用 ${money(r.f.extra)} ／ 利益 ${money(r.profit)}`:'予定価格 '+money(i.plan_price)+estimate(r)}
         ${facts.error?'':`<details><summary>補足情報を編集</summary><form class="bar">
         ${r.sold?'':select('stage','販売状態',Object.fromEntries(['未確認','検品中','出品待ち','FBA納品中','販売可能'].map(s=>[s,s])))}
         ${input('ready','販売可能日',r.ready||'','date')}
-        ${r.sold?input('extra','販売手数料・送料・FBA・追加部品など確定額合計 円（仕入諸費用を除く）',r.f.extra??''):''}
+        ${r.sold?`<p style="flex-basis:100%">仕入諸費用を除き、内訳を全て入力（該当なしは0円）。内訳が不明な場合は合計のみ入力。全て空欄なら利益は未確定です。</p>
+        ${Object.entries(purchaseFields).map(([k,label])=>input(k,label+' 円',r.f[k]??'')).join('')}
+        ${input('extra','販売費用合計 円',r.f.extra??'')}
+        ${input('partial_refund','売価に未反映の部分返金累計 円',r.f.partial_refund??0)}`:''}
         ${input('model','確認済型式',r.f.model||'','text')}${input('spec','確認済構成（CPU / RAM / SSD）',r.f.spec||'','text')}
         <button>補足を保存</button><output></output></form></details>`}`;
       lines.append(d);
@@ -250,6 +284,18 @@ async function openPurchase(){
       if(!form)return;
       form.querySelectorAll('[id]').forEach(e=>{e.name=e.id.slice(3);e.removeAttribute('id')});
       if(!r.sold)form.elements.stage.value=IN_STOCK.includes(i.status)?r.stage:'未確認';
+      if(r.sold){
+        const fields=Object.keys(purchaseFields).map(k=>form.elements[k]);
+        const total=form.elements.extra;
+        let manual=r.f.channel_fee==null?total.value:'';
+        const sync=()=>{
+          const split=fields.some(el=>el.value!=='');
+          if(split&&!total.readOnly)manual=total.value;
+          total.readOnly=split;
+          total.value=!split?manual:fields.every(el=>el.value!=='')?fields.reduce((n,el)=>n+Number(el.value),0):'';
+        };
+        fields.forEach(el=>el.oninput=sync);sync();
+      }
       form.onsubmit=async e=>{
         e.preventDefault();
         if(!active())return;
@@ -259,17 +305,28 @@ async function openPurchase(){
         }
         const fact={fact_key:r.key,item_id:i.id,sale_id:r.saleId,available_on:data.ready||null,stage:data.stage||null,
           extra:purchaseNum(data.extra),model:data.model.trim()||null,spec:data.spec.trim()||null};
+        if(r.sold)try{Object.assign(fact,purchaseCosts(data,i.sold_price))}
+        catch(err){msg.textContent=err.message;return}
         const btn=form.querySelector('button');btn.disabled=true;
         try{
           const res=await sb.from('inventory_purchase_facts').upsert(fact);
           if(res.error)throw res.error;
           if(!active())return;
           facts.data.push(fact);all=rows();draw();toast('補足情報を保存しました');
-        }catch{msg.textContent='保存できませんでした。権限と接続を確認してください。';btn.disabled=false}
+        }catch{msg.textContent='保存できませんでした。費用内訳SQLの適用・権限・接続を確認してください。';btn.disabled=false}
       };
     }
     box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=+b.dataset.tab;draw()});
-    box.onchange=e=>{if(!out.contains(e.target))draw()};
+    box.onchange=e=>{
+      if(out.contains(e.target))return;
+      if(!prefKey.endsWith('.') && prefs.includes(e.target.id.slice(3))){
+        const cfg=Object.fromEntries(prefs.map(k=>[k,purchaseNum(val(k))]));
+        if(Number.isInteger(cfg.min)&&cfg.min>0&&['hit','good','low'].every(k=>cfg[k]!=null&&cfg[k]<=100)){
+          try{localStorage.setItem(prefKey,JSON.stringify(cfg))}catch{toast('この端末に判定条件を保存できませんでした')}
+        }
+      }
+      draw();
+    };
     q('#pa-find').oninput=draw;
     draw();
   }catch(err){

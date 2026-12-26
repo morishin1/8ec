@@ -64,3 +64,26 @@ test('落札手数料率・欠損・端数処理',()=>{
   assert.equal(a.purchaseBid(20000,4000,3000,10),11818);
   assert.equal(a.purchaseBid(20000,null,3000,10),null);
 });
+
+test('内訳で旧合計を置き換え、部分返金を純売上から一度だけ差し引く',()=>{
+  const costs=a.purchaseCosts({extra:900,channel_fee:100,shipping:50,fba_fee:40,other_fee:10,partial_refund:150},1700);
+  assert.equal(costs.extra,200);
+  const r=row(sold,[sale],[{...fact,...costs}]);
+  assert.equal(r.price,1550);
+  assert.equal(r.profit,250);
+  assert.equal(a.purchaseStats([r],c).margin,100*250/1550);
+});
+test('合計のみ・未確定・ゼロ円を区別し、不完全な入力と全額返金を拒否',()=>{
+  assert.equal(a.purchaseCosts({extra:'200'},1700).extra,200);
+  assert.equal(a.purchaseCosts({extra:''},1700).extra,null);
+  assert.equal(a.purchaseCosts({extra:'0'},1700).extra,0);
+  for(const data of [{shipping:0},{partial_refund:1700},{extra:-1},{fba_fee:1.2}])
+    assert.throws(()=>a.purchaseCosts(data,1700));
+});
+test('再販売で旧返金を引き継がず、売価訂正で返金以上の売上がない場合は未確定',()=>{
+  const old={...fact,partial_refund:500};
+  assert.equal(row({...sold,sold_price:450},[sale],[old]).profit,null);
+  const resale=row(sold,[sale,{...sale,id:2,action:'売却取消'},{...sale,id:3}],[old]);
+  assert.equal(resale.price,1700);
+  assert.equal(resale.profit,null);
+});
