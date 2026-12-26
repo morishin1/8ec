@@ -10,7 +10,7 @@ function app() {
     document:{addEventListener(){},getElementById(){return {style:{}}}},
     window:{addEventListener(){}}
   });
-  for (const file of ['restock','purchase','app'])
+  for (const file of ['restock','purchase-support','purchase','app','month-end','stocktake-export','stock-reports'])
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../zaiko',file+'.js'),'utf8'),ctx);
   return ctx;
 }
@@ -86,4 +86,60 @@ test('再販売で旧返金を引き継がず、売価訂正で返金以上の�
   const resale=row(sold,[sale,{...sale,id:2,action:'売却取消'},{...sale,id:3}],[old]);
   assert.equal(resale.price,1700);
   assert.equal(resale.profit,null);
+});
+test('売却ID別の構成を優先し、再販売には流用しない',()=>{
+  const snap=[{sale_id:1,item_id:'x',model:'CF',spec:'32GB'}];
+  const get=id=>a.purchaseRows([sold],[master],[{...sale,id}],[],today,snap)[0];
+  assert.equal(get(1).spec,'32GB');
+  assert.equal(get(2).snapshot,false);
+  assert.notEqual(get(2).spec,'32GB');
+});
+test('返金は販路・注文・明細・連番・管理番号・売却IDで照合し、再取込・全額を止める',()=>{
+  for(const channel of ['楽天','Amazon']){
+    const r=row({...sold,sold_channel:channel});
+    const o={channel,order_number:'abc',line_number:'2',unit_no:1};
+    const cols=[channel,'abc','2','1','x','1','100'];
+    assert.equal(a.matchRefund(cols,r,[o]),'一致');
+    for(let i=0;i<7;i++)assert.notEqual(a.matchRefund(cols.map((x,j)=>i===j?'bad':x),r,[o]),'一致');
+    assert.notEqual(a.matchRefund(cols,r,[o,o]),'一致');
+    assert.match(a.matchRefund([...cols.slice(0,6),'1700'],r,[o]),/全額/);
+    assert.equal(a.matchRefund(cols,{...r,f:{partial_refund:100}},[o]),'反映済み');
+  }
+});
+test('需要予測の学習不足と30日ごとの定常需要・入荷控除',()=>{
+  const rows=Array.from({length:6},(_,i)=>({...row(),date:new Date(Date.parse(today)-i*30*86400000).toISOString().slice(0,10)}));
+  assert.equal(a.demandForecast(rows.slice(0,3),today).forecast,null);
+  assert.equal(a.demandForecast(rows,today).forecast,1);
+  assert.equal(a.purchaseQuantity(10,15,2,1),2);
+  assert.equal(a.purchaseQuantity(1,30,4,1),0);
+  assert.equal(a.purchaseQuantity(10,30,0,null),null);
+});
+test('月末在庫は管理者専用。棚卸も閲覧者は出力不可',async()=>{
+  assert.match(a.viewMonthEnd(),/管理者のみ/);
+  await a.exportLatestStocktakeCsv();
+  assert.equal(a.stockReportActions().includes('openMonthReport'),false);
+  vm.runInContext("me.role='admin'",a);
+  assert.equal(a.stockReportActions().includes('openMonthReport'),true);
+});
+test('棚卸CSVは直近完了分の1001件を取得し式を無効化',async()=>{
+  const ctx=app();
+  vm.runInContext(`me.role='admin';db.stPast=[{status:'closed',id:1,started_at:'2026-11-01'},{status:'closed',id:2,started_at:'2026-12-01'}];
+    window.EightCsv={build:r=>r,blob:r=>r,download:(n,r)=>window.csv=r};
+    toast=()=>{};
+    sb={from(table){return {select(){return this},eq(k,v){if(v!==2)throw Error();return this},order(){return this},
+      range(start,end){return {data:Array.from({length:start?1:1000},(_,i)=>({item_id:'='+String(start+i),expected:true}))}},
+      in(){return this},limit(){return {data:[]}}}}};`,ctx);
+  await ctx.exportLatestStocktakeCsv();
+  assert.equal(ctx.window.csv.length,1002);
+  assert.equal(ctx.window.csv.at(-1)[5],"'=1000");
+});
+test('月末集計と数量・個体明細を照合し不足なら出力しない',async()=>{
+  const ctx=app();
+  vm.runInContext(`monthEndUi.selected='2026-12-31';
+    monthEndUi.list=[{month_end:monthEndUi.selected,item_count:1,quantity_units:4}];
+    sb={from(){return {select(){return this},eq(){return this},order(){return this},
+      range(){return {data:[{kind:'item'},{kind:'quantity',qty:4}]}}}}};`,ctx);
+  await ctx.fetchMonthEndLines();
+  vm.runInContext('monthEndUi.list[0].item_count=2',ctx);
+  await assert.rejects(ctx.fetchMonthEndLines(),/一致しない/);
 });

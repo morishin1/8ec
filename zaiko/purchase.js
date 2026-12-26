@@ -31,7 +31,8 @@ function purchaseCosts(data,price){
   return {...parts,extra,partial_refund};
 }
 
-function purchaseRows(items,products,events,facts,today) {
+function purchaseRows(items,products,events,facts,today,snapshots=[]) {
+  const history=new Map(snapshots.map(x=>[x.item_id+":"+x.sale_id,x]));
   const masters = new Map(products.map(p=>[p.code,p]));
   const latest = new Map(), notes = new Map(facts.map(f=>[f.fact_key,f]));
   for (const t of events) {
@@ -60,10 +61,11 @@ function purchaseRows(items,products,events,facts,today) {
     const refund=purchaseNum(f.partial_refund??0);
     const price=sold && refund!=null && i.sold_price>refund ? i.sold_price-refund:null;
     const profit=price!=null && cost!=null && purchaseNum(f.extra)!=null ? price-cost-Number(f.extra):null;
-    const model=normModel(f.model||p.model||i.model), spec=normModel(f.spec||
-      ([p.cpu,p.memory_size,p.storage_capacity].every(Boolean)?[p.cpu,p.memory_size,p.storage_capacity].join('/'):p.spec));
+    const snap=history.get(key);
+    const model=normModel(f.model||(snap?snap.model:p.model||i.model)), spec=normModel(f.spec||(snap?snap.spec:'' )||(!snap&&
+      ([p.cpu,p.memory_size,p.storage_capacity].every(Boolean)?[p.cpu,p.memory_size,p.storage_capacity].join('/'):p.spec))||'');
     const code=i.product_code||i.id;
-    rows.push({i,p,key,saleId,f,sold,conflict,date,stage,ready,days,cost,price,profit,
+    rows.push({snapshot:!!snap,i,p,key,saleId,f,sold,conflict,date,stage,ready,days,cost,price,profit,
       model:!model||model==='不明'?'未分類 '+code:model,
       spec:!spec||spec==='不明'?'未分類 '+code:spec,
       bought:i.purchased_on && i.purchased_on<=today && (!date||i.purchased_on<=date)?i.purchased_on:null});
@@ -116,15 +118,16 @@ async function openPurchase(){
   const box=$('pa'), active=()=>canAdmin() && $('pa')===box && $('modal').classList.contains('on');
   try {
     const now=Date.now(), today=restockDate(now);
-    const [items,products,facts,events]=await Promise.all([
+    const [items,products,facts,events,specs]=await Promise.all([
       loadInventoryRows('inventory_items','id,model,product_code,status,deleted_at,purchased_on,price,purchase_fee,sold_price,sold_channel,plan_price','id'),
       loadInventoryRows('inventory_products','*','code'),
       loadInventoryRows('inventory_purchase_facts','*','fact_key'),
-      restockEvents(now,true)
+      restockEvents(now,true),
+      loadInventoryRows('inventory_sale_specs','*','sale_id')
     ]);
     if(!active()) return;
     if(items.error||products.error) throw Error();
-    const rows=()=>purchaseRows(items.data,products.data,events,facts.data||[],today);
+    const rows=()=>purchaseRows(items.data,products.data,events,facts.data||[],today,specs.data||[]);
     let all=rows(),tab=0;
     const q=s=>box.querySelector(s), val=id=>q('#pa-'+id).value;
     const money=x=>x==null?'未確定':yen(Math.round(x));
@@ -148,6 +151,8 @@ async function openPurchase(){
     #pa [data-state="苦戦"]{background:#b83932}#pa [data-state="不採算"]{background:#282635}
     </style>
     <div class="bar" id="pa-tabs">${['仕入れ成績','型式・スペック別ランキング','滞留・不採算','仕入れ推奨'].map((s,i)=>`<button data-tab="${i}">${s}</button>`).join('')}</div>
+    ${specs.error?'<p role="alert">販売時構成を取得できません。現行マスターは参考値です。</p>':''}
+    ${facts.error?'':'<details id="pa-refunds"><summary>Amazon・楽天の返金CSV照合</summary>8ECに注文が登録済みの個体が対象です。ひな形に売価未反映の返金累計を円で入力してください。全額返品は現物確認後に売却取消してください。<button>ひな形CSV</button><input type="file" accept=".csv"><div></div></details>'}
     <small>更新 ${new Date(now).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})} JST ・ 個体管理商品</small>
     ${facts.error?'<p role="alert">補足データを取得できません。販売可能日・実現利益は未確定です。管理者は追加テーブルと権限を確認してください。</p>':''}
     <div class="bar">${select('period','対象期間',{week:'今週',last:'先週',d30:'直近30日',d90:'直近90日',custom:'任意期間'})}
@@ -161,6 +166,11 @@ async function openPurchase(){
     目標未設定時は大ヒットを保留。販売可能日から各期間を経過した個体と早期販売分を評価します。利益は部分返金控除後の売価から仕入原価・確定追加費用を控除。費用欠損時は合計も未確定です。</details>
     <section id="pa-out" aria-live="polite"></section>`;
     const out=q('#pa-out');
+    if(!facts.error)installRefundImport(box,()=>all,(r,total)=>{
+      const latest=all.find(x=>x.key===r.key);
+      facts.data.push({...latest.f,fact_key:r.key,available_on:latest.ready,partial_refund:total});
+      all=rows();draw();
+    });
     const prefs=['target','min','hit','good','low'];
     const prefKey='8ec.purchase.v1.'+(sb.auth?.getSession ? (await sb.auth.getSession().catch(()=>null))?.data?.session?.user?.id||'' : '');
     if(!active())return;
@@ -203,7 +213,7 @@ async function openPurchase(){
       if(tab===0) Object.assign(cards,{'仕入れ':subset.length+'台','仕入原価':money(s.cost),'残在庫':s.stock+'台','消化率':pct(s.rate),'販売可能分':pct(s.readyRate)});
       const page=tab===2?'全期間 ・ 滞留／販売準備中／確定赤字':`${sales||tab===3?'販売日':'仕入れ日'}基準　${from} 〜 ${to}`;
       out.innerHTML=`<p><b>${page}</b></p>
-        ${tab===3?'ルールによる参考試算です。直近30日間の販売台数から現在庫と入荷予定を差し引きます。絞り込みは候補の検索のみに使用します。自動発注は行いません。':''}
+        ${tab===3?'同一構成の30日ごとの販売数を用いた機械学習（k近傍法）で次の30日を試算します。学習不足時は直近30日の実績を使用。欠品期間の補正はありません。絞り込みは候補の検索のみに使用します。自動発注は行いません。':''}
         ${tab===2?'販売可能日不明の在庫も確認対象に含みます。':''}
         <small>全期間の仕入日不明・不整合 ${filtered.filter(r=>!r.bought).length}台 ／ 売却記録の不一致 ${filtered.filter(r=>r.conflict).length}台 ／ 対象の販売可能日不足 ${subset.filter(r=>r.days==null).length}台</small>
         ${subset.length&&tab<2?`<div class="cards">${Object.entries(cards).map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')}</div>`:''}
@@ -242,13 +252,19 @@ async function openPurchase(){
       const sold=group.filter(r=>r.date>=from), prices=sold.map(r=>r.price).filter(x=>x!=null);
       const stock=group.filter(r=>IN_STOCK.includes(r.i.status)).length;
       const price=restockMedian(prices);
-      panel.innerHTML=`全販路 ${sold.length}台 ／ 現在庫 ${stock}台 ／ 返金控除後の売価中央値 ${money(price)}（${prices.length}台）<div class="bar">
-        ${input('arrive','入荷予定 台')}${input('expected','想定売価 円',price??'')}${input('fees','販売・送料・FBA・整備・固定費合計 円')}${input('bid','落札手数料 %')}${input('goal','目標利益 円',c.target??'')}</div><output></output>`;
+      const {forecast,prior,samples}=demandForecast(group,today);
+      const demand=forecast??sold.length;
+      const stats=purchaseStats(sold,c);
+      const uncertain=sold.some(r=>!r.snapshot&&!r.f.spec);
+      panel.innerHTML=`前30日 ${prior}台 ／ 直近30日 ${sold.length}台 ／ ${forecast==null?'学習不足・直近実績を使用':'AI需要予測（学習'+samples+'組）'} 次の30日 ${demand.toFixed(1)}台<br>
+        実現利益 ${money(stats.profit)} ／ 平均販売日数 ${stats.speed==null?'不明':stats.speed.toFixed(1)+'日'} ${uncertain?'／ 販売時構成未確認':''}<br>全販路 ${sold.length}台 ／ 現在庫 ${stock}台 ／ 返金控除後の売価中央値 ${money(price)}（${prices.length}台）<div class="bar">
+        ${input('cover','在庫確保日数（1〜90日）',30)}${input('arrive','入荷予定 台')}${input('expected','想定売価 円',price??'')}${input('fees','販売・送料・FBA・整備・固定費合計 円')}${input('bid','落札手数料 %')}${input('goal','目標利益 円',c.target??'')}</div><output></output>`;
       function calc(){
-        const [incoming,expected,fees,bid,target]=Array.from(panel.querySelectorAll('input'),e=>purchaseNum(e.value));
+        const [cover,incoming,expected,fees,bid,target]=Array.from(panel.querySelectorAll('input'),e=>purchaseNum(e.value));
         const cap=purchaseBid(expected,fees,target,bid);
-        const hold=sold.length<c.min || group.some(r=>r.conflict||r.i.status==='不明'||r.spec.startsWith('未分類')||r.model.startsWith('未分類')) || !(purchaseStats(sold,c).profit>0);
-        panel.querySelector('output').textContent='補充目安 '+(hold?'保留（件数・利益・在庫・構成を確認）':!Number.isInteger(incoming)?'入荷予定を入力':Math.max(0,sold.length-stock-incoming)+'台')+' ／ 落札上限 '+(cap===0?'見送り':money(cap));
+        const qty=purchaseQuantity(demand,cover,stock,incoming);
+        const hold=uncertain || sold.length<c.min || group.some(r=>r.conflict||r.i.status==='不明'||r.spec.startsWith('未分類')||r.model.startsWith('未分類')) || !(purchaseStats(sold,c).profit>0);
+        panel.querySelector('output').textContent='補充目安 '+(hold?'保留（件数・利益・在庫・構成を確認）':qty==null?'確保日数・入荷予定を入力':cap===0?'見送り':qty+'台')+' ／ 落札上限 '+(cap===0?'見送り':money(cap));
       }
       panel.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));panel.oninput=calc;calc();lines.append(panel);
     }
@@ -267,7 +283,7 @@ async function openPurchase(){
       const d=document.createElement('div'),i=r.i;
       d.className='line';
       d.innerHTML=`<b>${esc(i.id)} ・ ${esc(i.product_code)} ・ ${esc(r.stage)}</b> ${r.conflict?'取引要確認':''}<br>
-        ${esc(r.model+' '+r.spec)} ${r.sold&&!r.f.spec?'（現行マスター参考）':''}<br>
+        ${esc(r.model+' '+r.spec)} ${r.sold?(r.f.spec?'（確認済構成）':r.snapshot?'（販売時記録）':'（現行マスター参考）'):''}<br>
         仕入 ${esc(r.bought||'不明')} ${money(r.cost)} ／ 販売可能 ${esc(r.ready||'不明')} ${r.days==null?'':r.days+'日'}<br>
         ${r.sold?`売却 #${esc(r.saleId)} ${esc(r.date)} ${esc(i.sold_channel)} 売価 ${money(i.sold_price)} ／ 部分返金 ${money(r.f.partial_refund??0)} ／ 純売上 ${money(r.price)} ／ 販売費用 ${money(r.f.extra)} ／ 利益 ${money(r.profit)}`:'予定価格 '+money(i.plan_price)+estimate(r)}
         ${facts.error?'':`<details><summary>補足情報を編集</summary><form class="bar">
