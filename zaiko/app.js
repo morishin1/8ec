@@ -1619,6 +1619,7 @@ function viewList() {
             <button onclick="exportInventoryCsv()">型番別CSVダウンロード</button>
             <button onclick="openRakutenSync()">楽天商品を同期</button>
             <button onclick="openRakutenOrders()">楽天の注文を取り込む</button>
+            <button onclick="openAmazonOrders()">Amazonの注文を取り込む</button>
             <button class="inventory-danger" onclick="openWipe()">在庫データの削除…</button>
           </div>
         </details></div>` : ''}
