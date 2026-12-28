@@ -43,6 +43,7 @@ function repriceChanges() {
 function openReprice() {
   if (!canAdmin()) { toast('価格改定は管理者だけができます'); return; }
   repriceState = { channel: 'rakuten', minDays: 30, q: '', next: {} };
+  repriceMarketData = {};
   openModal('価格改定', `
     <p class="meta" style="margin-bottom:10px">手元の在庫を古い順に並べています。変えるのは<strong>販売予定価格</strong>だけです。
       楽天・Amazonの掲載価格は、CSVを出して各サイトで直してください。</p>
@@ -55,21 +56,59 @@ function openReprice() {
       <button class="btn sm" onclick="repriceCut(5)">表示中を5%下げる</button>
       <button class="btn sm" onclick="repriceCut(10)">10%下げる</button>
       <button class="btn sm ghost" onclick="repriceClear()">入力を消す</button>
+      <button class="btn sm" id="rpMarket" onclick="repriceMarket()">楽天の他店価格を調べる</button>
     </div>
     <div id="rpList"></div>`,
     [['閉じる', 'closeModal()', 'btn ghost'], ['変更分をCSVで出す', 'repriceCsv()', 'btn ghost'],
      ['保存する', 'saveReprice()', 'btn lime', 'rpSave']]);
   paintReprice();
 }
+/* 他店価格。画面を開いている間だけ持ち、保存しない */
+let repriceMarketData = {};
+function repriceQuery(i) {
+  const m = prod(i.product_code) || {};
+  return marketQuery(m.maker || i.maker, m.model || i.model);
+}
+function repriceMarketCell(i, kind) {
+  const q = repriceQuery(i);
+  if (!q) return '<span class="meta">型番なし</span>';
+  const r = repriceMarketData[q];
+  if (!r) return '—';
+  const v = r[kind];
+  if (!v) return '<span class="meta">なし</span>';
+  if (v.error) return `<span class="meta">${esc(v.error)}</span>`;
+  const href = /^https:\/\/[a-z0-9.-]*rakuten\.co\.jp\//.test(v.url || '') ? v.url : '';
+  return `${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(v.name)}">${yen(v.price)}</a>` : yen(v.price)}
+    <div class="meta">${Number(v.count)}件</div>`;
+}
+/* 表示中の型番を、上から順に調べる（調べ済みは飛ばす。1回の操作で24型番まで） */
+async function repriceMarket() {
+  const todo = [...new Set(repriceRows().map(r => repriceQuery(r.i)).filter(q => q && !repriceMarketData[q]))].slice(0, 24);
+  if (!todo.length) { toast('調べる型番がありません'); return; }
+  const btn = $('rpMarket'); btn.disabled = true;
+  try {
+    for (let n = 0; n < todo.length; n += 8) {
+      btn.textContent = `調べています… ${n}/${todo.length}`;
+      const { data, error } = await sb.functions.invoke('rakuten-market-price', { body: { queries: todo.slice(n, n + 8) } });
+      if (error || !data || data.error) throw new Error((data && data.error) || (error && error.message) || '取得できませんでした');
+      Object.assign(repriceMarketData, data.results);
+      paintReprice();
+    }
+  } catch (e) {
+    toast('楽天の価格を取得できませんでした：' + e.message);
+  }
+  btn.disabled = false; btn.textContent = '楽天の他店価格を調べる';
+}
 function repriceSet(k, v) { repriceState[k] = v; paintReprice(); }
 function paintReprice() {
   const rows = repriceRows();
   $('rpList').innerHTML = `<p class="meta" id="rpCount"></p>
     <div style="overflow-x:auto"><table class="t"><thead><tr><th>商品</th><th>日数</th><th>原価</th><th>最低価格</th>
-      <th>掲載価格</th><th>いまの予定</th><th>新しい価格</th></tr></thead><tbody>${rows.map(r => `<tr>
+      <th>掲載価格</th><th>楽天 中古最安</th><th>楽天 新品最安</th><th>いまの予定</th><th>新しい価格</th></tr></thead><tbody>${rows.map(r => `<tr>
       <td>${esc(r.name)}<div class="meta">${esc(r.i.id)}</div></td><td class="num">${r.days == null ? '—' : r.days}</td>
       <td class="num">${r.cost > 0 ? yen(r.cost) : '—'}</td><td class="num">${yen(r.floor)}</td>
-      <td class="num">${yen(r.listed)}</td><td class="num">${yen(r.plan)}</td>
+      <td class="num">${yen(r.listed)}</td><td class="num">${repriceMarketCell(r.i, 'used')}</td>
+      <td class="num">${repriceMarketCell(r.i, 'new')}</td><td class="num">${yen(r.plan)}</td>
       <td><input class="input num" style="width:7.5em" inputmode="numeric" data-id="${esc(r.i.id)}" aria-label="新しい価格"
         value="${esc(repriceState.next[r.i.id] ?? '')}" oninput="repriceInput(this)"></td></tr>`).join('')}</tbody></table></div>`;
   $('rpList').querySelectorAll('input[data-id]').forEach(el => repriceMark(el));
