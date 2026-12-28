@@ -2314,7 +2314,7 @@ async function onApplySubmit(e) {
     }
     $('applyHost').innerHTML = `<div class="done"><div class="ic">✓</div>
       <b style="display:block;font-size:17px;margin-bottom:6px">ご希望を受け付けました</b>
-      <p style="color:#4A4C43;font-size:13.5px">${qty}台のご希望として承りました。
+      <p style="color:#4A4C43;font-size:13.5px">${out.request_id && /^\d+$/.test(out.request_id) ? '受付番号：' + out.request_id + '<br>' : ''}${qty}台のご希望として承りました。
         在庫・調達状況を確認のうえ、担当より1〜2営業日以内にご連絡いたします。<br>
         この時点ではご契約は発生しません。</p></div>`;
   } catch (err) {

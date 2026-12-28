@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="/zaiko/vendor/supabase-js-2.121.0/supabase.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <style>
 /* ========================================================================
    デザイントークン（design_handoff_qr_inventory/README.md の指定どおり）
@@ -1180,6 +1180,13 @@ table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border
   .bignum{font-size:42px}
   .stcount{font-size:42px}
 }
+
+.web-receipt-head,.web-receipt-pager{display:flex;align-items:center;gap:14px;margin:12px 0}
+.web-receipt{padding:0;margin:8px 0;overflow-wrap:anywhere}
+.web-receipt summary{cursor:pointer;padding:14px}
+.web-receipt summary>*{margin-right:10px}
+.web-receipt-body{border-top:1px solid var(--line);padding:14px;display:grid;gap:9px;justify-items:start}
+@media(max-width:640px){.web-receipt summary strong{display:block;margin:5px 0}}
 </style>
 <link rel="stylesheet" href="/zaiko/restock.css?v=4">
 </head>
@@ -1188,10 +1195,13 @@ table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border
 <div id="gate"><div class="box">
   <h1>備品在庫管理</h1>
   <p>会社のアカウントでログインしてください。</p>
-  <div class="err" id="gateErr"></div>
-  <div class="f"><label>ID</label><input id="g-id" autocomplete="username" placeholder="zimu"></div>
-  <div class="f"><label>パスワード</label><input id="g-pw" type="password" autocomplete="current-password"></div>
-  <button class="btn lime" style="width:100%;min-height:52px;font-size:16px" onclick="doLogin()">ログイン</button>
+  <div class="err" id="gateErr" role="alert"></div>
+  <form onsubmit="doLogin();return false">
+  <div class="f"><label for="g-id">ID</label><input id="g-id" autocomplete="username" placeholder="zimu"></div>
+  <div class="f"><label for="g-pw">パスワード</label><input id="g-pw" type="password" autocomplete="current-password"></div>
+  <button class="btn lime" style="width:100%;min-height:52px;font-size:16px" id="g-login" type="submit">ログイン</button>
+  </form>
+  <button hidden id="g-reload" onclick="location.reload()">再読み込み</button>
 </div></div>
 
 <div id="app">
@@ -1296,7 +1306,7 @@ table.t.salestbl tr.sale-group td{padding:9px 12px;background:var(--n100);border
 <script src="/zaiko/stocktake-export.js?v=1"></script>
 <script src="/zaiko/purchase-support.js?v=1"></script>
 <script src="/zaiko/purchase.js?v=3"></script>
-<script src="/zaiko/app.js?v=20261222-compact"></script>
+<script src="/zaiko/app.js?v=20261228-receipts"></script>
 <script src="/zaiko/stock-reports.js?v=1"></script>
 </body>
 </html>

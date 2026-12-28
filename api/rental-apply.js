@@ -212,22 +212,12 @@ module.exports = async (req, res) => {
       return L.tooMany(res, 600, { error: "短時間に複数回送信されています。少し時間をおいてもう一度お試しください" });
     }
 
-    // ── 2) 同じ内容の二度押しを落とす ──
-    //     10分のあいだに まったく同じ内容 が来たら、保存もSlackもしないで
-    //     1回目と同じ返事を返す。時間が空けば通るので、本当に2回目の
-    //     お申し込みを塞ぎ続けることはありません。
-    if (key) {
-      const fp = crypto.createHash("sha256")
-        .update(key + "|" + JSON.stringify(row)).digest("hex").slice(0, 64);
-      const dup = await L.accessCheck("rental-dup", fp, false);
-      if ((dup.tries || 0) > 1) {
-        console.warn("rental-apply: duplicate submission ignored");
-        return res.status(200).json({ ok: true, already: true, qty: row.qty });
-      }
-    }
-
-    // ── 3) 保存（ここが失敗したら失敗として返し、Slackは送らない） ──
-    const r = await L.rpc("inv_rental_request_create", {
+    // 確認と保存を同じDBトランザクションで行い、保存済みの受付だけを再利用する。
+    const fingerprint = key
+      ? crypto.createHash("sha256").update(key + "|" + JSON.stringify(row)).digest("hex")
+      : null;
+    const r = await L.rpc("inv_rental_request_submit_once", {
+      p_fingerprint: fingerprint,
       p_codes: row.codes, p_name: row.name, p_qty: row.qty,
       p_company: row.company, p_email: row.email, p_phone: row.phone,
       p_start: row.start, p_months: row.months, p_office: row.office,
@@ -240,7 +230,9 @@ module.exports = async (req, res) => {
       if (/別々の機種|1〜500|お名前/.test(msg)) return res.status(400).json({ error: msg });
       return res.status(502).json({ error: "現在お申し込みを受け付けられません。時間をおいて再度お試しください" });
     }
-    row.request_id = (r.out && r.out.request_id) || null;
+    if (!r.out || !r.out.request_id) throw new Error("missing rental receipt");
+    row.request_id = r.out.request_id;
+    if (r.out.already) return res.status(200).json({ ok: true, already: true, request_id: row.request_id, qty: row.qty });
   } catch (e) {
     console.error("rental-apply: error", e && e.message);
     return res.status(502).json({ error: "現在お申し込みを受け付けられません。時間をおいて再度お試しください" });
@@ -259,7 +251,7 @@ module.exports = async (req, res) => {
     }
   }
 
-  return res.status(200).json({ ok: true, qty: row.qty });
+  return res.status(200).json({ ok: true, request_id: row.request_id, qty: row.qty });
 };
 
 // テストから読めるように内部関数も公開しておく（Vercelの動作には影響しません）
