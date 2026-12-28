@@ -87,7 +87,7 @@
       "destination": "/zaiko/index.html"
     },
     {
-      "source": "/zaiko/(list|sales|in|out|loan|stock|locations|masters|members|history|register|labels|deals|rental-requests|sns)",
+      "source": "/zaiko/(list|orders|sales|in|out|loan|stock|locations|masters|members|history|register|labels|deals|rental-requests|sns)",
       "destination": "/zaiko/index.html"
     },
     {

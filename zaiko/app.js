@@ -166,6 +166,7 @@ const LIST_STATES_IN = LIST_STATES.concat(['出品中止']);
 const MENU = [
   ['dash', 'space_dashboard', 'ホーム', '', 'ware'],
   ['list', 'list_alt', '在庫一覧', '/list', 'ware'],
+  ['orders', 'inbox', '受注確認', '/orders', 'admin'],
   ['sales', 'point_of_sale', '販売・発送', '/sales', 'ware'],
   ['restock', 'shopping_cart', '仕入れ', null],  // 現在の画面を維持したまま候補を開く
   ['in', 'login', '入荷', '/in', 'ware'],
@@ -608,11 +609,21 @@ const needsOrder = (p) => (p.qty || 0) <= (p.min_qty || 0);
 
 /* ---------------------------------------------------------------- 認証 */
 (async function init() {
-  if (!window.supabase) { showGate('読み込みに失敗しました。通信状況を確かめて、再読み込みしてください。'); return; }
-  sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage, storageKey: 'zimu-portal-auth' }
-  });
-  const { data: { session } } = await sb.auth.getSession();
+  let session;
+  try {
+    sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage, storageKey: 'zimu-portal-auth' }
+    });
+    const result = await sb.auth.getSession();
+    if (result.error) throw result.error;
+    session = result.data.session;
+  } catch (error) {
+    showGate(sb ? 'ログイン状態を確認できませんでした。再度ログインしてください。'
+                : 'ログイン画面を読み込めませんでした。再読み込みしてください。');
+    $('g-login').disabled = !sb;
+    $('g-reload').hidden = false;
+    return;
+  }
   if (session && session.user) { await start(session.user.email); }
   else {
     // QRから来て未ログインなら、ログイン後にそのページへ戻す
@@ -628,12 +639,26 @@ function showGate(msg) {
 }
 
 async function doLogin() {
+  const button = $('g-login');
+  if (!sb || button.disabled) return;
   const id = $('g-id').value.trim(), pw = $('g-pw').value;
   if (!id || !pw) { $('gateErr').textContent = 'IDとパスワードを入力してください'; return; }
   const email = id.indexOf('@') > 0 ? id.toLowerCase() : id.toLowerCase() + MAIL_DOMAIN;
-  const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
-  if (error) { $('gateErr').textContent = 'IDまたはパスワードが違います'; return; }
-  await start(data.user.email);
+  let user;
+  button.disabled = true;
+  $('gateErr').textContent = '';
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+    if (error) throw error;
+    user = data.user;
+  } catch (error) {
+    const invalid = error.code === 'invalid_credentials' || error.message === 'Invalid login credentials';
+    $('gateErr').textContent = invalid ? 'IDまたはパスワードが違います'
+      : error.status === 429 ? '時間をおいてもう一度ログインしてください'
+      : 'ログインできませんでした。通信状況を確認して、もう一度お試しください。';
+    return;
+  } finally { button.disabled = false; }
+  await start(user.email);
 }
 async function signOut() { await sb.auth.signOut(); location.href = BASE; }
 
@@ -924,7 +949,7 @@ function parsePath() {
   if (seg[0] === 'quotes' && seg[1]) return { screen: 'quote', quoteId: Number(seg[1]) || null };
   if (seg[0] === 'contracts' && seg[1]) return { screen: 'contract', contractId: Number(seg[1]) || null };
   if (seg[0] === 'sns') return { screen: 'sns', snsNo: seg[1] === 'new' ? 'new' : (Number(seg[1]) || null) };
-  const byPath = { list: 'list', sales: 'sales', in: 'in', out: 'out', loan: 'loan', stock: 'stock', locations: 'locs',
+  const byPath = { list: 'list', orders: 'orders', sales: 'sales', in: 'in', out: 'out', loan: 'loan', stock: 'stock', locations: 'locs',
                    masters: 'master', members: 'members', history: 'hist', register: 'reg', labels: 'labels',
                    deals: 'deals', 'rental-requests': 'rental' };
   const screen = byPath[seg[0]] || 'dash';
@@ -986,9 +1011,9 @@ window.addEventListener('popstate', () => route(false));
    URLを直接開いても倉庫作業ホームへ戻す（判定は既存の canAdmin()）。
    **データを取りに行く前に見る。** あとから戻すと、管理者向けの画面のデータだけ
    先に取ってしまうため（loadOne より前に guardRoute() を通す）。 */
-const ADMIN_SCREENS = ['reg', 'labels', 'deals', 'rental', 'master', 'members', 'hist',
+const ADMIN_SCREENS = ['orders', 'reg', 'labels', 'deals', 'rental', 'master', 'members', 'hist',
                        'prod', 'quote', 'contract', 'sns'];
-const SCREEN_NAME = { reg: '商品登録', labels: 'QRラベル', deals: '案件', rental: '8RENT申込',
+const SCREEN_NAME = { orders: '受注確認', reg: '商品登録', labels: 'QRラベル', deals: '案件', rental: '8RENT申込',
                       master: 'マスター管理', members: 'メンバー管理', hist: '履歴',
                       prod: '商品詳細', quote: '見積', contract: '契約', sns: 'SNS投稿' };
 function guardRoute(r) {
@@ -1005,6 +1030,12 @@ function applyRoute(r) {
     ui.fBatch = batchId;
   }
   if (r.screen === 'stock') ui.stMonth = '';
+  if (r.screen === 'orders') {
+    webReceipts.page = 0;
+    webReceipts.loading = true;
+    webReceipts.error = false;
+    webReceipts.rows = [];
+  }
   ui.screen = r.screen;
   ui.itemId = r.itemId || null;
   ui.prodId = r.prodId || null;
@@ -1019,6 +1050,7 @@ function applyRoute(r) {
   // （同じ画面のまま売却・売却取消をしても最新になる。ページの再読み込みは要らない）
   if (r.screen === 'dash' && canAdmin() && ui.loaded) refreshStats().then(render);
   // 販売一覧は「売れた日時」を履歴から取る。開いたときだけ1回読む
+  if (r.screen === 'orders') loadWebReceipts(0);
   if (r.screen === 'sales' && ui.loaded && db.soldAt === null) loadSoldAt().then(render);
 }
 
@@ -1033,6 +1065,27 @@ async function route(first) {
     if (ok) { applyRoute(r); loadAll().then(() => render()); return; }
   }
   if (!ui.loaded) { const ok = await loadAll(); if (!ok) return; }
+  const receipt = new URLSearchParams(location.search).get('receipt');
+  if (canAdmin() && receipt && (r.screen === 'deals' || r.screen === 'rental')) {
+    const deals = r.screen === 'deals';
+    const source = deals ? db.deals : db.rentalReqs;
+    let entry = source.find(row => String(row.id) === receipt);
+    let lookupError = false;
+    if (!entry && /^[1-9]\d{0,18}$/.test(receipt)) {
+      const result = await sb.from(deals ? 'inventory_deals' : 'inventory_rental_requests')
+        .select('*').eq('id', receipt).maybeSingle();
+      lookupError = !!result.error;
+      entry = result.data;
+      if (entry && !source.some(row => row.id === entry.id)) source.push(entry);
+    }
+    if (requestedPath !== location.pathname + location.search) return;
+    if (deals) ui.fDeal = ''; else ui.fRental = '';
+    applyRoute(r);
+    if (!entry) return toast(lookupError ? '受付を読み込めませんでした' : '指定の受付が見つかりません');
+    if (deals) $('deal-' + entry.id)?.scrollIntoView({ block: 'start' });
+    else showRentalDetail(entry.id);
+    return;
+  }
   let batchError = false;
   if (r.batchId > 0 && canAdmin() && !batchOf(r.batchId)) {
     // 直リンクなら、直近100回より古い履歴も開ける。
@@ -1143,7 +1196,7 @@ function inventoryMenuHtml() {
   const primary = mine.filter(([key]) => main.includes(key)).map(button).join('');
   const extra = mine.filter(([key]) => !main.includes(key));
   if (!extra.length) return primary;
-  const group = key => ['deals','rental','sns'].includes(key) ? '営業・販促'
+  const group = key => ['orders','deals','rental','sns'].includes(key) ? '営業・販促'
     : ['master','members'].includes(key) ? '管理設定' : '商品・在庫';
   const sections = ['商品・在庫','営業・販促','管理設定'].map(label => {
     const links = extra.filter(([key]) => group(key) === label);
@@ -1198,7 +1251,7 @@ function render() {
     loan: viewLoan, stock: viewStock, locs: viewLocs, loc: viewLoc, master: viewMaster,
     members: viewMembers,
     hist: viewHist, reg: viewReg, labels: viewLabels,
-    deals: viewDeals, rental: viewRentalRequests, quote: viewQuote, contract: viewContract,
+    orders: viewWebReceipts, deals: viewDeals, rental: viewRentalRequests, quote: viewQuote, contract: viewContract,
     /* SNS投稿の画面は別ファイル（zaiko/sns.js）。**読み込めていなくても
        ほかの画面を止めない**よう、ここでは関数を直接書かずに見てから使う
        （直接書くと、この表を作るたびに評価されて ReferenceError になる）。 */
@@ -1357,6 +1410,7 @@ function viewDash() {
   return `
     <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:26px">
       <h1>ダッシュボード</h1>
+      <button class="btn pri" onclick="go('orders')"><span class="ms">inbox</span>受注確認</button>
       ${typeof restockButton === 'function' ? restockButton('pri') : ''}
       <span class="meta">${fmtDT(new Date().toISOString())}　${esc(me.name)}</span>
     </div>
@@ -1924,6 +1978,7 @@ function viewSales() {
   const done = sold.length - todo;
   return `
     <h1>販売・発送</h1>
+    ${canAdmin() ? '<a class="btn sm" href="/zaiko/orders">自社サイトの受注確認</a>' : ''}
     <p class="meta" style="margin:8px 0 14px">販売数は同じ商品・販売先でまとめて変更できます。発送は管理番号ごとに記録します。</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:4px">
       <input class="input" id="f-sq" value="${esc(ui.sq)}" oninput="onSalesFilter()"
@@ -10313,6 +10368,64 @@ async function logRegister(kind, id, label, after) {
   });
 }
 
+/* 自社サイトからの受付。元の記録を受付日時順に読み、在庫や売上は変更しない。 */
+const webReceipts = { rows: [], page: 0, loading: true, error: false, version: 0 };
+const WEB_RECEIPT_PAGE_SIZE = 25;
+async function loadWebReceipts(page) {
+  if (!canAdmin() || ui.screen !== 'orders') return;
+  const version = ++webReceipts.version;
+  const offset = page * WEB_RECEIPT_PAGE_SIZE;
+  Object.assign(webReceipts, { page, loading: true, error: false, rows: [] });
+  render();
+  try {
+    const { data, error } = await sb.from('inv_web_receipts')
+      .select('kind,receipt_id,created_at,subject,company,customer_name,status,email,phone,message')
+      .order('created_at', { ascending: false }).order('kind').order('receipt_id')
+      .range(offset, offset + WEB_RECEIPT_PAGE_SIZE);
+    if (error) throw error;
+    if (version === webReceipts.version) webReceipts.rows = data || [];
+  } catch (_) {
+    if (version === webReceipts.version) webReceipts.error = true;
+  } finally {
+    if (version === webReceipts.version) {
+      webReceipts.loading = false;
+      if (ui.screen === 'orders') render();
+    }
+  }
+}
+function webReceiptRow(row) {
+  const id = row.receipt_id;
+  const action = row.kind === 'contact'
+    ? '<a class="btn sm" href="/admin/contact/?receipt=' + encodeURIComponent(id) + '">お問い合わせを開く</a>'
+    : row.kind === 'deal'
+      ? '<a class="btn sm" href="/zaiko/deals?receipt=' + encodeURIComponent(id) + '">案件を開く</a>'
+      : '<a class="btn sm" href="/zaiko/rental-requests?receipt=' + encodeURIComponent(id) + '">申込を開く</a>';
+  return `<details class="card web-receipt"><summary>
+    <span class="meta num">${esc(fmtDT(row.created_at))}</span>
+    <strong>${esc(row.subject)}</strong><span>${esc(row.company || row.customer_name)}</span>
+    <span class="tag">${esc(row.status || '受付')}</span></summary>
+    <div class="web-receipt-body"><strong>${esc(row.customer_name)}</strong>
+    <div>${[row.email, row.phone].filter(Boolean).map(esc).join('　')}</div>
+    ${row.message ? '<p class="pre">'+esc(row.message)+'</p>' : ''}${action}</div></details>`;
+}
+function viewWebReceipts() {
+  const { rows, loading, error, page } = webReceipts;
+  const body = loading ? '<p class="status" role="status">受付を読み込んでいます…</p>'
+    : error ? '<p class="warnbox" role="alert">受付を読み込めませんでした。「更新」で再度お試しください。</p>'
+    : rows.length ? rows.slice(0, WEB_RECEIPT_PAGE_SIZE).map(webReceiptRow).join('')
+    : '<div class="empty">表示できる受付はありません。</div>';
+  return `<div class="web-receipt-head"><h1>受注確認</h1>
+    <button class="btn sm" onclick="loadWebReceipts(0)" ${loading ? 'disabled' : ''}>更新</button></div>
+    <p class="sub">自社サイトから届いた購入相談・見積依頼・レンタル申込を新しい順に表示します。</p>
+    ${me.email !== 'zimu' + MAIL_DOMAIN ? '<p class="meta">お問い合わせフォームの受付は事務アカウントで確認できます。</p>' : ''}
+    ${body}
+    ${!loading && (page || rows.length > WEB_RECEIPT_PAGE_SIZE) ? `<nav class="web-receipt-pager" aria-label="受付一覧のページ">
+      <button class="btn sm" ${page ? '' : 'disabled'} onclick="loadWebReceipts(${page - 1})">前へ</button>
+      <span>${page + 1}ページ</span>
+      <button class="btn sm" ${rows.length > WEB_RECEIPT_PAGE_SIZE ? '' : 'disabled'} onclick="loadWebReceipts(${page + 1})">次へ</button></nav>` : ''}
+    <p class="meta"><a href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">ショップのカード決済履歴をStripeで確認 ↗</a></p>`;
+}
+
 /* ===== 14. 案件（法人ITまるごと見積） =====
    公開側の /quote から届く「こういうものが要る」というご希望。
    商品も台数も決まっていないことがある。機種を指定した申込
@@ -10391,7 +10504,7 @@ function dealBodyHtml() {
   if (!rows.length) return `<div class="empty" style="margin-top:15px">${
     ui.fDeal ? 'この状態の案件はありません。' : 'まだ案件は届いていません。'}</div>`;
   return `<div class="meta" style="margin:12px 0 4px">${rows.length} 件</div>` + rows.map(d => `
-    <div class="card" style="margin-bottom:12px">
+    <div class="card" id="deal-${esc(d.id)}" style="margin-bottom:12px;scroll-margin-top:120px">
       <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
         <span class="num meta">#${d.id}</span>
         <b style="font-size:16px">${esc(d.company || d.customer_name)}</b>
@@ -13219,7 +13332,8 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || sheetState || scan.on) return;
+  if (document.hidden || !sb || !me.email || sheetState || scan.on) return;
+  if (ui.screen === 'orders') { await loadWebReceipts(webReceipts.page); return; }
   if (Date.now() - lastLoadAt < 20000) return;
   lastLoadAt = Date.now();
   if (await loadAll()) render();

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/theme.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/zaiko/vendor/supabase-js-2.121.0/supabase.js"></script>
 <style>
   body{background:var(--cyan-pale)}
   .ct-head{background:var(--white);border-bottom:1px solid var(--line);padding:14px 0}
@@ -108,7 +108,10 @@ function showApp(){document.getElementById('gate').style.display='none';document
 async function signOut(){await sb.auth.signOut();location.reload();}
 
 async function load(){
-  const {data,error}=await sb.from('contact_submissions').select('*').order('created_at',{ascending:false});
+  const receipt=new URLSearchParams(location.search).get('receipt');
+  let query=sb.from('contact_submissions').select('*').order('created_at',{ascending:false});
+  if(receipt) query=query.eq('id',receipt);
+  const {data,error}=await query;
   if(error){alert('読み込みエラー：'+error.message+'\n（admin/contact/supabase-setup.sql を実行してください）');return;}
   // ※ 受信時のSlack通知は admin/contact/slack-notify-setup.sql（DBトリガー）で設定します。
   rows=data||[];
