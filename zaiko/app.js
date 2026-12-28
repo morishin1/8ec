@@ -1412,6 +1412,7 @@ function viewDash() {
       <h1>ダッシュボード</h1>
       <button class="btn pri" onclick="go('orders')"><span class="ms">inbox</span>受注確認</button>
       ${typeof restockButton === 'function' ? restockButton('pri') : ''}
+      ${typeof repriceButton === 'function' ? repriceButton() : ''}
       <span class="meta">${fmtDT(new Date().toISOString())}　${esc(me.name)}</span>
     </div>
     ${plBlock()}
